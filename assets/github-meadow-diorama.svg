@@ -92,6 +92,7 @@
 <use href="#moon-flower" transform="translate(533.2 189.6) scale(0.73)"/>
 <use href="#moon-flower" transform="translate(232.2 192.2) scale(0.95)"/>
 <use href="#moon-flower" transform="translate(285.0 192.3) scale(0.76)"/>
+<use href="#moon-flower" transform="translate(551.1 192.3) scale(0.63)"/>
 <use href="#moon-flower" transform="translate(115.3 194.6) scale(0.83)"/>
 <use href="#moon-flower" transform="translate(250.1 194.8) scale(0.82)"/>
 <use href="#moon-flower" transform="translate(465.1 195.6) scale(0.91)"/>
@@ -227,7 +228,7 @@
  <path d="M37 289H723" stroke="#526077" stroke-opacity=".7"/>
  <path d="M199 308v38m184-38v38m184-38v38" stroke="#526077" stroke-opacity=".55"/>
  <text x="38" y="322" fill="#f2dbab" font-size="25" font-weight="650">9</text><text x="38" y="345" fill="#bfc7d8" font-size="15">Public repos · grimoires</text>
-<text x="222" y="322" fill="#f2dbab" font-size="25" font-weight="650">214</text><text x="222" y="345" fill="#bfc7d8" font-size="15">Indexed commits · flowers</text>
+<text x="222" y="322" fill="#f2dbab" font-size="25" font-weight="650">216</text><text x="222" y="345" fill="#bfc7d8" font-size="15">Indexed commits · flowers</text>
 <text x="406" y="322" fill="#f2dbab" font-size="25" font-weight="650">22</text><text x="406" y="345" fill="#bfc7d8" font-size="15">Public pull requests</text>
 <text x="590" y="322" fill="#f2dbab" font-size="25" font-weight="650">1</text><text x="590" y="345" fill="#bfc7d8" font-size="15">Stars · butterflies</text>
 
