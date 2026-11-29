@@ -47,11 +47,11 @@
     <path d="M362 288h94.5l6-5h-94.5Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
     <path d="M456.5 288l6-5v5l-6 5Z" fill="#565482"/>
     <text x="362" y="316" fill="#c0caf5">Python</text>
-    <text x="656" y="316" text-anchor="end" fill="#c0caf5">14</text>
+    <text x="656" y="316" text-anchor="end" fill="#c0caf5">17</text>
     <path d="M362 331h288l6-5h-288Z" fill="#3b405b"/>
-    <path d="M362 328h63.0v5H362Z" fill="#bb9af7"/>
-    <path d="M362 328h63.0l6-5h-63.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
-    <path d="M425.0 328l6-5v5l-6 5Z" fill="#565482"/>
+    <path d="M362 328h76.5v5H362Z" fill="#bb9af7"/>
+    <path d="M362 328h76.5l6-5h-76.5Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M438.5 328l6-5v5l-6 5Z" fill="#565482"/>
     <text x="362" y="356" fill="#c0caf5">JavaScript</text>
     <text x="656" y="356" text-anchor="end" fill="#c0caf5">10</text>
     <path d="M362 371h288l6-5h-288Z" fill="#3b405b"/>
