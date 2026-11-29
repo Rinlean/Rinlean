@@ -1,6 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="700" height="438" viewBox="0 0 700 438" role="img" aria-labelledby="title">
   <title id="title">Rinlean's public GitHub stats</title>
   <rect width="700" height="438" rx="12" fill="#1a1b26"/>
+  <g transform="translate(507 13)" stroke-linejoin="round" aria-hidden="true">
+      <path d="m17 44 47-23 88 13-46 25Z" fill="#0d101e" opacity=".8"/>
+      <path d="m5 35 53-25 95 15-53 26Z" fill="#8b9f89"/>
+      <path d="m5 35 95 16v8L5 43Z" fill="#526878"/>
+      <path d="m100 51 53-26v8l-53 26Z" fill="#354659"/>
+      <path d="m16 34 30-14 26 4-30 14Zm67 8 18-9 27 4-18 9Z" fill="#667e72"/>
+      <path d="m29 39 26-12 23 4 15-7 12 2-24 11-23-4-17 8Z" fill="#c3b592"/>
+      <path d="m72 23 12-6 21 3-12 6Z" fill="#b4a4c1"/>
+      <path d="m72 23 21 3v7l-21-3Z" fill="#6a6488"/>
+      <path d="m93 26 12-6v7l-12 6Z" fill="#4e4c6d"/>
+      <path d="m84 19 6-3 8 1 1-9-7-1-8 4Z" fill="#d1c2de"/>
+      <path d="m84 11 8 1v5l-8 3Zm14-3 6-3v11l-6 3Z" fill="#847ca4"/>
+      <path d="m92 12 6-4 6-3-8-2-6 3-6 5Z" fill="#b9add0"/>
+      <path d="M37 29v5m76-3v5m17-12v5" stroke="#424b60" stroke-width="2"/>
+      <path d="m31 29 6-13 6 14Zm76 2 6-13 6 14Zm17-7 6-13 6 14Z" fill="#355d5a"/>
+      <path d="m37 16 6 14-6-1Zm76 2 6 14-6-1Zm17-7 6 14-6-1Z" fill="#50827c"/>
+      <path d="M57 26h3m-9 12h3m50 6h3m16-10h3" stroke="#ebddae" stroke-width="2" stroke-linecap="round"/>
+    </g>
   <g font-family="system-ui, sans-serif" font-size="16">
     <text x="28" y="38" fill="#7aa2f7" font-size="22" font-weight="600">Public GitHub stats</text>
     <text x="28" y="73" fill="#a9b1d6">Public repositories</text>
@@ -8,51 +26,71 @@
 <text x="362" y="73" fill="#a9b1d6">Stars on public repos</text>
 <text x="362" y="98" fill="#9ece6a" font-size="24">1</text>
 <text x="28" y="130" fill="#a9b1d6">Indexed public commits</text>
-<text x="28" y="155" fill="#9ece6a" font-size="24">206</text>
+<text x="28" y="155" fill="#9ece6a" font-size="24">207</text>
 <text x="362" y="130" fill="#a9b1d6">Public pull requests</text>
 <text x="362" y="155" fill="#9ece6a" font-size="24">22</text>
     <path d="M28 177H672" stroke="#30344c"/>
     <text x="28" y="203" fill="#7aa2f7" font-size="18">Top languages by repo</text>
     <text x="28" y="236" fill="#c0caf5">Java</text>
     <text x="322" y="236" text-anchor="end" fill="#c0caf5">2</text>
-    <rect x="28" y="244" width="294" height="7" rx="3" fill="#30344c"/>
-    <rect x="28" y="244" width="294.0" height="7" rx="3" fill="#7aa2f7"/>
+    <path d="M28 251h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M28 248h288.0v5H28Z" fill="#7aa2f7"/>
+    <path d="M28 248h288.0l6-5h-288.0Z" fill="#7aa2f7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M316.0 248l6-5v5l-6 5Z" fill="#565482"/>
     <text x="28" y="276" fill="#c0caf5">JavaScript</text>
     <text x="322" y="276" text-anchor="end" fill="#c0caf5">2</text>
-    <rect x="28" y="284" width="294" height="7" rx="3" fill="#30344c"/>
-    <rect x="28" y="284" width="294.0" height="7" rx="3" fill="#7aa2f7"/>
+    <path d="M28 291h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M28 288h288.0v5H28Z" fill="#7aa2f7"/>
+    <path d="M28 288h288.0l6-5h-288.0Z" fill="#7aa2f7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M316.0 288l6-5v5l-6 5Z" fill="#565482"/>
     <text x="28" y="316" fill="#c0caf5">Python</text>
     <text x="322" y="316" text-anchor="end" fill="#c0caf5">2</text>
-    <rect x="28" y="324" width="294" height="7" rx="3" fill="#30344c"/>
-    <rect x="28" y="324" width="294.0" height="7" rx="3" fill="#7aa2f7"/>
+    <path d="M28 331h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M28 328h288.0v5H28Z" fill="#7aa2f7"/>
+    <path d="M28 328h288.0l6-5h-288.0Z" fill="#7aa2f7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M316.0 328l6-5v5l-6 5Z" fill="#565482"/>
     <text x="28" y="356" fill="#c0caf5">HTML</text>
     <text x="322" y="356" text-anchor="end" fill="#c0caf5">1</text>
-    <rect x="28" y="364" width="294" height="7" rx="3" fill="#30344c"/>
-    <rect x="28" y="364" width="147.0" height="7" rx="3" fill="#7aa2f7"/>
+    <path d="M28 371h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M28 368h144.0v5H28Z" fill="#7aa2f7"/>
+    <path d="M28 368h144.0l6-5h-144.0Z" fill="#7aa2f7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M172.0 368l6-5v5l-6 5Z" fill="#565482"/>
     <text x="28" y="396" fill="#c0caf5">Rust</text>
     <text x="322" y="396" text-anchor="end" fill="#c0caf5">1</text>
-    <rect x="28" y="404" width="294" height="7" rx="3" fill="#30344c"/>
-    <rect x="28" y="404" width="147.0" height="7" rx="3" fill="#7aa2f7"/>
+    <path d="M28 411h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M28 408h144.0v5H28Z" fill="#7aa2f7"/>
+    <path d="M28 408h144.0l6-5h-144.0Z" fill="#7aa2f7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M172.0 408l6-5v5l-6 5Z" fill="#565482"/>
     <text x="362" y="203" fill="#7aa2f7" font-size="18">Top languages by commit</text>
     <text x="362" y="236" fill="#c0caf5">Java</text>
     <text x="656" y="236" text-anchor="end" fill="#c0caf5">64</text>
-    <rect x="362" y="244" width="294" height="7" rx="3" fill="#30344c"/>
-    <rect x="362" y="244" width="294.0" height="7" rx="3" fill="#bb9af7"/>
+    <path d="M362 251h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M362 248h288.0v5H362Z" fill="#bb9af7"/>
+    <path d="M362 248h288.0l6-5h-288.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M650.0 248l6-5v5l-6 5Z" fill="#565482"/>
     <text x="362" y="276" fill="#c0caf5">Rust</text>
     <text x="656" y="276" text-anchor="end" fill="#c0caf5">21</text>
-    <rect x="362" y="284" width="294" height="7" rx="3" fill="#30344c"/>
-    <rect x="362" y="284" width="96.5" height="7" rx="3" fill="#bb9af7"/>
+    <path d="M362 291h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M362 288h94.5v5H362Z" fill="#bb9af7"/>
+    <path d="M362 288h94.5l6-5h-94.5Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M456.5 288l6-5v5l-6 5Z" fill="#565482"/>
     <text x="362" y="316" fill="#c0caf5">JavaScript</text>
     <text x="656" y="316" text-anchor="end" fill="#c0caf5">10</text>
-    <rect x="362" y="324" width="294" height="7" rx="3" fill="#30344c"/>
-    <rect x="362" y="324" width="45.9" height="7" rx="3" fill="#bb9af7"/>
+    <path d="M362 331h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M362 328h45.0v5H362Z" fill="#bb9af7"/>
+    <path d="M362 328h45.0l6-5h-45.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M407.0 328l6-5v5l-6 5Z" fill="#565482"/>
     <text x="362" y="356" fill="#c0caf5">Python</text>
     <text x="656" y="356" text-anchor="end" fill="#c0caf5">10</text>
-    <rect x="362" y="364" width="294" height="7" rx="3" fill="#30344c"/>
-    <rect x="362" y="364" width="45.9" height="7" rx="3" fill="#bb9af7"/>
+    <path d="M362 371h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M362 368h45.0v5H362Z" fill="#bb9af7"/>
+    <path d="M362 368h45.0l6-5h-45.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M407.0 368l6-5v5l-6 5Z" fill="#565482"/>
     <text x="362" y="396" fill="#c0caf5">HTML</text>
     <text x="656" y="396" text-anchor="end" fill="#c0caf5">2</text>
-    <rect x="362" y="404" width="294" height="7" rx="3" fill="#30344c"/>
-    <rect x="362" y="404" width="9.2" height="7" rx="3" fill="#bb9af7"/>
+    <path d="M362 411h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M362 408h9.0v5H362Z" fill="#bb9af7"/>
+    <path d="M362 408h9.0l6-5h-9.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M371.0 408l6-5v5l-6 5Z" fill="#565482"/>
   </g>
 </svg>

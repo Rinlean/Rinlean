@@ -1,19 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="700" height="273" viewBox="0 0 700 273" role="img" aria-labelledby="title">
   <title id="title">170 GitHub contributions over the past year, grouped by week</title>
-  <defs>
-    <linearGradient id="area" x2="0" y2="1">
-      <stop stop-color="#bb9af7" stop-opacity=".60"/>
-      <stop offset="1" stop-color="#bb9af7" stop-opacity=".04"/>
-    </linearGradient>
-  </defs>
   <rect width="700" height="273" rx="12" fill="#1a1b26"/>
+  <g transform="translate(507 13)" stroke-linejoin="round" aria-hidden="true">
+      <path d="m17 44 47-23 88 13-46 25Z" fill="#0d101e" opacity=".8"/>
+      <path d="m5 35 53-25 95 15-53 26Z" fill="#8b9f89"/>
+      <path d="m5 35 95 16v8L5 43Z" fill="#526878"/>
+      <path d="m100 51 53-26v8l-53 26Z" fill="#354659"/>
+      <path d="m16 34 30-14 26 4-30 14Zm67 8 18-9 27 4-18 9Z" fill="#667e72"/>
+      <path d="m29 39 26-12 23 4 15-7 12 2-24 11-23-4-17 8Z" fill="#c3b592"/>
+      <path d="m72 23 12-6 21 3-12 6Z" fill="#b4a4c1"/>
+      <path d="m72 23 21 3v7l-21-3Z" fill="#6a6488"/>
+      <path d="m93 26 12-6v7l-12 6Z" fill="#4e4c6d"/>
+      <path d="m84 19 6-3 8 1 1-9-7-1-8 4Z" fill="#d1c2de"/>
+      <path d="m84 11 8 1v5l-8 3Zm14-3 6-3v11l-6 3Z" fill="#847ca4"/>
+      <path d="m92 12 6-4 6-3-8-2-6 3-6 5Z" fill="#b9add0"/>
+      <path d="M37 29v5m76-3v5m17-12v5" stroke="#424b60" stroke-width="2"/>
+      <path d="m31 29 6-13 6 14Zm76 2 6-13 6 14Zm17-7 6-13 6 14Z" fill="#355d5a"/>
+      <path d="m37 16 6 14-6-1Zm76 2 6 14-6-1Zm17-7 6 14-6-1Z" fill="#50827c"/>
+      <path d="M57 26h3m-9 12h3m50 6h3m16-10h3" stroke="#ebddae" stroke-width="2" stroke-linecap="round"/>
+    </g>
   <g font-family="system-ui, sans-serif">
     <text x="28" y="39" fill="#7aa2f7" font-size="22" font-weight="600">Contribution history</text>
     <text x="28" y="70" fill="#c0caf5" font-size="17">170 contributions in the past year</text>
     <text x="672" y="100" text-anchor="end" fill="#a9b1d6" font-size="13">Peak week: 35</text>
     <path d="M28 124H672 M28 176H672 M28 228H672" stroke="#30344c"/>
-    <polygon points="28,228 28.0,228.0 40.4,228.0 52.8,228.0 65.2,228.0 77.5,228.0 89.9,228.0 102.3,228.0 114.7,228.0 127.1,228.0 139.5,228.0 151.8,228.0 164.2,228.0 176.6,228.0 189.0,228.0 201.4,219.1 213.8,216.1 226.2,189.4 238.5,159.7 250.9,127.0 263.3,204.2 275.7,228.0 288.1,228.0 300.5,228.0 312.8,228.0 325.2,228.0 337.6,228.0 350.0,228.0 362.4,228.0 374.8,228.0 387.2,228.0 399.5,228.0 411.9,228.0 424.3,228.0 436.7,228.0 449.1,228.0 461.5,228.0 473.8,228.0 486.2,228.0 498.6,228.0 511.0,228.0 523.4,195.3 535.8,171.5 548.2,216.1 560.5,210.2 572.9,207.2 585.3,228.0 597.7,228.0 610.1,228.0 622.5,228.0 634.8,228.0 647.2,228.0 659.6,124.0 672.0,219.1 672,228" fill="url(#area)"/>
-    <polyline points="28.0,228.0 40.4,228.0 52.8,228.0 65.2,228.0 77.5,228.0 89.9,228.0 102.3,228.0 114.7,228.0 127.1,228.0 139.5,228.0 151.8,228.0 164.2,228.0 176.6,228.0 189.0,228.0 201.4,219.1 213.8,216.1 226.2,189.4 238.5,159.7 250.9,127.0 263.3,204.2 275.7,228.0 288.1,228.0 300.5,228.0 312.8,228.0 325.2,228.0 337.6,228.0 350.0,228.0 362.4,228.0 374.8,228.0 387.2,228.0 399.5,228.0 411.9,228.0 424.3,228.0 436.7,228.0 449.1,228.0 461.5,228.0 473.8,228.0 486.2,228.0 498.6,228.0 511.0,228.0 523.4,195.3 535.8,171.5 548.2,216.1 560.5,210.2 572.9,207.2 585.3,228.0 597.7,228.0 610.1,228.0 622.5,228.0 634.8,228.0 647.2,228.0 659.6,124.0 672.0,219.1" stroke="#bb9af7" stroke-width="2" stroke-linejoin="round" fill="none"/>
+    <path d="M28 228h634l10-9H38Z" fill="#435762"/>
+    <path d="M28 228h634v7H28Z" fill="#303b53"/>
+    <path d="M662 228l10-9v7l-10 9Z" fill="#242c40"/>
+    <g><title>2026-03-08: 3 contributions</title><path d="M198.0 219.1h7V228h-7Z" fill="#9075c8"/><path d="M198.0 219.1l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M205.0 219.1l4-4v8.9l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-03-15: 4 contributions</title><path d="M210.0 216.1h7V228h-7Z" fill="#9075c8"/><path d="M210.0 216.1l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M217.0 216.1l4-4v11.9l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-03-22: 13 contributions</title><path d="M222.0 189.4h7V228h-7Z" fill="#9075c8"/><path d="M222.0 189.4l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M229.0 189.4l4-4v38.6l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-03-29: 23 contributions</title><path d="M234.0 159.7h7V228h-7Z" fill="#9075c8"/><path d="M234.0 159.7l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M241.0 159.7l4-4v68.3l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-04-05: 34 contributions</title><path d="M246.0 127.0h7V228h-7Z" fill="#9075c8"/><path d="M246.0 127.0l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M253.0 127.0l4-4v101.0l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-04-12: 8 contributions</title><path d="M258.0 204.2h7V228h-7Z" fill="#9075c8"/><path d="M258.0 204.2l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M265.0 204.2l4-4v23.8l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-09-06: 11 contributions</title><path d="M510.0 195.3h7V228h-7Z" fill="#9075c8"/><path d="M510.0 195.3l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M517.0 195.3l4-4v32.7l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-09-13: 19 contributions</title><path d="M522.0 171.5h7V228h-7Z" fill="#9075c8"/><path d="M522.0 171.5l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M529.0 171.5l4-4v56.5l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-09-20: 4 contributions</title><path d="M534.0 216.1h7V228h-7Z" fill="#9075c8"/><path d="M534.0 216.1l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M541.0 216.1l4-4v11.9l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-09-27: 6 contributions</title><path d="M546.0 210.2h7V228h-7Z" fill="#9075c8"/><path d="M546.0 210.2l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M553.0 210.2l4-4v17.8l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-10-04: 7 contributions</title><path d="M558.0 207.2h7V228h-7Z" fill="#9075c8"/><path d="M558.0 207.2l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M565.0 207.2l4-4v20.8l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-11-22: 35 contributions</title><path d="M642.0 124.0h7V228h-7Z" fill="#9075c8"/><path d="M642.0 124.0l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M649.0 124.0l4-4v104.0l-4 4Z" fill="#57496f"/></g>
+<g><title>2026-11-29: 3 contributions</title><path d="M654.0 219.1h7V228h-7Z" fill="#9075c8"/><path d="M654.0 219.1l4-4h7l-4 4Z" fill="#dbcef7"/><path d="M661.0 219.1l4-4v8.9l-4 4Z" fill="#57496f"/></g>
     <text x="28" y="252" fill="#a9b1d6" font-size="13">Nov 2025</text>
     <text x="350" y="252" text-anchor="middle" fill="#a9b1d6" font-size="13">Weekly contributions</text>
     <text x="672" y="252" text-anchor="end" fill="#a9b1d6" font-size="13">Nov 2026</text>
