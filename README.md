@@ -12,21 +12,22 @@
 
 </div>
 
-Hey, I'm Rin. I tinker with my homelab, and build different things like with ESP32. I'd like to try using those boards on a farm someday. I get why Frieren takes detours for oddly specific spells.
+Hey, I'm Rin. I'm a computer science student, and a lot of my projects start at my homelab rack or with a board on my desk. I like following a problem all the way through, from figuring out what a device is sending to getting something useful onto a screen. Frieren would probably call that taking the long way for a very specific spell.
+
+## What I spend time on
+
+- **Homelab and infrastructure.** I work on self-hosted services, networking, and home automation. Lately I've been thinking through what happens when the power or internet goes out, including failover and bringing machines back online.
+- **Embedded hardware.** I build ESP32 prototypes and tinker with arcade controller firmware. I’m also interested in using sensors for hydroponics and growing food.
+- **Rust and backend systems.** I like the work underneath the interface, from HTTP routing and cross-platform testing to parallel search and checking that a browser build gives the same results as the native tool.
 
 ## Projects
 
-- [Bongo Cat for the GK-18](https://github.com/Rinlean/bongo-cat-gk18) is a stream overlay I built for the GuileKeys GK-18. Bongo Cat taps along as you press the arcade buttons. [Try the overlay](https://rinlean.github.io/bongo-cat-gk18/).
-- [Minecraft Seed Finder Web App](https://github.com/Rinlean/mc-seed-finder-web-app) (WIP). I'm building a Rust-powered seed finder inspired by [Chunk Base](https://www.chunkbase.com/). The idea is to pick the structures and biomes you want and search for matching seeds. Right now, it can find seeds with two or four witch huts close together.
-- [Budget Quest](https://github.com/akksune/budget_quest) is a team project I helped build. You can set a budget, log expenses, and complete quests based on your spending goals.
+- **Teacher Tracker.** My CS thesis is an NFC check-in directory for faculty. An ESP32 sends card taps over Wi-Fi to a Python server, so students can look up where and when a teacher last checked in. [Teacher Tracker](https://github.com/Rinlean/nfc-based-teacher-tracker)
+- **SeedScope (WIP).** A Rust-powered Minecraft seed finder inspired by Chunk Base. It finds pairs or clusters of four witch huts in Java Edition seeds. I’ve also tested a WebAssembly prototype that runs double-hut searches in the browser. [SeedScope](https://github.com/Rinlean/SeedScope)
+- **fast-rs.** I worked on the core HTTP runtime for our team's Rust web framework, including route handling and testing on Windows and Linux. [Core runtime PR](https://github.com/Furina-star/fast-rs/pull/2)
+- **Bongo Cat for the GK-18.** A stream overlay I built that makes Bongo Cat tap along with my arcade controller. [Source](https://github.com/Rinlean/bongo-cat-gk18) · [Try the overlay](https://rinlean.github.io/bongo-cat-gk18/)
+- **Budget Quest.** A team app I helped build for setting budgets, tracking expenses, and completing spending quests. [Budget Quest](https://github.com/akksune/budget_quest)
 
-## My spellbook
-
-| Tools | What I use them for |
-| --- | --- |
-| ESP32, PlatformIO, SPI | Writing and flashing the firmware that reads an NFC tag when someone taps their card. |
-| Rust, Cargo, Rayon | Running the router tests with Cargo and splitting seed searches across CPU cores with Rayon. |
-| Python, Flask, JavaScript | Building Leafline. Paste some text or open a PDF, then click a frequent word to see where it shows up. |
 
 <details>
 <summary>Open the suspicious treasure chest</summary>
