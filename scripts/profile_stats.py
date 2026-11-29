@@ -4,7 +4,9 @@ import re
 from collections import Counter
 from datetime import date, timedelta
 from html import escape
+from math import ceil, log1p
 from pathlib import Path
+from random import Random
 from string import Template
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -37,6 +39,92 @@ def repo_commit_count(repo):
     if 'rel="next"' in links:
         raise ValueError(f"Missing final commits page for {repo['full_name']}")
     return len(commits)
+
+
+STACK_SITES = ((340, 210, .68), (233, 189, .56), (486, 190, .56))
+
+
+def flower_field(commits, stacks):
+    random = Random(72)
+    sites = []
+    for row in range(17):
+        for column in range(22):
+            u = (column + random.uniform(.22, .78)) / 22
+            v = (row + random.uniform(.22, .78)) / 17
+            x, y = 59 + 395 * u + 254 * v, 189 + 75 * u - 96 * v
+            size = random.uniform(.60, .98)
+            if any(
+                stack_x - 12 < x < stack_x + 148 * scale + 16
+                and base - (height - 1) * 8 * scale - 21 * scale - 10 < y < base + 26 * scale + 11
+                for stack_x, base, scale, height in stacks
+            ):
+                continue
+            sites.append((x, y, size))
+    random.shuffle(sites)
+    blooms = min(commits, ceil(67 * log1p(commits / 65)), len(sites))
+    return "\n".join(
+        f'<use href="#moon-flower" transform="translate({x:.1f} {y:.1f}) scale({size:.2f})"/>'
+        for x, y, size in sorted(sites[:blooms], key=lambda site: site[1])
+    )
+
+
+def book_stacks(stacks):
+    covers = ("#927da6", "#628782", "#99718a", "#6684a4", "#a18a6c")
+    shifts = (0, 3, -1, 5, 2, -3, 4, 0, 2)
+    books = []
+    for x, base, scale, count in sorted(stacks, key=lambda stack: stack[1]):
+        for height in range(count):
+            y = base - height * 8 * scale
+            color = covers[height % len(covers)]
+            books.append(f'''<g transform="translate({x + shifts[height]} {y}) scale({scale})">
+ <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
+ <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
+ <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
+ <path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="{color}"/>
+ <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
+ <path d="m1 1 46-22 99 17-46 22Z" fill="{color}" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/>
+ <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
+ <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
+ <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
+</g>''')
+    return "\n".join(books)
+
+
+def butterflies(stars):
+    sites = [(551, 139), (146, 160), (592, 195), (390, 115), (666, 150), (253, 147),
+             (517, 181), (199, 204), (473, 124), (348, 232), (98, 181), (620, 158)]
+    return "\n".join(
+        f'<g transform="translate({x} {y}) rotate({10 if index % 2 else -17})" fill="#efc67b">'
+        '<path d="M0 1C-4-11-14-11-10-3q2 5 9 5c-10 0-7 9-2 5l3-4Q4 10 8 6Q10 2 1 2c8 0 12-7 8-9Q6-10 0 1Z"/>'
+        '<path d="M0 4V-3m0 1-2-4m2 4 2-4" stroke="#a87551" stroke-width=".8" fill="none"/>'
+        '<path d="m-15 5 1 3-1 3-1-3Zm27-15 1 2-1 2-1-2Z" fill="#ffe6a5"/>'
+        '</g>'
+        for index, (x, y) in enumerate(sites[:stars])
+    )
+
+
+def stats_scene(repos, commits, pulls, stars):
+    stacks = [
+        (x, base, scale, min(9, repos - index * 9))
+        for index, (x, base, scale) in enumerate(STACK_SITES)
+        if repos > index * 9
+    ]
+    clearings = "\n".join(
+        f'<ellipse cx="{x + 73 * scale:.1f}" cy="{base + 9 * scale:.1f}" '
+        f'rx="{85 * scale:.1f}" ry="{25 * scale:.1f}" fill="#67796e" opacity=".75"/>'
+        for x, base, scale, _ in stacks
+    )
+    template = Path(__file__).with_name("stats-landscape.svg").read_text(encoding="utf-8")
+    return Template(template).substitute(
+        clearings=clearings,
+        flowers=flower_field(commits, stacks),
+        books=book_stacks(stacks),
+        butterflies=butterflies(stars),
+        repos=f"{repos:,}",
+        commits=f"{commits:,}",
+        pulls=f"{pulls:,}",
+        stars=f"{stars:,}",
+    )
 
 
 def language_chart(title, counts, x, color):
@@ -155,12 +243,11 @@ def main():
         ("Public pull requests", search_count("issues", "author:Rinlean is:pr is:public")),
     ]
     totals = dict(metrics)
-    template = Path(__file__).with_name("stats-landscape.svg").read_text(encoding="utf-8")
-    scene = Template(template).substitute(
-        repos=f"{totals['Public repositories']:,}",
-        stars=f"{totals['Stars on public repos']:,}",
-        commits=f"{totals['Indexed public commits']:,}",
-        pulls=f"{totals['Public pull requests']:,}",
+    scene = stats_scene(
+        repos=totals["Public repositories"],
+        commits=totals["Indexed public commits"],
+        pulls=totals["Public pull requests"],
+        stars=totals["Stars on public repos"],
     )
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="700" height="589" viewBox="0 0 700 589" role="img" aria-labelledby="title">
   <title id="title">Rinlean's public GitHub stats and top languages</title>
@@ -172,7 +259,7 @@ def main():
   </g>
 </svg>
 '''
-    cards = {"github-stats.svg": svg, "github-contributions.svg": contribution_card()}
+    cards = {"github-meadow-stats.svg": svg, "github-contributions.svg": contribution_card()}
     assets = Path(__file__).resolve().parents[1] / "assets"
     for name, card in cards.items():
         ElementTree.fromstring(card)

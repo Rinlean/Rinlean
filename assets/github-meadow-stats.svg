@@ -1,0 +1,300 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="589" viewBox="0 0 700 589" role="img" aria-labelledby="title">
+  <title id="title">Rinlean's public GitHub stats and top languages</title>
+  <rect width="700" height="589" rx="12" fill="#1a1b26"/>
+  <svg xmlns="http://www.w3.org/2000/svg" width="700" height="350" viewBox="0 0 760 380">
+<defs>
+ <radialGradient id="meadow-sky" cx=".52" cy=".39" r=".74"><stop stop-color="#30384e"/><stop offset="1" stop-color="#191b28"/></radialGradient>
+ <linearGradient id="meadow" x2="1" y2="1"><stop stop-color="#869b81"/><stop offset="1" stop-color="#506d68"/></linearGradient>
+ <linearGradient id="pages" x2="0" y2="1"><stop stop-color="#fff1ce"/><stop offset="1" stop-color="#d0b38c"/></linearGradient>
+ <clipPath id="field-edge"><path d="M59 189 313 93 708 168 454 264Z"/></clipPath><g id="moon-flower">
+  <path d="M0 0v8m0 0-3-2m3 2 4-4" fill="none" stroke="#c1c79a" stroke-width="1.25"/>
+  <path d="M0-1c-5 1-5-3-2-3-1-3 3-4 4-1 3-1 4 3 1 4 0 3-3 3-3 0Z" fill="#a0beff"/>
+  <circle cx=".4" cy="-2" r="1" fill="#fff0bc"/>
+ </g>
+</defs>
+<rect width="760" height="380" fill="url(#meadow-sky)"/>
+<g font-family="system-ui,sans-serif">
+ <text x="36" y="40" fill="#e7eafa" font-size="24" font-weight="650">Public GitHub stats</text>
+ <text x="37" y="63" fill="#a9afcc" font-size="14">Rin’s field journal</text>
+ <path d="M38 108l51-33 21 14 30-22 50 36m365-16 38-24 19 12 32-28 69 48" fill="none" stroke="#7784a0" stroke-opacity=".47"/>
+ <path d="M501 60h39m-28 7h16m-60-22h13" stroke="#95a3bf" stroke-opacity=".5" stroke-linecap="round"/>
+ <path d="M67 211 320 111 715 184 462 280Z" fill="#141824"/>
+ <path d="M59 189 454 264v16L59 205Z" fill="#48596a"/>
+ <path d="M454 264 708 168v16L454 280Z" fill="#313d4e"/>
+ <path d="M59 189 313 93 708 168 454 264Z" fill="url(#meadow)"/>
+ <path d="M59 189 454 264 708 168" fill="none" stroke="#adbc99" stroke-opacity=".43"/>
+ <g clip-path="url(#field-edge)"><path d="m94 180 47-18 138 27-47 19Zm390 57 124-47 55 11-126 45Zm-78-113 60-23 128 24-60 23Z" fill="#9aa783" opacity=".42"/>
+ <path d="M122 201c102-27 160-57 216-51 37 4 58 18 107 13 57-6 108-21 169-13" fill="none" stroke="#c7b88f" stroke-opacity=".68" stroke-width="11"/></g>
+<ellipse cx="389.6" cy="216.1" rx="57.8" ry="17.0" fill="#67796e" opacity=".75"/>
+ <use href="#moon-flower" transform="translate(301.1 102.9) scale(0.72)"/>
+<use href="#moon-flower" transform="translate(354.1 103.2) scale(0.90)"/>
+<use href="#moon-flower" transform="translate(316.6 106.0) scale(0.87)"/>
+<use href="#moon-flower" transform="translate(268.1 115.7) scale(0.88)"/>
+<use href="#moon-flower" transform="translate(378.7 115.9) scale(0.88)"/>
+<use href="#moon-flower" transform="translate(318.3 116.7) scale(0.83)"/>
+<use href="#moon-flower" transform="translate(394.8 119.3) scale(0.70)"/>
+<use href="#moon-flower" transform="translate(310.5 121.4) scale(0.92)"/>
+<use href="#moon-flower" transform="translate(249.4 121.4) scale(0.72)"/>
+<use href="#moon-flower" transform="translate(436.7 121.6) scale(0.91)"/>
+<use href="#moon-flower" transform="translate(400.9 124.1) scale(0.74)"/>
+<use href="#moon-flower" transform="translate(459.2 124.2) scale(0.86)"/>
+<use href="#moon-flower" transform="translate(311.8 129.7) scale(0.83)"/>
+<use href="#moon-flower" transform="translate(475.4 130.4) scale(0.81)"/>
+<use href="#moon-flower" transform="translate(361.0 130.9) scale(0.91)"/>
+<use href="#moon-flower" transform="translate(463.0 132.1) scale(0.75)"/>
+<use href="#moon-flower" transform="translate(282.3 132.2) scale(0.74)"/>
+<use href="#moon-flower" transform="translate(513.9 133.6) scale(0.63)"/>
+<use href="#moon-flower" transform="translate(244.6 133.7) scale(0.96)"/>
+<use href="#moon-flower" transform="translate(411.2 135.0) scale(0.87)"/>
+<use href="#moon-flower" transform="translate(340.0 137.6) scale(0.70)"/>
+<use href="#moon-flower" transform="translate(363.9 138.7) scale(0.87)"/>
+<use href="#moon-flower" transform="translate(255.9 138.9) scale(0.74)"/>
+<use href="#moon-flower" transform="translate(308.6 140.3) scale(0.80)"/>
+<use href="#moon-flower" transform="translate(329.0 140.6) scale(0.96)"/>
+<use href="#moon-flower" transform="translate(470.4 142.6) scale(0.73)"/>
+<use href="#moon-flower" transform="translate(560.3 145.1) scale(0.87)"/>
+<use href="#moon-flower" transform="translate(311.0 147.0) scale(0.77)"/>
+<use href="#moon-flower" transform="translate(528.3 147.3) scale(0.86)"/>
+<use href="#moon-flower" transform="translate(255.6 148.1) scale(0.79)"/>
+<use href="#moon-flower" transform="translate(233.9 150.7) scale(0.66)"/>
+<use href="#moon-flower" transform="translate(200.8 150.9) scale(0.68)"/>
+<use href="#moon-flower" transform="translate(278.1 151.2) scale(0.90)"/>
+<use href="#moon-flower" transform="translate(249.3 151.4) scale(0.70)"/>
+<use href="#moon-flower" transform="translate(516.1 155.0) scale(0.93)"/>
+<use href="#moon-flower" transform="translate(209.4 155.8) scale(0.76)"/>
+<use href="#moon-flower" transform="translate(625.4 155.9) scale(0.73)"/>
+<use href="#moon-flower" transform="translate(500.2 159.9) scale(0.89)"/>
+<use href="#moon-flower" transform="translate(602.9 161.4) scale(0.88)"/>
+<use href="#moon-flower" transform="translate(618.0 164.5) scale(0.82)"/>
+<use href="#moon-flower" transform="translate(164.6 164.6) scale(0.97)"/>
+<use href="#moon-flower" transform="translate(201.2 168.9) scale(0.66)"/>
+<use href="#moon-flower" transform="translate(146.8 169.4) scale(0.82)"/>
+<use href="#moon-flower" transform="translate(656.9 169.4) scale(0.64)"/>
+<use href="#moon-flower" transform="translate(252.0 170.0) scale(0.73)"/>
+<use href="#moon-flower" transform="translate(556.2 170.6) scale(0.77)"/>
+<use href="#moon-flower" transform="translate(607.6 171.3) scale(0.69)"/>
+<use href="#moon-flower" transform="translate(166.8 172.7) scale(0.60)"/>
+<use href="#moon-flower" transform="translate(522.2 173.0) scale(0.66)"/>
+<use href="#moon-flower" transform="translate(327.9 174.5) scale(0.75)"/>
+<use href="#moon-flower" transform="translate(595.4 177.2) scale(0.64)"/>
+<use href="#moon-flower" transform="translate(647.2 177.9) scale(0.95)"/>
+<use href="#moon-flower" transform="translate(553.9 177.9) scale(0.86)"/>
+<use href="#moon-flower" transform="translate(90.4 179.9) scale(0.61)"/>
+<use href="#moon-flower" transform="translate(611.3 180.6) scale(0.63)"/>
+<use href="#moon-flower" transform="translate(526.2 180.7) scale(0.95)"/>
+<use href="#moon-flower" transform="translate(580.3 181.2) scale(0.86)"/>
+<use href="#moon-flower" transform="translate(637.1 182.1) scale(0.90)"/>
+<use href="#moon-flower" transform="translate(221.1 183.0) scale(0.80)"/>
+<use href="#moon-flower" transform="translate(508.9 186.0) scale(0.85)"/>
+<use href="#moon-flower" transform="translate(486.9 187.5) scale(0.61)"/>
+<use href="#moon-flower" transform="translate(183.0 189.0) scale(0.69)"/>
+<use href="#moon-flower" transform="translate(533.2 189.6) scale(0.73)"/>
+<use href="#moon-flower" transform="translate(232.2 192.2) scale(0.95)"/>
+<use href="#moon-flower" transform="translate(285.0 192.3) scale(0.76)"/>
+<use href="#moon-flower" transform="translate(115.3 194.6) scale(0.83)"/>
+<use href="#moon-flower" transform="translate(250.1 194.8) scale(0.82)"/>
+<use href="#moon-flower" transform="translate(465.1 195.6) scale(0.91)"/>
+<use href="#moon-flower" transform="translate(559.7 195.8) scale(0.97)"/>
+<use href="#moon-flower" transform="translate(213.9 196.9) scale(0.82)"/>
+<use href="#moon-flower" transform="translate(538.4 197.3) scale(0.70)"/>
+<use href="#moon-flower" transform="translate(481.4 197.5) scale(0.76)"/>
+<use href="#moon-flower" transform="translate(232.6 200.0) scale(0.83)"/>
+<use href="#moon-flower" transform="translate(289.0 200.7) scale(0.93)"/>
+<use href="#moon-flower" transform="translate(197.8 200.8) scale(0.83)"/>
+<use href="#moon-flower" transform="translate(314.1 201.2) scale(0.69)"/>
+<use href="#moon-flower" transform="translate(250.0 202.3) scale(0.65)"/>
+<use href="#moon-flower" transform="translate(305.9 204.8) scale(0.79)"/>
+<use href="#moon-flower" transform="translate(567.9 206.8) scale(0.71)"/>
+<use href="#moon-flower" transform="translate(268.7 208.0) scale(0.64)"/>
+<use href="#moon-flower" transform="translate(505.6 208.1) scale(0.76)"/>
+<use href="#moon-flower" transform="translate(182.5 210.1) scale(0.72)"/>
+<use href="#moon-flower" transform="translate(266.8 215.6) scale(0.76)"/>
+<use href="#moon-flower" transform="translate(537.6 216.0) scale(0.73)"/>
+<use href="#moon-flower" transform="translate(322.1 217.3) scale(0.79)"/>
+<use href="#moon-flower" transform="translate(560.6 219.0) scale(0.75)"/>
+<use href="#moon-flower" transform="translate(537.3 226.3) scale(0.62)"/>
+<use href="#moon-flower" transform="translate(310.6 230.9) scale(0.66)"/>
+<use href="#moon-flower" transform="translate(462.5 233.7) scale(0.75)"/>
+<use href="#moon-flower" transform="translate(486.2 238.6) scale(0.72)"/>
+<use href="#moon-flower" transform="translate(446.8 242.7) scale(0.75)"/>
+<use href="#moon-flower" transform="translate(410.5 243.7) scale(0.60)"/>
+<use href="#moon-flower" transform="translate(364.9 244.1) scale(0.90)"/>
+<use href="#moon-flower" transform="translate(384.4 244.4) scale(0.63)"/>
+<use href="#moon-flower" transform="translate(434.8 247.5) scale(0.67)"/>
+<use href="#moon-flower" transform="translate(402.2 247.6) scale(0.62)"/>
+<use href="#moon-flower" transform="translate(487.1 249.0) scale(0.88)"/>
+ <g transform="translate(340 210.0) scale(0.68)">
+ <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
+ <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
+ <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
+ <path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#927da6"/>
+ <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
+ <path d="m1 1 46-22 99 17-46 22Z" fill="#927da6" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/>
+ <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
+ <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
+ <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
+</g>
+<g transform="translate(343 204.56) scale(0.68)">
+ <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
+ <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
+ <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
+ <path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#628782"/>
+ <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
+ <path d="m1 1 46-22 99 17-46 22Z" fill="#628782" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/>
+ <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
+ <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
+ <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
+</g>
+<g transform="translate(339 199.12) scale(0.68)">
+ <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
+ <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
+ <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
+ <path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#99718a"/>
+ <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
+ <path d="m1 1 46-22 99 17-46 22Z" fill="#99718a" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/>
+ <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
+ <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
+ <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
+</g>
+<g transform="translate(345 193.68) scale(0.68)">
+ <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
+ <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
+ <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
+ <path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#6684a4"/>
+ <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
+ <path d="m1 1 46-22 99 17-46 22Z" fill="#6684a4" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/>
+ <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
+ <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
+ <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
+</g>
+<g transform="translate(342 188.24) scale(0.68)">
+ <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
+ <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
+ <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
+ <path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#a18a6c"/>
+ <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
+ <path d="m1 1 46-22 99 17-46 22Z" fill="#a18a6c" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/>
+ <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
+ <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
+ <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
+</g>
+<g transform="translate(337 182.8) scale(0.68)">
+ <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
+ <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
+ <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
+ <path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#927da6"/>
+ <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
+ <path d="m1 1 46-22 99 17-46 22Z" fill="#927da6" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/>
+ <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
+ <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
+ <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
+</g>
+<g transform="translate(344 177.36) scale(0.68)">
+ <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
+ <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
+ <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
+ <path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#628782"/>
+ <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
+ <path d="m1 1 46-22 99 17-46 22Z" fill="#628782" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/>
+ <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
+ <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
+ <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
+</g>
+<g transform="translate(340 171.92) scale(0.68)">
+ <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
+ <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
+ <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
+ <path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#99718a"/>
+ <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
+ <path d="m1 1 46-22 99 17-46 22Z" fill="#99718a" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/>
+ <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
+ <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
+ <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
+</g>
+<g transform="translate(342 166.48) scale(0.68)">
+ <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
+ <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
+ <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
+ <path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#6684a4"/>
+ <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
+ <path d="m1 1 46-22 99 17-46 22Z" fill="#6684a4" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/>
+ <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
+ <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
+ <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
+</g>
+ <g transform="translate(551 139) rotate(-17)" fill="#efc67b"><path d="M0 1C-4-11-14-11-10-3q2 5 9 5c-10 0-7 9-2 5l3-4Q4 10 8 6Q10 2 1 2c8 0 12-7 8-9Q6-10 0 1Z"/><path d="M0 4V-3m0 1-2-4m2 4 2-4" stroke="#a87551" stroke-width=".8" fill="none"/><path d="m-15 5 1 3-1 3-1-3Zm27-15 1 2-1 2-1-2Z" fill="#ffe6a5"/></g>
+ <path d="M37 289H723" stroke="#526077" stroke-opacity=".7"/>
+ <path d="M199 308v38m184-38v38m184-38v38" stroke="#526077" stroke-opacity=".55"/>
+ <text x="38" y="322" fill="#f2dbab" font-size="25" font-weight="650">9</text><text x="38" y="345" fill="#bfc7d8" font-size="15">Public repos · grimoires</text>
+<text x="222" y="322" fill="#f2dbab" font-size="25" font-weight="650">210</text><text x="222" y="345" fill="#bfc7d8" font-size="15">Indexed commits · flowers</text>
+<text x="406" y="322" fill="#f2dbab" font-size="25" font-weight="650">22</text><text x="406" y="345" fill="#bfc7d8" font-size="15">Public pull requests</text>
+<text x="590" y="322" fill="#f2dbab" font-size="25" font-weight="650">1</text><text x="590" y="345" fill="#bfc7d8" font-size="15">Stars · butterflies</text>
+
+</g>
+</svg>
+
+  <g transform="translate(0 151)" font-family="system-ui, sans-serif" font-size="16">
+    <text x="28" y="203" fill="#7aa2f7" font-size="18">Top languages by repo</text>
+    <text x="28" y="236" fill="#c0caf5">Java</text>
+    <text x="322" y="236" text-anchor="end" fill="#c0caf5">2</text>
+    <path d="M28 251h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M28 248h288.0v5H28Z" fill="#7aa2f7"/>
+    <path d="M28 248h288.0l6-5h-288.0Z" fill="#7aa2f7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M316.0 248l6-5v5l-6 5Z" fill="#565482"/>
+    <text x="28" y="276" fill="#c0caf5">JavaScript</text>
+    <text x="322" y="276" text-anchor="end" fill="#c0caf5">2</text>
+    <path d="M28 291h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M28 288h288.0v5H28Z" fill="#7aa2f7"/>
+    <path d="M28 288h288.0l6-5h-288.0Z" fill="#7aa2f7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M316.0 288l6-5v5l-6 5Z" fill="#565482"/>
+    <text x="28" y="316" fill="#c0caf5">Python</text>
+    <text x="322" y="316" text-anchor="end" fill="#c0caf5">2</text>
+    <path d="M28 331h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M28 328h288.0v5H28Z" fill="#7aa2f7"/>
+    <path d="M28 328h288.0l6-5h-288.0Z" fill="#7aa2f7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M316.0 328l6-5v5l-6 5Z" fill="#565482"/>
+    <text x="28" y="356" fill="#c0caf5">HTML</text>
+    <text x="322" y="356" text-anchor="end" fill="#c0caf5">1</text>
+    <path d="M28 371h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M28 368h144.0v5H28Z" fill="#7aa2f7"/>
+    <path d="M28 368h144.0l6-5h-144.0Z" fill="#7aa2f7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M172.0 368l6-5v5l-6 5Z" fill="#565482"/>
+    <text x="28" y="396" fill="#c0caf5">Rust</text>
+    <text x="322" y="396" text-anchor="end" fill="#c0caf5">1</text>
+    <path d="M28 411h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M28 408h144.0v5H28Z" fill="#7aa2f7"/>
+    <path d="M28 408h144.0l6-5h-144.0Z" fill="#7aa2f7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M172.0 408l6-5v5l-6 5Z" fill="#565482"/>
+    <text x="362" y="203" fill="#7aa2f7" font-size="18">Top languages by commit</text>
+    <text x="362" y="236" fill="#c0caf5">Java</text>
+    <text x="656" y="236" text-anchor="end" fill="#c0caf5">64</text>
+    <path d="M362 251h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M362 248h288.0v5H362Z" fill="#bb9af7"/>
+    <path d="M362 248h288.0l6-5h-288.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M650.0 248l6-5v5l-6 5Z" fill="#565482"/>
+    <text x="362" y="276" fill="#c0caf5">Rust</text>
+    <text x="656" y="276" text-anchor="end" fill="#c0caf5">21</text>
+    <path d="M362 291h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M362 288h94.5v5H362Z" fill="#bb9af7"/>
+    <path d="M362 288h94.5l6-5h-94.5Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M456.5 288l6-5v5l-6 5Z" fill="#565482"/>
+    <text x="362" y="316" fill="#c0caf5">Python</text>
+    <text x="656" y="316" text-anchor="end" fill="#c0caf5">13</text>
+    <path d="M362 331h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M362 328h58.5v5H362Z" fill="#bb9af7"/>
+    <path d="M362 328h58.5l6-5h-58.5Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M420.5 328l6-5v5l-6 5Z" fill="#565482"/>
+    <text x="362" y="356" fill="#c0caf5">JavaScript</text>
+    <text x="656" y="356" text-anchor="end" fill="#c0caf5">10</text>
+    <path d="M362 371h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M362 368h45.0v5H362Z" fill="#bb9af7"/>
+    <path d="M362 368h45.0l6-5h-45.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M407.0 368l6-5v5l-6 5Z" fill="#565482"/>
+    <text x="362" y="396" fill="#c0caf5">HTML</text>
+    <text x="656" y="396" text-anchor="end" fill="#c0caf5">2</text>
+    <path d="M362 411h288l6-5h-288Z" fill="#3b405b"/>
+    <path d="M362 408h9.0v5H362Z" fill="#bb9af7"/>
+    <path d="M362 408h9.0l6-5h-9.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M371.0 408l6-5v5l-6 5Z" fill="#565482"/>
+  </g>
+</svg>

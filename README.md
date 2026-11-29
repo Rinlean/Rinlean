@@ -37,7 +37,7 @@ It's Bongo Cat. If you have a GuileKeys GK-18, plug it in and the cat taps the b
 
 ## GitHub activity
 
-[![Public GitHub stats and bar charts for top languages by repository and by commit](./assets/github-stats.svg)](https://github.com/Rinlean?tab=overview#contributions)
+[![Public GitHub stats and bar charts for top languages by repository and by commit](./assets/github-meadow-stats.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
 [![Weekly GitHub contributions over the past year](./assets/github-contributions.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
