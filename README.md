@@ -37,7 +37,9 @@ It's Bongo Cat. If you have a GuileKeys GK-18, plug it in and the cat taps the b
 
 ## GitHub activity
 
-[![Public repositories, stars, indexed commits, pull requests, and top languages](./assets/github-stats.svg)](https://github.com/Rinlean?tab=overview#contributions)
+[![Public GitHub stats and bar charts for top languages by repository and by commit](./assets/github-stats.svg)](https://github.com/Rinlean?tab=overview#contributions)
+
+The charts group my public repos by their primary language. The commit chart counts my commits on those repos' default branches.
 
 [View my contribution graph on GitHub](https://github.com/Rinlean?tab=overview#contributions).
 

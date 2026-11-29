@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="700" height="228" viewBox="0 0 700 228" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="438" viewBox="0 0 700 438" role="img" aria-labelledby="title">
   <title id="title">Rinlean's public GitHub stats</title>
-  <rect width="700" height="228" rx="12" fill="#1a1b26"/>
+  <rect width="700" height="438" rx="12" fill="#1a1b26"/>
   <g font-family="system-ui, sans-serif" font-size="16">
     <text x="28" y="38" fill="#7aa2f7" font-size="22" font-weight="600">Public GitHub stats</text>
     <text x="28" y="73" fill="#a9b1d6">Public repositories</text>
@@ -8,10 +8,51 @@
 <text x="362" y="73" fill="#a9b1d6">Stars on public repos</text>
 <text x="362" y="98" fill="#9ece6a" font-size="24">1</text>
 <text x="28" y="130" fill="#a9b1d6">Indexed public commits</text>
-<text x="28" y="155" fill="#9ece6a" font-size="24">204</text>
+<text x="28" y="155" fill="#9ece6a" font-size="24">205</text>
 <text x="362" y="130" fill="#a9b1d6">Public pull requests</text>
 <text x="362" y="155" fill="#9ece6a" font-size="24">22</text>
-    <text x="28" y="193" fill="#a9b1d6">Top languages by repository count</text>
-    <text x="28" y="215" fill="#c0caf5">Java (2), JavaScript (2), Python (2), HTML (1)</text>
+    <path d="M28 177H672" stroke="#30344c"/>
+    <text x="28" y="203" fill="#7aa2f7" font-size="18">Top languages by repo</text>
+    <text x="28" y="236" fill="#c0caf5">Java</text>
+    <text x="322" y="236" text-anchor="end" fill="#c0caf5">2</text>
+    <rect x="28" y="244" width="294" height="7" rx="3" fill="#30344c"/>
+    <rect x="28" y="244" width="294.0" height="7" rx="3" fill="#7aa2f7"/>
+    <text x="28" y="276" fill="#c0caf5">JavaScript</text>
+    <text x="322" y="276" text-anchor="end" fill="#c0caf5">2</text>
+    <rect x="28" y="284" width="294" height="7" rx="3" fill="#30344c"/>
+    <rect x="28" y="284" width="294.0" height="7" rx="3" fill="#7aa2f7"/>
+    <text x="28" y="316" fill="#c0caf5">Python</text>
+    <text x="322" y="316" text-anchor="end" fill="#c0caf5">2</text>
+    <rect x="28" y="324" width="294" height="7" rx="3" fill="#30344c"/>
+    <rect x="28" y="324" width="294.0" height="7" rx="3" fill="#7aa2f7"/>
+    <text x="28" y="356" fill="#c0caf5">HTML</text>
+    <text x="322" y="356" text-anchor="end" fill="#c0caf5">1</text>
+    <rect x="28" y="364" width="294" height="7" rx="3" fill="#30344c"/>
+    <rect x="28" y="364" width="147.0" height="7" rx="3" fill="#7aa2f7"/>
+    <text x="28" y="396" fill="#c0caf5">Rust</text>
+    <text x="322" y="396" text-anchor="end" fill="#c0caf5">1</text>
+    <rect x="28" y="404" width="294" height="7" rx="3" fill="#30344c"/>
+    <rect x="28" y="404" width="147.0" height="7" rx="3" fill="#7aa2f7"/>
+    <text x="362" y="203" fill="#7aa2f7" font-size="18">Top languages by commit</text>
+    <text x="362" y="236" fill="#c0caf5">Java</text>
+    <text x="656" y="236" text-anchor="end" fill="#c0caf5">64</text>
+    <rect x="362" y="244" width="294" height="7" rx="3" fill="#30344c"/>
+    <rect x="362" y="244" width="294.0" height="7" rx="3" fill="#bb9af7"/>
+    <text x="362" y="276" fill="#c0caf5">Rust</text>
+    <text x="656" y="276" text-anchor="end" fill="#c0caf5">21</text>
+    <rect x="362" y="284" width="294" height="7" rx="3" fill="#30344c"/>
+    <rect x="362" y="284" width="96.5" height="7" rx="3" fill="#bb9af7"/>
+    <text x="362" y="316" fill="#c0caf5">JavaScript</text>
+    <text x="656" y="316" text-anchor="end" fill="#c0caf5">10</text>
+    <rect x="362" y="324" width="294" height="7" rx="3" fill="#30344c"/>
+    <rect x="362" y="324" width="45.9" height="7" rx="3" fill="#bb9af7"/>
+    <text x="362" y="356" fill="#c0caf5">Python</text>
+    <text x="656" y="356" text-anchor="end" fill="#c0caf5">8</text>
+    <rect x="362" y="364" width="294" height="7" rx="3" fill="#30344c"/>
+    <rect x="362" y="364" width="36.8" height="7" rx="3" fill="#bb9af7"/>
+    <text x="362" y="396" fill="#c0caf5">HTML</text>
+    <text x="656" y="396" text-anchor="end" fill="#c0caf5">2</text>
+    <rect x="362" y="404" width="294" height="7" rx="3" fill="#30344c"/>
+    <rect x="362" y="404" width="9.2" height="7" rx="3" fill="#bb9af7"/>
   </g>
 </svg>

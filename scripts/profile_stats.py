@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from collections import Counter
 from html import escape
 from pathlib import Path
@@ -25,6 +26,36 @@ def search_count(kind, query):
     return result["total_count"]
 
 
+def repo_commit_count(repo):
+    # With one commit per page, the last page number is the total.
+    commits, links = github(f"repos/{repo['full_name']}/commits", author="Rinlean", per_page=1)
+    last_page = re.search(r'[?&]page=(\d+)[^>]*>; rel="last"', links)
+    if last_page:
+        return int(last_page.group(1))
+    if 'rel="next"' in links:
+        raise ValueError(f"Missing final commits page for {repo['full_name']}")
+    return len(commits)
+
+
+def language_chart(title, counts, x, color):
+    rows = [f'<text x="{x}" y="203" fill="#7aa2f7" font-size="18">{title}</text>']
+    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:5]
+    if not ranked:
+        rows.append(f'<text x="{x}" y="238" fill="#a9b1d6">No language data</text>')
+        return "\n    ".join(rows)
+    max_count = ranked[0][1]
+    for index, (language, count) in enumerate(ranked):
+        y = 236 + index * 40
+        width = 294 * count / max_count
+        rows.extend([
+            f'<text x="{x}" y="{y}" fill="#c0caf5">{escape(language)}</text>',
+            f'<text x="{x + 294}" y="{y}" text-anchor="end" fill="#c0caf5">{count:,}</text>',
+            f'<rect x="{x}" y="{y + 8}" width="294" height="7" rx="3" fill="#30344c"/>',
+            f'<rect x="{x}" y="{y + 8}" width="{width:.1f}" height="7" rx="3" fill="{color}"/>',
+        ])
+    return "\n    ".join(rows)
+
+
 def main():
     repos = []
     page = 1
@@ -35,11 +66,15 @@ def main():
             break
         page += 1
 
-    languages = Counter(repo["language"] for repo in repos if repo["language"])
-    top_languages = ", ".join(
-        f"{language} ({count})"
-        for language, count in sorted(languages.items(), key=lambda item: (-item[1], item[0]))[:4]
-    ) or "No language data"
+    repo_languages = Counter()
+    commit_languages = Counter()
+    for repo in repos:
+        language = repo["language"]
+        if language:
+            repo_languages[language] += 1
+            count = repo_commit_count(repo)
+            if count:
+                commit_languages[language] += count
     metrics = [
         ("Public repositories", len(repos)),
         ("Stars on public repos", sum(repo["stargazers_count"] for repo in repos)),
@@ -52,14 +87,15 @@ def main():
         y = 73 + (index // 2) * 57
         rows.append(f'<text x="{x}" y="{y}" fill="#a9b1d6">{label}</text>')
         rows.append(f'<text x="{x}" y="{y + 25}" fill="#9ece6a" font-size="24">{count:,}</text>')
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="700" height="228" viewBox="0 0 700 228" role="img" aria-labelledby="title">
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="700" height="438" viewBox="0 0 700 438" role="img" aria-labelledby="title">
   <title id="title">Rinlean's public GitHub stats</title>
-  <rect width="700" height="228" rx="12" fill="#1a1b26"/>
+  <rect width="700" height="438" rx="12" fill="#1a1b26"/>
   <g font-family="system-ui, sans-serif" font-size="16">
     <text x="28" y="38" fill="#7aa2f7" font-size="22" font-weight="600">Public GitHub stats</text>
     {chr(10).join(rows)}
-    <text x="28" y="193" fill="#a9b1d6">Top languages by repository count</text>
-    <text x="28" y="215" fill="#c0caf5">{escape(top_languages)}</text>
+    <path d="M28 177H672" stroke="#30344c"/>
+    {language_chart("Top languages by repo", repo_languages, 28, "#7aa2f7")}
+    {language_chart("Top languages by commit", commit_languages, 362, "#bb9af7")}
   </g>
 </svg>
 '''
