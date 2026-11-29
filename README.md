@@ -12,27 +12,20 @@
 
 </div>
 
-Hey, I'm Rin. I'm a computer science student, and a lot of my projects start at my homelab rack or with a board on my desk. I like following a problem all the way through, from figuring out what a device is sending to getting something useful onto a screen. Frieren would probably call that taking the long way for a very specific spell.
-
-## What I spend time on
-
-- **Homelab and infrastructure.** I work on self-hosted services, networking, and home automation. Lately I've been thinking through what happens when the power or internet goes out, including failover and bringing machines back online.
-- **Embedded hardware.** I build ESP32 prototypes and tinker with arcade controller firmware. I’m also interested in using sensors for hydroponics and growing food.
-- **Rust and backend systems.** I like the work underneath the interface, from HTTP routing and cross-platform testing to parallel search and checking that a browser build gives the same results as the native tool.
+Hey, I'm Rin. I run a homelab, tinker with firmware, and write Rust. My Minecraft server wakes when someone joins, and I've built a nutrient calculator for my hydroponics setup.
 
 ## Projects
 
-- **Teacher Tracker.** My CS thesis is an NFC check-in directory for faculty. An ESP32 sends card taps over Wi-Fi to a Python server, so students can look up where and when a teacher last checked in. [Teacher Tracker](https://github.com/Rinlean/nfc-based-teacher-tracker)
-- **SeedScope (WIP).** A Rust-powered Minecraft seed finder inspired by Chunk Base. It finds pairs or clusters of four witch huts in Java Edition seeds. I’ve also tested a WebAssembly prototype that runs double-hut searches in the browser. [SeedScope](https://github.com/Rinlean/SeedScope)
-- **fast-rs.** I worked on the core HTTP runtime for our team's Rust web framework, including route handling and testing on Windows and Linux. [Core runtime PR](https://github.com/Furina-star/fast-rs/pull/2)
-- **Bongo Cat for the GK-18.** A stream overlay I built that makes Bongo Cat tap along with my arcade controller. [Source](https://github.com/Rinlean/bongo-cat-gk18) · [Try the overlay](https://rinlean.github.io/bongo-cat-gk18/)
-- **Budget Quest.** A team app I helped build for setting budgets, tracking expenses, and completing spending quests. [Budget Quest](https://github.com/akksune/budget_quest)
-
+- [Teacher Tracker](https://github.com/Rinlean/nfc-based-teacher-tracker) · My CS thesis, an ESP32 and NFC faculty check-in directory.
+- [SeedScope](https://github.com/Rinlean/SeedScope) (WIP) · A Rust Minecraft seed finder with a WebAssembly prototype for double witch huts.
+- [fast-rs](https://github.com/Furina-star/fast-rs/pull/2) · Helped build the core HTTP runtime for a team Rust web framework.
+- [Bongo Cat for the GK-18](https://github.com/Rinlean/bongo-cat-gk18) · An arcade controller overlay. [Try it live](https://rinlean.github.io/bongo-cat-gk18/).
+- [Budget Quest](https://github.com/akksune/budget_quest) · A team budgeting app with spending quests.
 
 <details>
 <summary>Open the suspicious treasure chest</summary>
 
-It's Bongo Cat. If you have a GuileKeys GK-18, plug it in and the cat taps the buttons along with you. Turn on the mic and its mouth moves when you talk.
+You found Bongo Cat. Turn on the mic and the cat talks along with you.
 
 </details>
 
