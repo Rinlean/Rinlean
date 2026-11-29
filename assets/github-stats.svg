@@ -26,7 +26,7 @@
 <text x="362" y="73" fill="#a9b1d6">Stars on public repos</text>
 <text x="362" y="98" fill="#9ece6a" font-size="24">1</text>
 <text x="28" y="130" fill="#a9b1d6">Indexed public commits</text>
-<text x="28" y="155" fill="#9ece6a" font-size="24">207</text>
+<text x="28" y="155" fill="#9ece6a" font-size="24">208</text>
 <text x="362" y="130" fill="#a9b1d6">Public pull requests</text>
 <text x="362" y="155" fill="#9ece6a" font-size="24">22</text>
     <path d="M28 177H672" stroke="#30344c"/>
@@ -74,13 +74,13 @@
     <path d="M362 288h94.5v5H362Z" fill="#bb9af7"/>
     <path d="M362 288h94.5l6-5h-94.5Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
     <path d="M456.5 288l6-5v5l-6 5Z" fill="#565482"/>
-    <text x="362" y="316" fill="#c0caf5">JavaScript</text>
-    <text x="656" y="316" text-anchor="end" fill="#c0caf5">10</text>
+    <text x="362" y="316" fill="#c0caf5">Python</text>
+    <text x="656" y="316" text-anchor="end" fill="#c0caf5">11</text>
     <path d="M362 331h288l6-5h-288Z" fill="#3b405b"/>
-    <path d="M362 328h45.0v5H362Z" fill="#bb9af7"/>
-    <path d="M362 328h45.0l6-5h-45.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
-    <path d="M407.0 328l6-5v5l-6 5Z" fill="#565482"/>
-    <text x="362" y="356" fill="#c0caf5">Python</text>
+    <path d="M362 328h49.5v5H362Z" fill="#bb9af7"/>
+    <path d="M362 328h49.5l6-5h-49.5Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M411.5 328l6-5v5l-6 5Z" fill="#565482"/>
+    <text x="362" y="356" fill="#c0caf5">JavaScript</text>
     <text x="656" y="356" text-anchor="end" fill="#c0caf5">10</text>
     <path d="M362 371h288l6-5h-288Z" fill="#3b405b"/>
     <path d="M362 368h45.0v5H362Z" fill="#bb9af7"/>
