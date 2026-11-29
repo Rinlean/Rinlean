@@ -8,7 +8,7 @@
 <text x="362" y="73" fill="#a9b1d6">Stars on public repos</text>
 <text x="362" y="98" fill="#9ece6a" font-size="24">1</text>
 <text x="28" y="130" fill="#a9b1d6">Indexed public commits</text>
-<text x="28" y="155" fill="#9ece6a" font-size="24">205</text>
+<text x="28" y="155" fill="#9ece6a" font-size="24">206</text>
 <text x="362" y="130" fill="#a9b1d6">Public pull requests</text>
 <text x="362" y="155" fill="#9ece6a" font-size="24">22</text>
     <path d="M28 177H672" stroke="#30344c"/>

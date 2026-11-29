@@ -39,8 +39,6 @@ It's Bongo Cat. If you have a GuileKeys GK-18, plug it in and the cat taps the b
 
 [![Public GitHub stats and bar charts for top languages by repository and by commit](./assets/github-stats.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
-The charts group my public repos by their primary language. The commit chart counts my commits on those repos' default branches.
-
-[View my contribution graph on GitHub](https://github.com/Rinlean?tab=overview#contributions).
+[![Weekly GitHub contributions over the past year](./assets/github-contributions.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
 <sub>Field journal inspired by <i>Frieren: Beyond Journey’s End</i>. Banner art generated for this profile.</sub>

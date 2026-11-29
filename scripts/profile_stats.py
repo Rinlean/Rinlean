@@ -2,6 +2,7 @@ import json
 import os
 import re
 from collections import Counter
+from datetime import date, timedelta
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
@@ -56,6 +57,71 @@ def language_chart(title, counts, x, color):
     return "\n    ".join(rows)
 
 
+def contribution_card():
+    request = Request(
+        "https://github.com/users/Rinlean/contributions",
+        headers={"User-Agent": "Rinlean-profile-stats"},
+    )
+    with urlopen(request, timeout=30) as response:
+        calendar = response.read().decode("utf-8")
+
+    dates = dict(
+        (cell, date.fromisoformat(day))
+        for day, cell in re.findall(
+            r'data-date="(\d{4}-\d{2}-\d{2})"\s+id="(contribution-day-component-[^"]+)"',
+            calendar,
+        )
+    )
+    counts = {
+        cell: int(count.replace(",", "")) if count != "No" else 0
+        for cell, count in re.findall(
+            r'for="(contribution-day-component-[^"]+)"[^>]*>\s*(No|[\d,]+) contributions?\b',
+            calendar,
+        )
+    }
+    if not 350 <= len(dates) <= 371 or dates.keys() != counts.keys():
+        raise ValueError("Could not read a full year of daily counts from GitHub's contribution graph")
+
+    weekly = Counter()
+    first_day = min(dates.values())
+    first_sunday = first_day - timedelta(days=(first_day.weekday() + 1) % 7)
+    for cell, day in dates.items():
+        weekly[(day - first_sunday).days // 7] += counts[cell]
+    last_week = max(weekly)
+    peak = max(weekly.values()) or 1
+    points = [
+        (28 + 644 * week / last_week, 228 - 104 * weekly[week] / peak)
+        for week in range(last_week + 1)
+    ]
+    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
+    start = first_day.strftime("%b %Y")
+    end = max(dates.values()).strftime("%b %Y")
+    total = sum(counts.values())
+    print(f"Contributions from GitHub's public profile graph: {total}")
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="700" height="273" viewBox="0 0 700 273" role="img" aria-labelledby="title">
+  <title id="title">{total:,} GitHub contributions over the past year, grouped by week</title>
+  <defs>
+    <linearGradient id="area" x2="0" y2="1">
+      <stop stop-color="#bb9af7" stop-opacity=".60"/>
+      <stop offset="1" stop-color="#bb9af7" stop-opacity=".04"/>
+    </linearGradient>
+  </defs>
+  <rect width="700" height="273" rx="12" fill="#1a1b26"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="39" fill="#7aa2f7" font-size="22" font-weight="600">Contribution history</text>
+    <text x="28" y="70" fill="#c0caf5" font-size="17">{total:,} contributions in the past year</text>
+    <text x="672" y="100" text-anchor="end" fill="#a9b1d6" font-size="13">Peak week: {max(weekly.values()):,}</text>
+    <path d="M28 124H672 M28 176H672 M28 228H672" stroke="#30344c"/>
+    <polygon points="28,228 {line} 672,228" fill="url(#area)"/>
+    <polyline points="{line}" stroke="#bb9af7" stroke-width="2" stroke-linejoin="round" fill="none"/>
+    <text x="28" y="252" fill="#a9b1d6" font-size="13">{start}</text>
+    <text x="350" y="252" text-anchor="middle" fill="#a9b1d6" font-size="13">Weekly contributions</text>
+    <text x="672" y="252" text-anchor="end" fill="#a9b1d6" font-size="13">{end}</text>
+  </g>
+</svg>
+'''
+
+
 def main():
     repos = []
     page = 1
@@ -99,9 +165,11 @@ def main():
   </g>
 </svg>
 '''
-    ElementTree.fromstring(svg)
-    output = Path(__file__).resolve().parents[1] / "assets" / "github-stats.svg"
-    output.write_text(svg, encoding="utf-8", newline="\n")
+    cards = {"github-stats.svg": svg, "github-contributions.svg": contribution_card()}
+    assets = Path(__file__).resolve().parents[1] / "assets"
+    for name, card in cards.items():
+        ElementTree.fromstring(card)
+        (assets / name).write_text(card, encoding="utf-8", newline="\n")
     print(", ".join(f"{label}: {count}" for label, count in metrics))
 
 
