@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/profile-stats.yml
       - scripts/profile_stats.py
+      - scripts/stats-landscape.svg
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="350" viewBox="0 0 760 380">
+<defs>
+ <radialGradient id="night"><stop stop-color="#292943"/><stop offset="1" stop-color="#171924"/></radialGradient>
+ <g id="pine"><path d="M0 3v9" stroke="#493e52" stroke-width="3"/><path d="m-9 5 9-20 9 20-9 4Z" fill="#355b55"/><path d="m-9 5 9-20V9Z" fill="#75998a"/></g>
+</defs>
+<rect width="700" height="350" rx="16" fill="url(#night)"/>
+<g font-family="system-ui,sans-serif">
+ <text x="28" y="40" fill="#e3dff9" font-size="24" font-weight="650">Public GitHub stats</text>
+ <text x="29" y="62" fill="#a9afcc" font-size="14">Rin’s field journal</text>
+ <path d="m105 281 222-108 341 75-226 111Z" fill="#0e1321"/>
+ <path d="m96 252 336 77v23L96 275Z" fill="#4d6271"/>
+ <path d="m432 329 226-110v23L432 352Z" fill="#343f57"/>
+ <path d="m96 252 222-108 340 75-226 110Z" fill="#869c88"/>
+ <path d="m96 264 336 77 226-110" stroke="#b2c1aa" stroke-opacity=".35" fill="none"/>
+ <path d="m119 252 64-32 100 22-66 33Zm286 40 75-36 62 13-75 37Z" fill="#698078"/>
+ <path d="m171 269 72-35 69 15 55-27 73 16 60-29 24 5-82 40-72-16-55 27-68-15-55 27Z" fill="#cab999"/>
+ <path d="m307 289 29-14 53 12-29 14Z" fill="#6a9ba7"/>
+ <path d="m330 282 23 5m-4 3 16 4" stroke="#afd1d4" stroke-opacity=".8"/>
+ <g>
+  <path d="m163 223 26-13 57 12-26 13Z" fill="#b8c6ac"/>
+  <path d="m163 223 57 12v11l-57-12Z" fill="#677984"/>
+  <path d="m220 235 26-13v11l-26 13Z" fill="#435770"/>
+  <path d="m173 203 17-8 42 9-17 9Z" fill="#c8cee9"/>
+  <path d="m173 203 42 10v21l-42-10Z" fill="#8793bb"/>
+  <path d="m215 213 17-9v21l-17 9Z" fill="#596b99"/>
+  <path d="m182 212 8 2m7 1 8 2" stroke="#f8dc9b" stroke-width="4"/>
+  <path d="m295 210 40-20 61 14-40 20Z" fill="#c0c4b4"/>
+  <path d="m295 210 61 14v13l-61-14Z" fill="#77778e"/>
+  <path d="m356 224 40-20v13l-40 20Z" fill="#54566a"/>
+  <path d="m312 115 29-14 37 8-30 15Z" fill="#e0d3ef"/>
+  <path d="m312 115 36 9v90l-36-8Z" fill="#a692c6"/>
+  <path d="m348 124 30-15v90l-30 15Z" fill="#6f6592"/>
+  <path d="m310 115 29-37 40 31-31 17Z" fill="#bac8ec"/>
+  <path d="m339 78 40 31-13-45Z" fill="#687ab0"/>
+  <path d="m322 142 13 3m-13 23 13 3m-13 23 13 3" stroke="#f6d691" stroke-width="4" stroke-linecap="round"/>
+  <path d="m433 248 31-16 73 17-32 16Z" fill="#b4b9a9"/>
+  <path d="m433 248 72 17v10l-72-17Z" fill="#6f738a"/>
+  <path d="m505 265 32-16v10l-32 16Z" fill="#495972"/>
+  <path d="m450 243v-18l11 3v12m25 11v-18l11 3v13" stroke="#9e83b9" stroke-width="8" fill="none"/>
+  <path d="m443 224 21-10 41 9-22 11Z" fill="#d0bbe5"/>
+  <path d="m443 224 40 10v7l-40-10Z" fill="#9078ae"/>
+  <path d="m483 234 22-11v7l-22 11Z" fill="#5d537f"/>
+  <path d="m556 203 24-12 34 8-24 12Z" fill="#d5c4ac"/>
+  <path d="m574 196 12-22 11 27-11 4Z" fill="#f1cf81"/>
+  <path d="m586 174 11 27-11 4Z" fill="#b9815c"/>
+  <path d="m585 168v-8m-9 12-5-5m23 5 5-5" stroke="#f4d995" stroke-width="2" stroke-linecap="round"/>
+ </g>
+ <use href="#pine" x="128" y="245"/><use href="#pine" x="148" y="239"/>
+ <use href="#pine" x="255" y="235"/><use href="#pine" x="272" y="225"/>
+ <use href="#pine" x="404" y="207"/><use href="#pine" x="421" y="212"/>
+ <use href="#pine" x="392" y="283"/><use href="#pine" x="410" y="289"/>
+ <use href="#pine" x="549" y="253"/><use href="#pine" x="567" y="243"/>
+ <g fill="none" stroke="#bdc6e4" stroke-opacity=".75">
+  <path d="M166 166h15l9 27M285 103h18l13 15M497 159h-13l-7 56M637 147h-26l-19 22"/>
+ </g>
+ <g fill="#e3dff9" font-size="21" font-weight="700">
+  <text x="159" y="160" text-anchor="end">$repos</text>
+  <text x="278" y="97" text-anchor="end">$commits</text>
+  <text x="502" y="152">$pulls</text>
+  <text x="644" y="141">$stars</text>
+ </g>
+ <g fill="#c3c9e3" font-size="14">
+  <text x="159" y="180" text-anchor="end">Public repos</text>
+  <text x="278" y="117" text-anchor="end">Indexed commits</text>
+  <text x="502" y="172">Public PRs</text>
+  <text x="644" y="161">Stars</text>
+ </g>
+</g>
+</svg>
