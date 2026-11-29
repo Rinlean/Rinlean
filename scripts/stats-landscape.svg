@@ -1,12 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="700" height="350" viewBox="0 0 760 380">
 <defs>
- <radialGradient id="night"><stop stop-color="#292943"/><stop offset="1" stop-color="#171924"/></radialGradient>
+ <radialGradient id="night" cx=".52" cy=".33" r=".72"><stop stop-color="#34354b"/><stop offset="1" stop-color="#191b28"/></radialGradient>
  <g id="pine"><path d="M0 3v9" stroke="#493e52" stroke-width="3"/><path d="m-9 5 9-20 9 20-9 4Z" fill="#355b55"/><path d="m-9 5 9-20V9Z" fill="#75998a"/></g>
+ <g id="blue-flower">
+  <path d="M0 1v8m0-3-3-2m3 3 3-2" fill="none" stroke="#789b78" stroke-width="1.4"/>
+  <path d="M0 0c-6 1-5-4-2-3 0-4 5-4 5 0 4 0 4 4-1 4-1 3-4 3-4 0Z" fill="#9ebaf2"/>
+  <circle cx=".4" cy="-1.6" r="1.1" fill="#f3dc9e"/>
+ </g>
+ <g id="grimoire">
+  <path d="m0 0 13-6 21 5-13 6Z" fill="#8274a4"/>
+  <path d="m0 0 21 5v4L0 4Z" fill="#625477"/>
+  <path d="m21 5 13-6v4L21 9Z" fill="#e5d0b0"/>
+  <path d="m5 1 6-3 9 2-6 3Z" fill="none" stroke="#dfbc76" stroke-width=".7"/>
+ </g>
 </defs>
-<rect width="700" height="350" rx="16" fill="url(#night)"/>
+<rect width="760" height="380" rx="16" fill="url(#night)"/>
 <g font-family="system-ui,sans-serif">
  <text x="28" y="40" fill="#e3dff9" font-size="24" font-weight="650">Public GitHub stats</text>
  <text x="29" y="62" fill="#a9afcc" font-size="14">Rin’s field journal</text>
+ <path d="m35 117 30-19 13 7 31-33 22 30 11-9 29 24m402-12 33-29 25 23 17-11 42 31" fill="none" stroke="#8a8da8" stroke-opacity=".23"/>
+ <path d="M422 81h42m-35 5h19m240-24h17m-30 5h10" stroke="#a9afcc" stroke-opacity=".26" stroke-linecap="round"/>
  <path d="m105 281 222-108 341 75-226 111Z" fill="#0e1321"/>
  <path d="m96 252 336 77v23L96 275Z" fill="#4d6271"/>
  <path d="m432 329 226-110v23L432 352Z" fill="#343f57"/>
@@ -20,10 +33,16 @@
   <path d="m163 223 26-13 57 12-26 13Z" fill="#b8c6ac"/>
   <path d="m163 223 57 12v11l-57-12Z" fill="#677984"/>
   <path d="m220 235 26-13v11l-26 13Z" fill="#435770"/>
-  <path d="m173 203 17-8 42 9-17 9Z" fill="#c8cee9"/>
-  <path d="m173 203 42 10v21l-42-10Z" fill="#8793bb"/>
-  <path d="m215 213 17-9v21l-17 9Z" fill="#596b99"/>
-  <path d="m182 212 8 2m7 1 8 2" stroke="#f8dc9b" stroke-width="4"/>
+  <path d="m173 203 42 10v21l-42-10Z" fill="#b2a091"/>
+  <path d="m215 213 17-9v21l-17 9Z" fill="#7b6b70"/>
+  <path d="m169 204 13-17 42 9-8 18Z" fill="#8592bc"/>
+  <path d="m182 187 18-8 35 24-11-7Z" fill="#65749e"/>
+  <path d="m216 214 8-18 11 7Z" fill="#d1b9a0"/>
+  <path d="m174 204 40 9m-30-19 34 8" stroke="#bec5dd" stroke-opacity=".55"/>
+  <path d="m179 208v17m32-11v18m-30-16 29 7" stroke="#786370" stroke-width="2"/>
+  <path d="m188 217v-5l7 2v5m4 1v-5l7 2v5" stroke="#f8dc9b" stroke-width="2.5"/>
+  <path d="m178 207 14 3v6l-14-3Z" fill="#60596a"/>
+  <path d="m181 209 7 1v3l-7-1Z" fill="none" stroke="#f2d89c" stroke-width=".8"/>
   <path d="m295 210 40-20 61 14-40 20Z" fill="#c0c4b4"/>
   <path d="m295 210 61 14v13l-61-14Z" fill="#77778e"/>
   <path d="m356 224 40-20v13l-40 20Z" fill="#54566a"/>
@@ -33,6 +52,9 @@
   <path d="m310 115 29-37 40 31-31 17Z" fill="#bac8ec"/>
   <path d="m339 78 40 31-13-45Z" fill="#687ab0"/>
   <path d="m322 142 13 3m-13 23 13 3m-13 23 13 3" stroke="#f6d691" stroke-width="4" stroke-linecap="round"/>
+  <path d="m314 155 34 8 29-14m-63 33 34 8 29-14" fill="none" stroke="#5b5679" stroke-opacity=".45"/>
+  <path d="m330 209v-12q5-6 11 3v12Z" fill="#645575"/>
+  <path d="M365 65v-12l17 4-17 5Z" fill="#b8bfd9" stroke="#7784a9" stroke-width="1"/>
   <path d="m433 248 31-16 73 17-32 16Z" fill="#b4b9a9"/>
   <path d="m433 248 72 17v10l-72-17Z" fill="#6f738a"/>
   <path d="m505 265 32-16v10l-32 16Z" fill="#495972"/>
@@ -40,6 +62,7 @@
   <path d="m443 224 21-10 41 9-22 11Z" fill="#d0bbe5"/>
   <path d="m443 224 40 10v7l-40-10Z" fill="#9078ae"/>
   <path d="m483 234 22-11v7l-22 11Z" fill="#5d537f"/>
+  <path d="m450 230 9 2m11 3 9 2m3-9 7-4" stroke="#e3d2ec" stroke-opacity=".7"/>
   <path d="m556 203 24-12 34 8-24 12Z" fill="#d5c4ac"/>
   <path d="m574 196 12-22 11 27-11 4Z" fill="#f1cf81"/>
   <path d="m586 174 11 27-11 4Z" fill="#b9815c"/>
@@ -50,6 +73,10 @@
  <use href="#pine" x="404" y="207"/><use href="#pine" x="421" y="212"/>
  <use href="#pine" x="392" y="283"/><use href="#pine" x="410" y="289"/>
  <use href="#pine" x="549" y="253"/><use href="#pine" x="567" y="243"/>
+ <use href="#grimoire" x="243" y="248"/><use href="#grimoire" x="245" y="243"/>
+ <use href="#blue-flower" x="300" y="269"/><use href="#blue-flower" x="309" y="274"/>
+ <use href="#blue-flower" x="382" y="304"/><use href="#blue-flower" x="373" y="300"/>
+ <use href="#blue-flower" x="532" y="262"/><use href="#blue-flower" x="541" y="260"/>
  <g fill="none" stroke="#bdc6e4" stroke-opacity=".75">
   <path d="M166 166h15l9 27M285 103h18l13 15M497 159h-13l-7 56M637 147h-26l-19 22"/>
  </g>
