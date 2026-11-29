@@ -265,7 +265,7 @@ def main():
 </svg>
 '''
     cards = {
-        "github-meadow-stats.svg": meadow,
+        "github-meadow-diorama.svg": meadow,
         "github-languages.svg": languages,
         "github-contributions.svg": contribution_card(),
     }

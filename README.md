@@ -10,7 +10,7 @@
 <img src="https://img.shields.io/badge/Python-4C607C?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" />
 <img src="https://img.shields.io/badge/Rust-76556B?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust" />
 
-[![Blue flower meadow showing public GitHub stats](./assets/github-meadow-stats.svg)](https://github.com/Rinlean?tab=overview#contributions)
+[![Blue flower meadow showing public GitHub stats](./assets/github-meadow-diorama.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
 </div>
 
