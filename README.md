@@ -37,13 +37,8 @@ It's Bongo Cat. If you have a GuileKeys GK-18, plug it in and the cat taps the b
 
 ## GitHub activity
 
-<div align="center">
+[![Public repositories, stars, indexed commits, pull requests, and top languages](./assets/github-stats.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
-<img src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=Rinlean&amp;theme=tokyonight" width="340" alt="Rinlean's GitHub stats, including commits, pull requests, and stars" />
-<img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=Rinlean&amp;theme=tokyonight" width="340" alt="Rinlean's most used languages by repository count" />
-
-<a href="https://github.com/Rinlean"><img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=Rinlean&amp;theme=tokyonight" width="700" alt="Rinlean's GitHub contribution activity" /></a>
-
-</div>
+[View my contribution graph on GitHub](https://github.com/Rinlean?tab=overview#contributions).
 
 <sub>Field journal inspired by <i>Frieren: Beyond Journey’s End</i>. Banner art generated for this profile.</sub>

@@ -1,0 +1,35 @@
+name: Refresh profile stats
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/profile-stats.yml
+      - scripts/profile_stats.py
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-stats
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Generate stats card
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/profile_stats.py
+      - name: Publish changed stats
+        run: |
+          git add -- assets/github-stats.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh public GitHub stats"
+          git push

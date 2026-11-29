@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="228" viewBox="0 0 700 228" role="img" aria-labelledby="title">
+  <title id="title">Rinlean's public GitHub stats</title>
+  <rect width="700" height="228" rx="12" fill="#1a1b26"/>
+  <g font-family="system-ui, sans-serif" font-size="16">
+    <text x="28" y="38" fill="#7aa2f7" font-size="22" font-weight="600">Public GitHub stats</text>
+    <text x="28" y="73" fill="#a9b1d6">Public repositories</text>
+<text x="28" y="98" fill="#9ece6a" font-size="24">9</text>
+<text x="362" y="73" fill="#a9b1d6">Stars on public repos</text>
+<text x="362" y="98" fill="#9ece6a" font-size="24">1</text>
+<text x="28" y="130" fill="#a9b1d6">Indexed public commits</text>
+<text x="28" y="155" fill="#9ece6a" font-size="24">204</text>
+<text x="362" y="130" fill="#a9b1d6">Public pull requests</text>
+<text x="362" y="155" fill="#9ece6a" font-size="24">22</text>
+    <text x="28" y="193" fill="#a9b1d6">Top languages by repository count</text>
+    <text x="28" y="215" fill="#c0caf5">Java (2), JavaScript (2), HTML (1), Python (1)</text>
+  </g>
+</svg>
