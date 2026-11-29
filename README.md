@@ -14,7 +14,7 @@
 
 </div>
 
-Hey, I'm Rin. I run a homelab, tinker with firmware, and write Rust. My Minecraft server wakes when someone joins, and I've built a nutrient calculator for my hydroponics setup.
+Hey, I'm Rin. I tinker with both hardware and software of things I build. I've hosted minecraft servers, built my own homelab and plan to make an at-home data center.
 
 ## Projects
 
@@ -24,12 +24,6 @@ Hey, I'm Rin. I run a homelab, tinker with firmware, and write Rust. My Minecraf
 - [Bongo Cat for the GK-18](https://github.com/Rinlean/bongo-cat-gk18) · An arcade controller overlay. [Try it live](https://rinlean.github.io/bongo-cat-gk18/).
 - [Budget Quest](https://github.com/akksune/budget_quest) · A team budgeting app with spending quests.
 
-<details>
-<summary>Open the suspicious treasure chest</summary>
-
-You found Bongo Cat. Turn on the mic and the cat talks along with you.
-
-</details>
 
 ## GitHub activity
 
