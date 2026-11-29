@@ -10,6 +10,8 @@
 <img src="https://img.shields.io/badge/Python-4C607C?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" />
 <img src="https://img.shields.io/badge/Rust-76556B?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust" />
 
+[![Blue flower meadow showing public GitHub stats](./assets/github-meadow-stats.svg)](https://github.com/Rinlean?tab=overview#contributions)
+
 </div>
 
 Hey, I'm Rin. I run a homelab, tinker with firmware, and write Rust. My Minecraft server wakes when someone joins, and I've built a nutrient calculator for my hydroponics setup.
@@ -31,7 +33,7 @@ You found Bongo Cat. Turn on the mic and the cat talks along with you.
 
 ## GitHub activity
 
-[![Public GitHub stats and bar charts for top languages by repository and by commit](./assets/github-meadow-stats.svg)](https://github.com/Rinlean?tab=overview#contributions)
+[![Bar charts for top languages by repository and by commit](./assets/github-languages.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
 [![Weekly GitHub contributions over the past year](./assets/github-contributions.svg)](https://github.com/Rinlean?tab=overview#contributions)
 

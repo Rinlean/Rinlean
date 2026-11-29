@@ -249,17 +249,26 @@ def main():
         pulls=totals["Public pull requests"],
         stars=totals["Stars on public repos"],
     )
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="700" height="589" viewBox="0 0 700 589" role="img" aria-labelledby="title">
-  <title id="title">Rinlean's public GitHub stats and top languages</title>
-  <rect width="700" height="589" rx="12" fill="#1a1b26"/>
+    meadow = f'''<svg xmlns="http://www.w3.org/2000/svg" width="700" height="350" viewBox="0 0 700 350" role="img" aria-labelledby="title">
+  <title id="title">Rinlean's public GitHub stats in a blue flower meadow</title>
+  <rect width="700" height="350" rx="12" fill="#1a1b26"/>
   {scene}
-  <g transform="translate(0 151)" font-family="system-ui, sans-serif" font-size="16">
+</svg>
+'''
+    languages = f'''<svg xmlns="http://www.w3.org/2000/svg" width="700" height="267" viewBox="0 0 700 267" role="img" aria-labelledby="title">
+  <title id="title">Rinlean's top GitHub languages by repository and by commit</title>
+  <rect width="700" height="267" rx="12" fill="#1a1b26"/>
+  <g transform="translate(0 -171)" font-family="system-ui, sans-serif" font-size="16">
     {language_chart("Top languages by repo", repo_languages, 28, "#7aa2f7")}
     {language_chart("Top languages by commit", commit_languages, 362, "#bb9af7")}
   </g>
 </svg>
 '''
-    cards = {"github-meadow-stats.svg": svg, "github-contributions.svg": contribution_card()}
+    cards = {
+        "github-meadow-stats.svg": meadow,
+        "github-languages.svg": languages,
+        "github-contributions.svg": contribution_card(),
+    }
     assets = Path(__file__).resolve().parents[1] / "assets"
     for name, card in cards.items():
         ElementTree.fromstring(card)
