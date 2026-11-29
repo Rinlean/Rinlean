@@ -12,6 +12,6 @@
 <text x="362" y="130" fill="#a9b1d6">Public pull requests</text>
 <text x="362" y="155" fill="#9ece6a" font-size="24">22</text>
     <text x="28" y="193" fill="#a9b1d6">Top languages by repository count</text>
-    <text x="28" y="215" fill="#c0caf5">Java (2), JavaScript (2), HTML (1), Python (1)</text>
+    <text x="28" y="215" fill="#c0caf5">Java (2), JavaScript (2), Python (2), HTML (1)</text>
   </g>
 </svg>
