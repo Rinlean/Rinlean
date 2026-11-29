@@ -47,9 +47,9 @@
     <rect x="362" y="324" width="294" height="7" rx="3" fill="#30344c"/>
     <rect x="362" y="324" width="45.9" height="7" rx="3" fill="#bb9af7"/>
     <text x="362" y="356" fill="#c0caf5">Python</text>
-    <text x="656" y="356" text-anchor="end" fill="#c0caf5">9</text>
+    <text x="656" y="356" text-anchor="end" fill="#c0caf5">10</text>
     <rect x="362" y="364" width="294" height="7" rx="3" fill="#30344c"/>
-    <rect x="362" y="364" width="41.3" height="7" rx="3" fill="#bb9af7"/>
+    <rect x="362" y="364" width="45.9" height="7" rx="3" fill="#bb9af7"/>
     <text x="362" y="396" fill="#c0caf5">HTML</text>
     <text x="656" y="396" text-anchor="end" fill="#c0caf5">2</text>
     <rect x="362" y="404" width="294" height="7" rx="3" fill="#30344c"/>
