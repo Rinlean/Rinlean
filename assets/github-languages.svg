@@ -59,10 +59,10 @@
     <path d="M362 368h45.0l6-5h-45.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
     <path d="M407.0 368l6-5v5l-6 5Z" fill="#565482"/>
     <text x="362" y="396" fill="#c0caf5">HTML</text>
-    <text x="656" y="396" text-anchor="end" fill="#c0caf5">2</text>
+    <text x="656" y="396" text-anchor="end" fill="#c0caf5">5</text>
     <path d="M362 411h288l6-5h-288Z" fill="#3b405b"/>
-    <path d="M362 408h9.0v5H362Z" fill="#bb9af7"/>
-    <path d="M362 408h9.0l6-5h-9.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
-    <path d="M371.0 408l6-5v5l-6 5Z" fill="#565482"/>
+    <path d="M362 408h22.5v5H362Z" fill="#bb9af7"/>
+    <path d="M362 408h22.5l6-5h-22.5Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M384.5 408l6-5v5l-6 5Z" fill="#565482"/>
   </g>
 </svg>
