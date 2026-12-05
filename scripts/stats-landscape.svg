@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="700" height="350" viewBox="0 0 760 380">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="675" viewBox="0 0 760 675" role="img" aria-labelledby="title desc">
+<title id="title">Rin’s GitHub field journal</title>
+<desc id="desc">A moonlit meadow with weekly contributions along its front edge, public activity totals, and language rankings by repository and authored commits.</desc>
 <defs>
  <radialGradient id="meadow-sky" cx=".66" cy=".22" r=".82"><stop stop-color="#2e3652"/><stop offset="1" stop-color="#181a27"/></radialGradient>
  <linearGradient id="meadow" x2="1" y2="1"><stop stop-color="#7c937e"/><stop offset="1" stop-color="#4b6663"/></linearGradient>
@@ -20,23 +22,25 @@
   <path d="M0 4V-3m0 1-2-4m2 4 2-4" stroke="#a87551" stroke-width=".8" fill="none"/>
  </g>
 </defs>
-<rect width="760" height="380" fill="url(#meadow-sky)"/>
+<rect width="760" height="675" rx="12" fill="url(#meadow-sky)"/>
 <circle cx="676" cy="58" r="54" fill="url(#moon-glow)"/>
 <path d="M684 44a15 15 0 1 0 6 23 12 12 0 1 1-6-23Z" fill="#ece4c4" opacity=".9"/>
 <path d="M48 193 62 161q32-38 66-20 34-36 76-12 34-18 66-10l43-26Zm332-87q68-38 124-10 56-36 116 4 46-16 92 40l10 35-14-7Z" fill="#262d43"/>
 <g font-family="system-ui,sans-serif">
  <text x="36" y="42" fill="#ede1c9" font-size="25" font-family="Georgia,serif">Public GitHub stats</text>
  <text x="37" y="64" fill="#a9b3c4" font-size="14">Field journal · refreshed hourly</text>
- <path d="M67 213 320 113 715 186 462 282Z" fill="#11141f" opacity=".85"/>
- <path d="M59 189 454 264v18L59 207Z" fill="#46566a"/>
- <path d="M454 264 708 168v18L454 282Z" fill="#2f3a4c"/>
+ <path d="M67 263 320 165 715 235 462 336Z" fill="#11141f" opacity=".85"/>
+ <path d="M59 189 454 264v62L59 251Z" fill="#46566a"/>
+ <path d="M454 264 708 168v62L454 326Z" fill="#2f3a4c"/>
  <path d="M59 189 454 264v3L59 192Zm395 75 254-96v3l-254 96Z" fill="#5f7a6c"/>
  <path d="M59 189 313 93 708 168 454 264Z" fill="url(#meadow)"/>
  <path d="M59 189 454 264 708 168" fill="none" stroke="#adbc99" stroke-opacity=".4"/>
+ $history
  <g clip-path="url(#field-edge)">
 $ground
  </g>
 $scene
+ <g transform="translate(0 52)">
  <path d="M37 296H723" stroke="#4a566d"/>
  <path d="M199 310v40m184-40v40m184-40v40" stroke="#4a566d" stroke-opacity=".7"/>
  <g font-size="30" font-weight="700" fill="#eac98e">
@@ -57,5 +61,10 @@ $scene
  <ellipse cx="414" cy="354.2" rx="7" ry="3.3" fill="#4f5b5c"/>
  <ellipse cx="414" cy="352.4" rx="7" ry="3.3" fill="#cbc4ab"/>
  <use href="#butterfly" transform="translate(598 352) scale(.62)"/>
+</g>
+</g>
+<g transform="translate(0 403)" font-family="system-ui,sans-serif" font-size="16">
+ $languages
+ <text x="38" y="249" fill="#adb8c9" font-size="15">Grouped by each public repository’s primary language.</text>
 </g>
 </svg>

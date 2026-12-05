@@ -10,7 +10,7 @@
 <img src="https://img.shields.io/badge/Python-4C607C?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" />
 <img src="https://img.shields.io/badge/Rust-76556B?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust" />
 
-[![Blue flower meadow showing public GitHub stats](./assets/moonlit-meadow.svg)](https://github.com/Rinlean?tab=overview#contributions)
+[![Moonlit meadow with public GitHub totals, weekly contributions and top languages](./assets/meadow-field-journal.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
 </div>
 
@@ -23,13 +23,5 @@ Hey, I'm Rin. I tinker with both hardware and software of things I build. I've h
 - [fast-rs](https://github.com/Furina-star/fast-rs/pull/2) · Helped build the core HTTP runtime for a team Rust web framework.
 - [Bongo Cat for the GK-18](https://github.com/Rinlean/bongo-cat-gk18) · An arcade controller overlay. [Try it live](https://rinlean.github.io/bongo-cat-gk18/).
 - [Budget Quest](https://github.com/akksune/budget_quest) · A team budgeting app with spending quests.
-
-## GitHub activity
-
-Languages are ranked by public repository count and by my commits to those repos. Both use each repository’s primary language.
-
-[![Top five languages by repository count and authored commits](./assets/field-journal-languages.svg)](https://github.com/Rinlean?tab=overview#contributions)
-
-[![Weekly GitHub contributions over the past year](./assets/field-journal-weeks.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
 <sub>Field journal inspired by <i>Frieren: Beyond Journey’s End</i>. Banner art generated for this profile.</sub>

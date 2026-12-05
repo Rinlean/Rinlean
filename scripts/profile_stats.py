@@ -204,7 +204,7 @@ def butterflies(stars):
     )
 
 
-def stats_scene(repos, commits, pulls, stars):
+def stats_scene(repos, commits, pulls, stars, history, languages):
     stacks = grimoire_stacks(repos)
     trail = trail_points()
     focus_x, focus_y = iso(GRIMOIRE_SITES[0][0] + .11, GRIMOIRE_SITES[0][1] + .06)
@@ -220,6 +220,8 @@ def stats_scene(repos, commits, pulls, stars):
     scene = "\n".join(svg for _, svg in sorted(props, key=lambda prop: prop[0]))
     template = Path(__file__).with_name("stats-landscape.svg").read_text(encoding="utf-8")
     return Template(template).substitute(
+        history=history,
+        languages=languages,
         ground=ground,
         scene=scene + "\n" + butterflies(stars),
         repos=f"{repos:,}",
@@ -247,7 +249,7 @@ def language_chart(title, counts, x, color):
     return "\n    ".join(rows)
 
 
-def contribution_card():
+def contribution_history():
     request = Request(
         "https://github.com/users/Rinlean/contributions",
         headers={"User-Agent": "Rinlean-profile-stats"},
@@ -283,33 +285,28 @@ def contribution_card():
     for week, count in sorted(weekly.items()):
         if count == 0:
             continue
-        x = 30 + 632 * week / last_week
-        height = 99 * count / peak
-        color = "#eac98e" if count == peak else "#92b6b0"
+        x = 7 + 381 * week / last_week
+        height = 29 * count / peak
+        color = "#eac98e" if count == peak else "#b2d6c6"
         blocks.append(
             f'<g><title>Week of {first_sunday + timedelta(weeks=week)}: {count} contributions</title>'
-            f'<rect x="{x:.1f}" y="{185 - height:.2f}" width="8" height="{height:.2f}" '
-            f'rx="1.5" fill="{color}"/></g>'
+            f'<rect x="{x:.1f}" y="{37 - height:.2f}" width="4.8" height="{height:.2f}" '
+            f'rx="1" fill="{color}"/></g>'
         )
     start = first_day.strftime("%b %Y")
     end = max(dates.values()).strftime("%b %Y")
     total = sum(counts.values())
     print(f"Contributions from GitHub's public profile graph: {total}")
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="700" height="225" viewBox="0 0 700 225" role="img" aria-labelledby="title">
-  <title id="title">{total:,} contributions over the past year, peak {peak:,} in one week</title>
-  <rect width="700" height="225" rx="12" fill="#1c2430"/>
-  <g font-family="system-ui, sans-serif">
-    <text x="28" y="39" fill="#ede1c9" font-size="23" font-family="Georgia, serif">Weekly contributions</text>
-    <text x="28" y="65" fill="#c3cdd5" font-size="16">{total:,} in the past year</text>
-    <text x="672" y="65" text-anchor="end" fill="#eac98e" font-size="16">Peak week · {peak:,}</text>
-    <path d="M28 86H672 M28 135.5H672" stroke="#384451" stroke-dasharray="3 5"/>
-    <path d="M28 185H672" stroke="#536270"/>
-    {chr(10).join(blocks)}
-    <text x="28" y="210" fill="#c3cdd5" font-size="15">{start}</text>
-    <text x="672" y="210" text-anchor="end" fill="#c3cdd5" font-size="15">{end}</text>
-  </g>
-</svg>
-'''
+    return f'''<g transform="matrix(1 .18987 0 1 59 189)">
+      <path d="M6 38H390" stroke="#82949d" stroke-width=".8"/>
+      {chr(10).join(blocks)}
+      <text x="7" y="54" fill="#dee3e8" font-size="13">{start}</text>
+      <text x="389" y="54" fill="#dee3e8" font-size="13" text-anchor="end">{end}</text>
+    </g>
+    <g transform="matrix(1 -.378 0 1 454 264)">
+      <text x="12" y="22" fill="#ede1c9" font-size="18" font-family="Georgia,serif">Weekly contributions</text>
+      <text x="12" y="45" fill="#d7dfe3" font-size="15">{total:,} total · <tspan fill="#eac98e">Peak week {peak:,}</tspan></text>
+    </g>'''
 
 
 def main():
@@ -338,37 +335,19 @@ def main():
         ("Public pull requests", search_count("issues", "author:Rinlean is:pr is:public")),
     ]
     totals = dict(metrics)
-    scene = stats_scene(
+    languages = language_chart("Repositories by language", repo_languages, 38, "#92b6b0")
+    languages += language_chart("Commits by language", commit_languages, 406, "#aca7d4")
+    meadow = stats_scene(
+        history=contribution_history(),
+        languages=languages,
         repos=totals["Public repositories"],
         commits=totals["Indexed public commits"],
         pulls=totals["Public pull requests"],
         stars=totals["Stars on public repos"],
     )
-    meadow = f'''<svg xmlns="http://www.w3.org/2000/svg" width="700" height="350" viewBox="0 0 700 350" role="img" aria-labelledby="title">
-  <title id="title">Rinlean's public GitHub stats in a blue flower meadow</title>
-  <rect width="700" height="350" rx="12" fill="#1a1b26"/>
-  {scene}
-</svg>
-'''
-    languages = f'''<svg xmlns="http://www.w3.org/2000/svg" width="700" height="254" viewBox="0 0 700 254" role="img" aria-labelledby="title">
-  <title id="title">Rinlean's top GitHub languages by repository and by commit</title>
-  <rect width="700" height="254" rx="12" fill="#1c2430"/>
-  <path d="M350 26v202" stroke="#384451"/>
-  <g font-family="system-ui, sans-serif" font-size="16">
-    {language_chart("Repositories by language", repo_languages, 28, "#92b6b0")}
-    {language_chart("Commits by language", commit_languages, 376, "#aca7d4")}
-  </g>
-</svg>
-'''
-    cards = {
-        "moonlit-meadow.svg": meadow,
-        "field-journal-languages.svg": languages,
-        "field-journal-weeks.svg": contribution_card(),
-    }
-    assets = Path(__file__).resolve().parents[1] / "assets"
-    for name, card in cards.items():
-        ElementTree.fromstring(card)
-        (assets / name).write_text(card, encoding="utf-8", newline="\n")
+    ElementTree.fromstring(meadow)
+    asset = Path(__file__).resolve().parents[1] / "assets" / "meadow-field-journal.svg"
+    asset.write_text(meadow, encoding="utf-8", newline="\n")
     print(", ".join(f"{label}: {count}" for label, count in metrics))
 
 

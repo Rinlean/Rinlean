@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="700" height="350" viewBox="0 0 700 350" role="img" aria-labelledby="title">
-  <title id="title">Rinlean's public GitHub stats in a blue flower meadow</title>
-  <rect width="700" height="350" rx="12" fill="#1a1b26"/>
-  <svg xmlns="http://www.w3.org/2000/svg" width="700" height="350" viewBox="0 0 760 380">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="675" viewBox="0 0 760 675" role="img" aria-labelledby="title desc">
+<title id="title">Rin’s GitHub field journal</title>
+<desc id="desc">A moonlit meadow with weekly contributions along its front edge, public activity totals, and language rankings by repository and authored commits.</desc>
 <defs>
  <radialGradient id="meadow-sky" cx=".66" cy=".22" r=".82"><stop stop-color="#2e3652"/><stop offset="1" stop-color="#181a27"/></radialGradient>
  <linearGradient id="meadow" x2="1" y2="1"><stop stop-color="#7c937e"/><stop offset="1" stop-color="#4b6663"/></linearGradient>
@@ -23,19 +22,41 @@
   <path d="M0 4V-3m0 1-2-4m2 4 2-4" stroke="#a87551" stroke-width=".8" fill="none"/>
  </g>
 </defs>
-<rect width="760" height="380" fill="url(#meadow-sky)"/>
+<rect width="760" height="675" rx="12" fill="url(#meadow-sky)"/>
 <circle cx="676" cy="58" r="54" fill="url(#moon-glow)"/>
 <path d="M684 44a15 15 0 1 0 6 23 12 12 0 1 1-6-23Z" fill="#ece4c4" opacity=".9"/>
 <path d="M48 193 62 161q32-38 66-20 34-36 76-12 34-18 66-10l43-26Zm332-87q68-38 124-10 56-36 116 4 46-16 92 40l10 35-14-7Z" fill="#262d43"/>
 <g font-family="system-ui,sans-serif">
  <text x="36" y="42" fill="#ede1c9" font-size="25" font-family="Georgia,serif">Public GitHub stats</text>
  <text x="37" y="64" fill="#a9b3c4" font-size="14">Field journal · refreshed hourly</text>
- <path d="M67 213 320 113 715 186 462 282Z" fill="#11141f" opacity=".85"/>
- <path d="M59 189 454 264v18L59 207Z" fill="#46566a"/>
- <path d="M454 264 708 168v18L454 282Z" fill="#2f3a4c"/>
+ <path d="M67 263 320 165 715 235 462 336Z" fill="#11141f" opacity=".85"/>
+ <path d="M59 189 454 264v62L59 251Z" fill="#46566a"/>
+ <path d="M454 264 708 168v62L454 326Z" fill="#2f3a4c"/>
  <path d="M59 189 454 264v3L59 192Zm395 75 254-96v3l-254 96Z" fill="#5f7a6c"/>
  <path d="M59 189 313 93 708 168 454 264Z" fill="url(#meadow)"/>
  <path d="M59 189 454 264 708 168" fill="none" stroke="#adbc99" stroke-opacity=".4"/>
+ <g transform="matrix(1 .18987 0 1 59 189)">
+      <path d="M6 38H390" stroke="#82949d" stroke-width=".8"/>
+      <g><title>Week of 2026-03-08: 3 contributions</title><rect x="109.6" y="35.66" width="4.8" height="1.34" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-03-15: 4 contributions</title><rect x="116.9" y="35.22" width="4.8" height="1.78" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-03-22: 13 contributions</title><rect x="124.2" y="31.20" width="4.8" height="5.80" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-03-29: 23 contributions</title><rect x="131.6" y="26.74" width="4.8" height="10.26" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-04-05: 34 contributions</title><rect x="138.9" y="21.83" width="4.8" height="15.17" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-04-12: 8 contributions</title><rect x="146.2" y="33.43" width="4.8" height="3.57" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-09-06: 11 contributions</title><rect x="300.1" y="32.09" width="4.8" height="4.91" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-09-13: 19 contributions</title><rect x="307.4" y="28.52" width="4.8" height="8.48" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-09-20: 4 contributions</title><rect x="314.7" y="35.22" width="4.8" height="1.78" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-09-27: 6 contributions</title><rect x="322.1" y="34.32" width="4.8" height="2.68" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-10-04: 7 contributions</title><rect x="329.4" y="33.88" width="4.8" height="3.12" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-11-22: 35 contributions</title><rect x="380.7" y="21.38" width="4.8" height="15.62" rx="1" fill="#b2d6c6"/></g>
+<g><title>Week of 2026-11-29: 65 contributions</title><rect x="388.0" y="8.00" width="4.8" height="29.00" rx="1" fill="#eac98e"/></g>
+      <text x="7" y="54" fill="#dee3e8" font-size="13">Nov 2025</text>
+      <text x="389" y="54" fill="#dee3e8" font-size="13" text-anchor="end">Dec 2026</text>
+    </g>
+    <g transform="matrix(1 -.378 0 1 454 264)">
+      <text x="12" y="22" fill="#ede1c9" font-size="18" font-family="Georgia,serif">Weekly contributions</text>
+      <text x="12" y="45" fill="#d7dfe3" font-size="15">232 total · <tspan fill="#eac98e">Peak week 65</tspan></text>
+    </g>
  <g clip-path="url(#field-edge)">
 <ellipse cx="469.3" cy="193.7" rx="165" ry="66" fill="url(#moon-pool)"/>
 <ellipse cx="470.4" cy="200.6" rx="55.8" ry="16.1" fill="#2c3a40" opacity=".38"/>
@@ -260,11 +281,12 @@
 <use href="#moon-flower" transform="translate(532.4 221.8) scale(0.58)"/>
 <use href="#butterfly" transform="translate(377.3 140.9) rotate(-16) scale(.85)"/>
 <use href="#butterfly" transform="translate(566.3 184.3) rotate(12) scale(.85)"/>
+ <g transform="translate(0 52)">
  <path d="M37 296H723" stroke="#4a566d"/>
  <path d="M199 310v40m184-40v40m184-40v40" stroke="#4a566d" stroke-opacity=".7"/>
  <g font-size="30" font-weight="700" fill="#eac98e">
   <text x="38" y="334">10</text>
-  <text x="222" y="334">259</text>
+  <text x="222" y="334">260</text>
   <text x="406" y="334">29</text>
   <text x="590" y="334">2</text>
  </g>
@@ -281,6 +303,49 @@
  <ellipse cx="414" cy="352.4" rx="7" ry="3.3" fill="#cbc4ab"/>
  <use href="#butterfly" transform="translate(598 352) scale(.62)"/>
 </g>
-</svg>
-
+</g>
+<g transform="translate(0 403)" font-family="system-ui,sans-serif" font-size="16">
+ <text x="38" y="40" fill="#ede1c9" font-size="21" font-family="Georgia, serif">Repositories by language</text>
+    <text x="38" y="75" fill="#dee3e8">JavaScript</text>
+    <text x="334" y="75" text-anchor="end" fill="#c3cdd5">3</text>
+    <rect x="38" y="82" width="296" height="4" rx="2" fill="#323d49"/>
+    <rect x="38" y="82" width="98.67" height="4" rx="2" fill="#92b6b0"/>
+    <text x="38" y="111" fill="#dee3e8">Java</text>
+    <text x="334" y="111" text-anchor="end" fill="#c3cdd5">2</text>
+    <rect x="38" y="118" width="296" height="4" rx="2" fill="#323d49"/>
+    <rect x="38" y="118" width="65.78" height="4" rx="2" fill="#92b6b0"/>
+    <text x="38" y="147" fill="#dee3e8">Python</text>
+    <text x="334" y="147" text-anchor="end" fill="#c3cdd5">2</text>
+    <rect x="38" y="154" width="296" height="4" rx="2" fill="#323d49"/>
+    <rect x="38" y="154" width="65.78" height="4" rx="2" fill="#92b6b0"/>
+    <text x="38" y="183" fill="#dee3e8">HTML</text>
+    <text x="334" y="183" text-anchor="end" fill="#c3cdd5">1</text>
+    <rect x="38" y="190" width="296" height="4" rx="2" fill="#323d49"/>
+    <rect x="38" y="190" width="32.89" height="4" rx="2" fill="#92b6b0"/>
+    <text x="38" y="219" fill="#dee3e8">Rust</text>
+    <text x="334" y="219" text-anchor="end" fill="#c3cdd5">1</text>
+    <rect x="38" y="226" width="296" height="4" rx="2" fill="#323d49"/>
+    <rect x="38" y="226" width="32.89" height="4" rx="2" fill="#92b6b0"/><text x="406" y="40" fill="#ede1c9" font-size="21" font-family="Georgia, serif">Commits by language</text>
+    <text x="406" y="75" fill="#dee3e8">Java</text>
+    <text x="702" y="75" text-anchor="end" fill="#c3cdd5">64</text>
+    <rect x="406" y="82" width="296" height="4" rx="2" fill="#323d49"/>
+    <rect x="406" y="82" width="117.66" height="4" rx="2" fill="#aca7d4"/>
+    <text x="406" y="111" fill="#dee3e8">Rust</text>
+    <text x="702" y="111" text-anchor="end" fill="#c3cdd5">43</text>
+    <rect x="406" y="118" width="296" height="4" rx="2" fill="#323d49"/>
+    <rect x="406" y="118" width="79.06" height="4" rx="2" fill="#aca7d4"/>
+    <text x="406" y="147" fill="#dee3e8">JavaScript</text>
+    <text x="702" y="147" text-anchor="end" fill="#c3cdd5">28</text>
+    <rect x="406" y="154" width="296" height="4" rx="2" fill="#323d49"/>
+    <rect x="406" y="154" width="51.48" height="4" rx="2" fill="#aca7d4"/>
+    <text x="406" y="183" fill="#dee3e8">Python</text>
+    <text x="702" y="183" text-anchor="end" fill="#c3cdd5">21</text>
+    <rect x="406" y="190" width="296" height="4" rx="2" fill="#323d49"/>
+    <rect x="406" y="190" width="38.61" height="4" rx="2" fill="#aca7d4"/>
+    <text x="406" y="219" fill="#dee3e8">HTML</text>
+    <text x="702" y="219" text-anchor="end" fill="#c3cdd5">5</text>
+    <rect x="406" y="226" width="296" height="4" rx="2" fill="#323d49"/>
+    <rect x="406" y="226" width="9.19" height="4" rx="2" fill="#aca7d4"/>
+ <text x="38" y="249" fill="#adb8c9" font-size="15">Grouped by each public repository’s primary language.</text>
+</g>
 </svg>
