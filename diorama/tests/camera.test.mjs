@@ -6,7 +6,7 @@ import { HERO_CAMERA, getFittedHeroDistance, projectWorldToViewport } from '../s
 import { SLAB, RUIN_SITE, TREE_SITE, uvToWorld } from '../src/scene/layout.js';
 
 function makeHeroPerspectiveCamera(width, height) {
-  const camera = new THREE.PerspectiveCamera(HERO_CAMERA.fov, width / height, 0.2, 120);
+  const camera = new THREE.PerspectiveCamera(HERO_CAMERA.fov, width / height, 0.2, 200);
   const az = (HERO_CAMERA.azimuthDeg * Math.PI) / 180;
   const el = (HERO_CAMERA.elevationDeg * Math.PI) / 180;
   const dist = getFittedHeroDistance(width / height);
@@ -31,17 +31,22 @@ test('test_HERO_CAMERA_constants_match_contract', () => {
   });
 });
 
-test('test_projectWorldToViewport_frames_slab_and_landmarks_in_snapshot_and_desktop', () => {
+test('test_projectWorldToViewport_frames_slab_and_landmarks_in_snapshot_desktop_and_mobile', () => {
   const viewports = [
     { name: 'snapshot-760x296', width: 760, height: 296 },
     { name: 'desktop-1280x720', width: 1280, height: 720 },
+    { name: 'mobile-390x844', width: 390, height: 844 },
   ];
 
   const keyPoints = [
-    { label: 'corner-00', vec: uvToWorld(0, 0, -SLAB.height) },
-    { label: 'corner-10', vec: uvToWorld(1, 0, -SLAB.height) },
-    { label: 'corner-01', vec: uvToWorld(0, 1, 0) },
-    { label: 'corner-11', vec: uvToWorld(1, 1, 0) },
+    { label: 'corner-00-bottom', vec: uvToWorld(0, 0, -SLAB.height) },
+    { label: 'corner-10-bottom', vec: uvToWorld(1, 0, -SLAB.height) },
+    { label: 'corner-01-bottom', vec: uvToWorld(0, 1, -SLAB.height) },
+    { label: 'corner-11-bottom', vec: uvToWorld(1, 1, -SLAB.height) },
+    { label: 'corner-00-top', vec: uvToWorld(0, 0, 0) },
+    { label: 'corner-10-top', vec: uvToWorld(1, 0, 0) },
+    { label: 'corner-01-top', vec: uvToWorld(0, 1, 0) },
+    { label: 'corner-11-top', vec: uvToWorld(1, 1, 0) },
     { label: 'tree-top', vec: uvToWorld(TREE_SITE[0], TREE_SITE[1], 2.47) },
     { label: 'ruin-top', vec: uvToWorld(RUIN_SITE[0], RUIN_SITE[1], 1.92) },
   ];
@@ -56,6 +61,16 @@ test('test_projectWorldToViewport_frames_slab_and_landmarks_in_snapshot_and_desk
         true,
         `${pt.label} should be visible in ${vp.name}, got (${res.x.toFixed(1)}, ${res.y.toFixed(1)})`
       );
+      assert.ok(
+        res.x >= 0 && res.x <= vp.width && res.y >= 0 && res.y <= vp.height,
+        `${pt.label} out of bounds in ${vp.name}: (${res.x.toFixed(1)}, ${res.y.toFixed(1)})`
+      );
     }
   }
+
+  const mobileDist = getFittedHeroDistance(390 / 844);
+  assert.ok(
+    mobileDist > 60 && mobileDist <= 85,
+    `mobile portrait distance should pull back smoothly, got ${mobileDist}`
+  );
 });

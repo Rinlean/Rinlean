@@ -55,7 +55,18 @@ jobs:
             exit 0
           fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh public GitHub stats"
-          git push
+          branch="${GITHUB_REF_NAME:-main}"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${branch}"; then
+              exit 0
+            fi
+            if [ "${attempt}" -lt 3 ]; then
+              echo "git push failed (attempt ${attempt}/3); rebasing onto origin/${branch} and retrying..."
+              git pull --rebase origin "${branch}"
+            fi
+          done
+          echo "git push failed after 3 attempts" >&2
+          exit 1
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact

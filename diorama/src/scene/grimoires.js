@@ -131,7 +131,12 @@ export function buildGrimoires(look, layout) {
     // Per-book materials so hover/selection never mutates sibling books
     const coverMat = look.toon(bindingColor, { outline: true, stroke: 0.0028 });
     const giltMat = look.toon(0xeccb8f, { outline: false });
-    const emblemMat = look.toon(0xf7e2ad, { outline: false });
+    const emblemMat = look.toon(0xf7e2ad, {
+      outline: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    });
 
     const hitMeshes = [];
 
@@ -187,17 +192,18 @@ export function buildGrimoires(look, layout) {
     }
 
     // Front (top) cover embossed gilt diamond emblem + subtle border frame
-    const emblemH = emblemHeadroom * 0.72;
+    const outerEmblemH = emblemHeadroom * 0.35;
+    const innerEmblemH = emblemHeadroom * 0.63;
     const outerDiamond = new THREE.Mesh(diamondGeom, giltMat);
     outerDiamond.name = `${book.id}-emblem-outer`;
-    outerDiamond.scale.set(w * 0.24, emblemH, d * 0.32);
+    outerDiamond.scale.set(w * 0.24, outerEmblemH, d * 0.32);
     outerDiamond.position.set(w * 0.04, bodyH, 0);
     registerMesh(outerDiamond, { cast: false, receive: true });
 
     const innerDiamond = new THREE.Mesh(diamondGeom, emblemMat);
     innerDiamond.name = `${book.id}-emblem-inner`;
-    innerDiamond.scale.set(w * 0.13, emblemH * 1.12, d * 0.17);
-    innerDiamond.position.set(w * 0.04, bodyH, 0);
+    innerDiamond.scale.set(w * 0.13, innerEmblemH, d * 0.17);
+    innerDiamond.position.set(w * 0.04, bodyH + outerEmblemH, 0);
     registerMesh(innerDiamond, { cast: false, receive: true });
 
     // Thin gilt cover border lines
@@ -208,13 +214,13 @@ export function buildGrimoires(look, layout) {
 
     const topBar = new THREE.Mesh(trimBarGeom, giltMat);
     topBar.name = `${book.id}-trim-top`;
-    topBar.scale.set(frameW, emblemH * 0.75, barThick);
+    topBar.scale.set(frameW, outerEmblemH, barThick);
     topBar.position.set(frameCenterX, bodyH, -frameD * 0.5);
     registerMesh(topBar, { cast: false, receive: true });
 
     const bottomBar = new THREE.Mesh(trimBarGeom, giltMat);
     bottomBar.name = `${book.id}-trim-bottom`;
-    bottomBar.scale.set(frameW, emblemH * 0.75, barThick);
+    bottomBar.scale.set(frameW, outerEmblemH, barThick);
     bottomBar.position.set(frameCenterX, bodyH, frameD * 0.5);
     registerMesh(bottomBar, { cast: false, receive: true });
 

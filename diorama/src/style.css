@@ -554,6 +554,20 @@ body.snapshot-mode #load-error {
   }
 }
 
+@media (min-width: 641px) and (max-height: 640px) {
+  .stats-panel {
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+  }
+
+  .repo-card {
+    left: 20px;
+    right: auto;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -130,22 +130,6 @@ export async function buildMeadowScene(
       };
     });
 
-    const butterflies = ambiance.butterflyAnchors.map((b) => {
-      const proj = projectWorldToViewport(b.worldPos, camera, vpW, vpH);
-      return {
-        id: b.id,
-        u: b.u,
-        v: b.v,
-        x: proj.x,
-        y: proj.y,
-        scale: b.scale,
-        angle: b.angle,
-        pale: b.pale,
-        depth: proj.ndcZ,
-        visible: proj.visible,
-      };
-    });
-
     const fireflies = ambiance.fireflyAnchors.map((f) => {
       const proj = projectWorldToViewport(f.worldPos, camera, vpW, vpH);
       return {
@@ -201,6 +185,112 @@ export async function buildMeadowScene(
         bottom,
       });
     }
+
+    const pad = 10 * (vpW / 760);
+    const hitsBookBox = (x, y) => {
+      for (const box of bookBoxes) {
+        if (
+          x >= box.left - pad &&
+          x <= box.right + pad &&
+          y >= box.top - pad &&
+          y <= box.bottom + pad
+        ) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const rawButterflies = ambiance.butterflyAnchors.map((b) => {
+      const proj = projectWorldToViewport(b.worldPos, camera, vpW, vpH);
+      return {
+        anchor: b,
+        proj,
+        clear: proj.visible && !hitsBookBox(proj.x, proj.y),
+      };
+    });
+
+    const occupied2D = [];
+    for (const item of rawButterflies) {
+      if (item.clear) {
+        occupied2D.push({ x: item.proj.x, y: item.proj.y });
+      }
+    }
+
+    const reserveCandidates = [];
+    const activeCount = ambiance.butterflyAnchors.length;
+    const pool = Array.isArray(layout.butterflyPool) ? layout.butterflyPool : [];
+    for (let i = activeCount; i < pool.length; i++) {
+      const c = pool[i];
+      const proj = projectWorldToViewport(new THREE.Vector3(c.x, c.y, c.z), camera, vpW, vpH);
+      if (proj.visible && !hitsBookBox(proj.x, proj.y)) {
+        reserveCandidates.push({ u: c.u, v: c.v, proj, used: false });
+      }
+    }
+    const flowers = Array.isArray(layout.flowers) ? layout.flowers : [];
+    for (let i = 0; i < flowers.length; i++) {
+      const f = flowers[i];
+      const liftY = 0.24 + (i % 5) * 0.05;
+      const proj = projectWorldToViewport(new THREE.Vector3(f.x, liftY, f.z), camera, vpW, vpH);
+      if (proj.visible && !hitsBookBox(proj.x, proj.y)) {
+        reserveCandidates.push({ u: f.u, v: f.v, proj, used: false });
+      }
+    }
+
+    const pickReserveCandidate = () => {
+      const minSeps = [12 * (vpW / 760), 6 * (vpW / 760), 0];
+      for (const minSep of minSeps) {
+        for (const cand of reserveCandidates) {
+          if (cand.used) continue;
+          let tooClose = false;
+          if (minSep > 0) {
+            for (const pt of occupied2D) {
+              if (Math.hypot(cand.proj.x - pt.x, cand.proj.y - pt.y) < minSep) {
+                tooClose = true;
+                break;
+              }
+            }
+          }
+          if (!tooClose) {
+            cand.used = true;
+            occupied2D.push({ x: cand.proj.x, y: cand.proj.y });
+            return cand;
+          }
+        }
+      }
+      return null;
+    };
+
+    const butterflies = rawButterflies.map(({ anchor: b, proj, clear }) => {
+      if (clear) {
+        return {
+          id: b.id,
+          u: b.u,
+          v: b.v,
+          x: proj.x,
+          y: proj.y,
+          scale: b.scale,
+          angle: b.angle,
+          pale: b.pale,
+          depth: proj.ndcZ,
+          visible: proj.visible,
+        };
+      }
+      const replacement = pickReserveCandidate();
+      const chosenProj = replacement ? replacement.proj : proj;
+      return {
+        id: b.id,
+        u: replacement ? replacement.u : b.u,
+        v: replacement ? replacement.v : b.v,
+        x: chosenProj.x,
+        y: chosenProj.y,
+        scale: b.scale,
+        angle: b.angle,
+        pale: b.pale,
+        depth: chosenProj.ndcZ,
+        visible: chosenProj.visible,
+      };
+    });
 
     return {
       viewport: { width: vpW, height: vpH },

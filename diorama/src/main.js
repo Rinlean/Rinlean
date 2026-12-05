@@ -19,12 +19,30 @@ function getViewportSize(canvas) {
   };
 }
 
+function resolveSafeStatsUrl(rawStats) {
+  if (typeof rawStats !== 'string' || !rawStats.trim()) {
+    return './stats.json';
+  }
+  try {
+    const resolved = new URL(rawStats.trim(), window.location.href);
+    if (
+      resolved.origin === window.location.origin &&
+      (resolved.protocol === 'http:' || resolved.protocol === 'https:')
+    ) {
+      return resolved.href;
+    }
+  } catch {
+    return './stats.json';
+  }
+  return './stats.json';
+}
+
 async function init() {
   const params = new URLSearchParams(window.location.search);
   const snapshot = params.get('snapshot') === '1';
   const parsedTime = params.has('t') ? Number(params.get('t')) : NaN;
   let frozenTime = Number.isFinite(parsedTime) ? parsedTime : (snapshot ? 0 : null);
-  const statsUrl = params.get('stats') || './stats.json';
+  const statsUrl = resolveSafeStatsUrl(params.get('stats'));
 
   if (snapshot) {
     document.documentElement.classList.add('snapshot-mode');

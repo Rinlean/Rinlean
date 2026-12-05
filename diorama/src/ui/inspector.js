@@ -16,12 +16,12 @@ const LANGUAGE_COLORS = Object.freeze({
 
 const DRAG_THRESHOLD_PX = 6;
 
-function safeHttpUrl(raw) {
+export function safeHttpUrl(raw) {
   if (typeof raw !== 'string') return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
   try {
-    const parsed = new URL(trimmed, window.location.href);
+    const parsed = new URL(trimmed);
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
       return parsed.href;
     }
@@ -109,6 +109,7 @@ export function createInspector({
   let hoveredIndex = -1;
   let selectedIndex = -1;
   let pointerDown = null;
+  const activePointers = new Set();
 
   // --- Build DOM inside rootEl ---
   rootEl.textContent = '';
@@ -379,12 +380,24 @@ export function createInspector({
 
   // --- Event listeners ---
   function onPointerDown(e) {
+    activePointers.add(e.pointerId);
+    if (activePointers.size > 1) {
+      pointerDown = null;
+      clearHover();
+      return;
+    }
     if (e.button !== 0) return;
-    pointerDown = { x: e.clientX, y: e.clientY, button: e.button };
+    pointerDown = { x: e.clientX, y: e.clientY, button: e.button, pointerId: e.pointerId };
   }
 
   function onPointerMove(e) {
+    if (activePointers.size > 1) {
+      pointerDown = null;
+      clearHover();
+      return;
+    }
     if (pointerDown) {
+      if (e.pointerId !== pointerDown.pointerId) return;
       const dist = Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y);
       if (dist >= DRAG_THRESHOLD_PX) {
         clearHover();
@@ -414,13 +427,17 @@ export function createInspector({
   }
 
   function onPointerUp(e) {
-    if (!pointerDown || e.button !== 0 || pointerDown.button !== 0) {
-      pointerDown = null;
+    activePointers.delete(e.pointerId);
+    if (!pointerDown || e.pointerId !== pointerDown.pointerId) {
       return;
     }
-    const dist = Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y);
+    const down = pointerDown;
     pointerDown = null;
 
+    if (e.button !== 0 || down.button !== 0) {
+      return;
+    }
+    const dist = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     if (dist >= DRAG_THRESHOLD_PX) return;
 
     const hitIdx = raycastAtClientPoint(e.clientX, e.clientY);
@@ -431,8 +448,20 @@ export function createInspector({
     }
   }
 
-  function onPointerLeave() {
+  function onPointerCancel(e) {
+    activePointers.delete(e.pointerId);
+    if (!pointerDown || e.pointerId !== pointerDown.pointerId) {
+      return;
+    }
     pointerDown = null;
+    clearHover();
+  }
+
+  function onPointerLeave(e) {
+    activePointers.delete(e.pointerId);
+    if (pointerDown && e.pointerId === pointerDown.pointerId) {
+      pointerDown = null;
+    }
     clearHover();
   }
 
@@ -514,7 +543,7 @@ export function createInspector({
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointerleave', onPointerLeave);
-  canvas.addEventListener('pointercancel', onPointerLeave);
+  canvas.addEventListener('pointercancel', onPointerCancel);
   controls?.addEventListener?.('start', clearHover);
 
   resetBtn.addEventListener('click', onResetClick);
@@ -525,13 +554,15 @@ export function createInspector({
   window.addEventListener('keydown', onKeyDown);
 
   function dispose() {
+    activePointers.clear();
+    pointerDown = null;
     clearHover();
     clearSelection();
     canvas.removeEventListener('pointerdown', onPointerDown);
     canvas.removeEventListener('pointermove', onPointerMove);
     canvas.removeEventListener('pointerup', onPointerUp);
     canvas.removeEventListener('pointerleave', onPointerLeave);
-    canvas.removeEventListener('pointercancel', onPointerLeave);
+    canvas.removeEventListener('pointercancel', onPointerCancel);
     controls?.removeEventListener?.('start', clearHover);
 
     resetBtn.removeEventListener('click', onResetClick);

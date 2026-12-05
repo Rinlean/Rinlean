@@ -48,7 +48,7 @@ export function getFittedHeroDistance(aspect) {
   if (!Number.isFinite(aspect) || aspect <= 0 || aspect >= 1.6) {
     return baseDistance;
   }
-  return Math.min(26, baseDistance * (1.6 / aspect));
+  return Math.min(85, baseDistance * (1.6 / aspect));
 }
 
 /**
@@ -62,7 +62,7 @@ export function createCameraRig(canvas, { width, height, interactive = true } = 
     HERO_CAMERA.fov,
     vpWidth / vpHeight,
     0.2,
-    120
+    200
   );
 
   const targetVec = new THREE.Vector3(...HERO_CAMERA.target);
@@ -94,8 +94,14 @@ export function createCameraRig(canvas, { width, height, interactive = true } = 
     controls.update();
   }
 
-  function resetView() {
+  function updateMaxDistance() {
     const fittedDistance = getFittedHeroDistance(vpWidth / vpHeight);
+    controls.maxDistance = Math.max(26, fittedDistance * 1.35);
+    return fittedDistance;
+  }
+
+  function resetView() {
+    const fittedDistance = updateMaxDistance();
     setSpherical(HERO_CAMERA.azimuthDeg, HERO_CAMERA.elevationDeg, fittedDistance);
   }
 
@@ -104,6 +110,7 @@ export function createCameraRig(canvas, { width, height, interactive = true } = 
     vpHeight = Math.max(1, Number(h) || 1);
     camera.aspect = vpWidth / vpHeight;
     camera.updateProjectionMatrix();
+    updateMaxDistance();
   }
 
   function projectToViewport(worldVec3, vpW = vpWidth, vpH = vpHeight) {

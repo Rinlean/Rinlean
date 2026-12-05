@@ -74,7 +74,7 @@ export const FLOWER_DRIFTS = Object.freeze([
 ]);
 
 export const BUTTERFLY_SITES = Object.freeze([
-  Object.freeze([0.42, 0.62, 16, 0.54, -16, false]),
+  Object.freeze([0.33, 0.30, 16, 0.54, -16, false]),
   Object.freeze([0.93, 0.44, 17, 0.52, 13, false]),
   Object.freeze([0.24, 0.82, 17, 0.48, -12, true]),
   Object.freeze([0.09, 0.44, 17, 0.52, 15, false]),
@@ -466,8 +466,10 @@ function buildTufts(commits, stacks, activeTrails, lanterns, shrubs, showSapling
   return placed;
 }
 
+const BUTTERFLY_POOL_SIZE = 160;
+
 function buildButterflies(stars, stacks, flowers) {
-  if (stars <= 0) return [];
+  if (stars <= 0) return { butterflies: [], butterflyPool: [] };
 
   const placed = [];
   const hasRoom = (u, v, x, z, minSpacing) => {
@@ -480,7 +482,7 @@ function buildButterflies(stars, stacks, flowers) {
   };
 
   for (const [u, v, lift, scale, angleDeg, pale] of BUTTERFLY_SITES) {
-    if (placed.length >= MAX_BUTTERFLIES) break;
+    if (placed.length >= BUTTERFLY_POOL_SIZE) break;
     const worldPos = uvToWorld(u, v, 0.22 + (lift - 15) * 0.025);
     if (!hasRoom(u, v, worldPos.x, worldPos.z, 0.42)) continue;
     placed.push({
@@ -499,13 +501,14 @@ function buildButterflies(stars, stacks, flowers) {
 
   const rng = createMulberry32(613);
 
-  if (flowers.length > 0 && placed.length < MAX_BUTTERFLIES) {
-    const anchors = flowers.slice();
-    for (let i = anchors.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [anchors[i], anchors[j]] = [anchors[j], anchors[i]];
-    }
-    for (const f of anchors) {
+  const shuffledFlowers = flowers.slice();
+  for (let i = shuffledFlowers.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [shuffledFlowers[i], shuffledFlowers[j]] = [shuffledFlowers[j], shuffledFlowers[i]];
+  }
+
+  if (shuffledFlowers.length > 0 && placed.length < MAX_BUTTERFLIES) {
+    for (const f of shuffledFlowers) {
       if (placed.length >= MAX_BUTTERFLIES) break;
       const u = f.u + (rng() * 2 - 1) * 0.018;
       const v = f.v + (rng() * 2 - 1) * 0.018;
@@ -548,8 +551,61 @@ function buildButterflies(stars, stacks, flowers) {
     });
   }
 
-  const shown = Math.min(stars, placed.length, Math.ceil(5.5 * Math.log1p(stars / 2)));
-  return placed.slice(0, shown);
+  // Build reserve clear candidates across the flower beds and meadow for perspective clearance
+  if (shuffledFlowers.length > 0 && placed.length < BUTTERFLY_POOL_SIZE) {
+    for (const f of shuffledFlowers) {
+      if (placed.length >= BUTTERFLY_POOL_SIZE) break;
+      const u = f.u + (rng() * 2 - 1) * 0.018;
+      const v = f.v + (rng() * 2 - 1) * 0.018;
+      const y = 0.20 + rng() * 0.28;
+      const worldPos = uvToWorld(u, v, y);
+      if (!hasRoom(u, v, worldPos.x, worldPos.z, 0.26)) continue;
+      placed.push({
+        id: `butterfly-${placed.length}`,
+        u,
+        v,
+        x: worldPos.x,
+        y: worldPos.y,
+        z: worldPos.z,
+        scale: 0.42 + 0.14 * rng(),
+        yaw: ((rng() * 44 - 22) * Math.PI) / 180,
+        pale: rng() < 0.38,
+        phase: rng() * Math.PI * 2,
+      });
+    }
+  }
+
+  for (let attempt = 0; attempt < 1600 && placed.length < BUTTERFLY_POOL_SIZE; attempt++) {
+    const [cu, cv, su, sv] = FLOWER_DRIFTS[Math.floor(rng() * FLOWER_DRIFTS.length)];
+    const u = cu + nextGaussian(rng) * su;
+    const v = cv + nextGaussian(rng) * sv;
+    const y = 0.22 + rng() * 0.30;
+    const worldPos = uvToWorld(u, v, y);
+    if (!hasRoom(u, v, worldPos.x, worldPos.z, 0.26)) continue;
+    placed.push({
+      id: `butterfly-${placed.length}`,
+      u,
+      v,
+      x: worldPos.x,
+      y: worldPos.y,
+      z: worldPos.z,
+      scale: 0.42 + 0.14 * rng(),
+      yaw: ((rng() * 44 - 22) * Math.PI) / 180,
+      pale: rng() < 0.38,
+      phase: rng() * Math.PI * 2,
+    });
+  }
+
+  const shown = Math.min(
+    stars,
+    MAX_BUTTERFLIES,
+    placed.length,
+    Math.ceil(5.5 * Math.log1p(stars / 2))
+  );
+  return {
+    butterflies: placed.slice(0, shown),
+    butterflyPool: placed,
+  };
 }
 
 function buildFireflies(stars) {
@@ -628,7 +684,7 @@ export function computeMeadowLayout(stats) {
 
   const flowers = buildFlowers(totals.commits, stacks, activeTrails, lanterns, shrubs, showSapling);
   const tufts = buildTufts(totals.commits, stacks, activeTrails, lanterns, shrubs, showSapling);
-  const butterflies = buildButterflies(totals.stars, stacks, flowers);
+  const { butterflies, butterflyPool } = buildButterflies(totals.stars, stacks, flowers);
   const fireflies = buildFireflies(totals.stars);
 
   return {
@@ -645,6 +701,7 @@ export function computeMeadowLayout(stats) {
     shrubs,
     showSapling,
     butterflies,
+    butterflyPool,
     fireflies,
   };
 }

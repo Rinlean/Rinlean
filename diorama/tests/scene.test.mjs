@@ -12,6 +12,7 @@ import { computeMeadowLayout } from '../src/scene/layout.js';
 import { BOOK_PALETTE, buildGrimoires } from '../src/scene/grimoires.js';
 import { MODEL_UNIT_SCALE, adaptImportedModelToToon } from '../src/scene/landmarks.js';
 import { buildMeadowScene } from '../src/scene/buildScene.js';
+import { safeHttpUrl } from '../src/ui/inspector.js';
 
 function createMockLook() {
   const materials = new Set();
@@ -37,7 +38,7 @@ function createMockLook() {
 }
 
 function makeHeroCamera(width, height) {
-  const camera = new THREE.PerspectiveCamera(HERO_CAMERA.fov, width / height, 0.2, 120);
+  const camera = new THREE.PerspectiveCamera(HERO_CAMERA.fov, width / height, 0.2, 200);
   const az = (HERO_CAMERA.azimuthDeg * Math.PI) / 180;
   const el = (HERO_CAMERA.elevationDeg * Math.PI) / 180;
   const dist = getFittedHeroDistance(width / height);
@@ -99,15 +100,29 @@ test('test_grimoire_builder_creates_valid_geometry_and_repo_userdata', () => {
   const bottomBox = new THREE.Box3().setFromObject(bottomEntry.group);
   assert.ok(bottomBox.min.y >= -0.005 && bottomBox.min.y <= 0.005, `expected bottom minY ~ 0, got ${bottomBox.min.y}`);
 
-  // No inter-book vertical penetration inside stack 0
+  // No inter-book vertical penetration inside stack 0, and inner emblem clears outer diamond
   const stack0 = grimoires.bookEntries
     .filter((b) => b.stackIndex === 0)
     .sort((a, b) => a.slotIndex - b.slotIndex);
+  for (let i = 0; i < stack0.length; i++) {
+    const outer = stack0[i].group.getObjectByName(`${stack0[i].id}-emblem-outer`);
+    const inner = stack0[i].group.getObjectByName(`${stack0[i].id}-emblem-inner`);
+    assert.ok(outer && inner, `book ${i} must have outer and inner diamond emblems`);
+    const outerTop = outer.position.y + outer.scale.y;
+    const innerTop = inner.position.y + inner.scale.y;
+    assert.ok(
+      inner.position.y >= outerTop - 1e-9 && innerTop - outerTop >= 0.001,
+      `book ${i} inner diamond should separate cleanly above outer diamond`
+    );
+    assert.equal(inner.material.polygonOffset, true);
+    assert.equal(inner.material.polygonOffsetFactor, -1);
+    assert.equal(inner.material.polygonOffsetUnits, -1);
+  }
   for (let i = 1; i < stack0.length; i++) {
     const prevBox = new THREE.Box3().setFromObject(stack0[i - 1].group);
     const currBox = new THREE.Box3().setFromObject(stack0[i].group);
     assert.ok(
-      currBox.min.y >= prevBox.max.y - 0.002,
+      currBox.min.y >= prevBox.max.y - 1e-6,
       `book ${i} minY (${currBox.min.y}) penetrated book ${i - 1} maxY (${prevBox.max.y})`
     );
   }
@@ -418,5 +433,84 @@ test('test_zero_stats_scene_builds_cleanly', async () => {
   built.update(1.2, true);
   built.dispose();
   look.dispose();
+});
+
+test('test_snapshot_butterflies_clear_padded_book_boxes_for_normal_and_extreme_stats', async () => {
+  const cases = [
+    {
+      name: 'current-profile-stats',
+      stats: {
+        totals: { repos: 11, commits: 271, pulls: 29, stars: 2 },
+        repos: makeSampleRepos(11),
+      },
+    },
+    {
+      name: 'mid-stats',
+      stats: {
+        totals: { repos: 22, commits: 1200, pulls: 180, stars: 24 },
+        repos: makeSampleRepos(22),
+      },
+    },
+    {
+      name: 'extreme-stats',
+      stats: {
+        totals: { repos: 92, commits: 122783, pulls: 63692, stars: 326787 },
+        repos: makeSampleRepos(92),
+      },
+    },
+  ];
+
+  const vpW = 760;
+  const vpH = 296;
+  const pad = 10 * (vpW / 760);
+  const camera = makeHeroCamera(vpW, vpH);
+
+  for (const tc of cases) {
+    const look = createMockLook();
+    const built = await buildMeadowScene(look, tc.stats, { loadModels: false, snapshotMode: true });
+    const anchors = built.extractSnapshotAnchors(camera, vpW, vpH);
+
+    assert.equal(
+      anchors.butterflies.length,
+      built.layout.butterflies.length,
+      `${tc.name}: expected butterfly count to be preserved`
+    );
+    assert.ok(anchors.bookBoxes.length > 0, `${tc.name}: expected active bookBoxes`);
+
+    for (const b of anchors.butterflies) {
+      assert.equal(
+        b.visible,
+        true,
+        `${tc.name}: butterfly ${b.id} must be visible in viewport, got (${b.x}, ${b.y})`
+      );
+      for (const box of anchors.bookBoxes) {
+        const insidePadded =
+          b.x >= box.left - pad &&
+          b.x <= box.right + pad &&
+          b.y >= box.top - pad &&
+          b.y <= box.bottom + pad;
+        assert.equal(
+          insidePadded,
+          false,
+          `${tc.name}: ${b.id} at (${b.x.toFixed(1)}, ${b.y.toFixed(1)}) overlaps padded ${box.name} [${box.left.toFixed(1)}, ${box.top.toFixed(1)}, ${box.right.toFixed(1)}, ${box.bottom.toFixed(1)}]`
+        );
+      }
+    }
+
+    built.dispose();
+    look.dispose();
+  }
+});
+
+test('test_safeHttpUrl_accepts_only_explicit_http_and_https_urls', () => {
+  assert.equal(safeHttpUrl('https://github.com/Rinlean/Rinlean'), 'https://github.com/Rinlean/Rinlean');
+  assert.equal(safeHttpUrl('  http://example.com/demo  '), 'http://example.com/demo');
+  assert.equal(safeHttpUrl('my-app.com'), null);
+  assert.equal(safeHttpUrl('/relative/path'), null);
+  assert.equal(safeHttpUrl('//evil.example/path'), null);
+  assert.equal(safeHttpUrl('javascript:alert(1)'), null);
+  assert.equal(safeHttpUrl('data:text/html,hi'), null);
+  assert.equal(safeHttpUrl(''), null);
+  assert.equal(safeHttpUrl(null), null);
 });
 
