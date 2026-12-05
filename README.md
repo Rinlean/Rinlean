@@ -19,8 +19,10 @@ Hey, I'm Rin. I tinker with both hardware and software of things I build. I've h
 ## Projects
 
 - [Teacher Tracker](https://github.com/Rinlean/nfc-based-teacher-tracker) · CS thesis, an ESP32 and NFC faculty check-in directory.
-- [SeedScope](https://github.com/Rinlean/SeedScope) (WIP) · A Rust Minecraft seed finder with a WebAssembly prototype for double witch huts.
+- [GK18 P5General Firmware](https://github.com/Rinlean/gk18-p5general-firmware) · Custom GP2040-CE firmware for the Guilekeys GK18 with Besavior P5General PS5 dongle support.
+- [SeedScope](https://github.com/Rinlean/SeedScope) (WIP) · A Rust Minecraft Java seed finder for double and quad witch huts, with a local web UI, biome filters, and a WebAssembly prototype.
 - [fast-rs](https://github.com/Furina-star/fast-rs/pull/2) · Helped build the core HTTP runtime for a team Rust web framework.
+- [Memory Workshop](https://github.com/Rinlean/os-lru-showcase) · An interactive 3D LRU page replacement simulator. [Try it live](https://rinlean.github.io/os-lru-showcase/).
 - [Bongo Cat for the GK-18](https://github.com/Rinlean/bongo-cat-gk18) · An arcade controller overlay. [Try it live](https://rinlean.github.io/bongo-cat-gk18/).
 - [Budget Quest](https://github.com/akksune/budget_quest) · A team budgeting app with spending quests.
 
