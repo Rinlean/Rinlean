@@ -361,9 +361,9 @@ def main():
 </svg>
 '''
     cards = {
-        "github-meadow-diorama.svg": meadow,
-        "github-languages.svg": languages,
-        "github-contributions.svg": contribution_card(),
+        "moonlit-meadow.svg": meadow,
+        "field-journal-languages.svg": languages,
+        "field-journal-weeks.svg": contribution_card(),
     }
     assets = Path(__file__).resolve().parents[1] / "assets"
     for name, card in cards.items():

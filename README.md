@@ -10,7 +10,7 @@
 <img src="https://img.shields.io/badge/Python-4C607C?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" />
 <img src="https://img.shields.io/badge/Rust-76556B?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust" />
 
-[![Blue flower meadow showing public GitHub stats](./assets/github-meadow-diorama.svg)](https://github.com/Rinlean?tab=overview#contributions)
+[![Blue flower meadow showing public GitHub stats](./assets/moonlit-meadow.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
 </div>
 
@@ -28,8 +28,8 @@ Hey, I'm Rin. I tinker with both hardware and software of things I build. I've h
 
 Languages are ranked by public repository count and by my commits to those repos. Both use each repository’s primary language.
 
-[![Top five languages by repository count and authored commits](./assets/github-languages.svg)](https://github.com/Rinlean?tab=overview#contributions)
+[![Top five languages by repository count and authored commits](./assets/field-journal-languages.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
-[![Weekly GitHub contributions over the past year](./assets/github-contributions.svg)](https://github.com/Rinlean?tab=overview#contributions)
+[![Weekly GitHub contributions over the past year](./assets/field-journal-weeks.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
 <sub>Field journal inspired by <i>Frieren: Beyond Journey’s End</i>. Banner art generated for this profile.</sub>
