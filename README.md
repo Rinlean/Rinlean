@@ -18,7 +18,7 @@ Hey, I'm Rin. I tinker with both hardware and software of things I build. I've h
 
 ## Projects
 
-- [Teacher Tracker](https://github.com/Rinlean/nfc-based-teacher-tracker) · My CS thesis, an ESP32 and NFC faculty check-in directory.
+- [Teacher Tracker](https://github.com/Rinlean/nfc-based-teacher-tracker) · CS thesis, an ESP32 and NFC faculty check-in directory.
 - [SeedScope](https://github.com/Rinlean/SeedScope) (WIP) · A Rust Minecraft seed finder with a WebAssembly prototype for double witch huts.
 - [fast-rs](https://github.com/Furina-star/fast-rs/pull/2) · Helped build the core HTTP runtime for a team Rust web framework.
 - [Bongo Cat for the GK-18](https://github.com/Rinlean/bongo-cat-gk18) · An arcade controller overlay. [Try it live](https://rinlean.github.io/bongo-cat-gk18/).
