@@ -7,30 +7,69 @@ on:
       - .github/workflows/profile-stats.yml
       - scripts/profile_stats.py
       - scripts/stats-landscape.svg
+      - scripts/capture_snapshot.mjs
+      - diorama/**
   schedule:
     - cron: '23 0 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: profile-stats
+  group: profile-stats-pages
+  cancel-in-progress: false
 
 jobs:
-  refresh:
+  refresh-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Generate stats card
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: diorama/package-lock.json
+      - name: Fetch public GitHub stats
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/profile_stats.py
+        run: python3 scripts/profile_stats.py --fetch-only --stats-out assets/stats.json
+      - name: Install and test diorama
+        run: npm --prefix diorama ci && npm --prefix diorama test
+      - name: Build diorama for GitHub Pages
+        run: npm --prefix diorama run build
+      - name: Install Playwright Chromium
+        run: npx --prefix diorama playwright install --with-deps chromium
+      - name: Capture 3D meadow snapshot
+        run: node scripts/capture_snapshot.mjs --dist diorama/dist --out /tmp/snapshot.json
+      - name: Compose hybrid SVG card
+        run: python3 scripts/profile_stats.py --stats-in assets/stats.json --snapshot-in /tmp/snapshot.json --out assets/grimoire-meadow.svg
+      - name: Verify Python tests
+        run: python3 -m unittest discover -s tests -v
       - name: Publish changed stats
         run: |
-          git add -- assets/grimoire-meadow.svg
+          git add -- assets/stats.json assets/grimoire-meadow.svg
           if git diff --cached --quiet; then
             exit 0
           fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh public GitHub stats"
           git push
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: diorama/dist
+
+  deploy:
+    needs: refresh-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
