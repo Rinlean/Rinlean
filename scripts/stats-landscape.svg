@@ -1,70 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="675" viewBox="0 0 760 675" role="img" aria-labelledby="title desc">
-<title id="title">Rin’s GitHub field journal</title>
-<desc id="desc">A moonlit meadow with weekly contributions along its front edge, public activity totals, and language rankings by repository and authored commits.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="458" viewBox="0 0 820 458" role="img" aria-labelledby="title desc">
+<title id="title">Rin’s field journal · GitHub stats</title>
+<desc id="desc">A moonlit waystone in a bluebell meadow. Standing stones represent repositories, flowers represent commits, path stones represent pull requests, and stars mark received stars. Language mix and weekly activity appear below.</desc>
 <defs>
- <radialGradient id="meadow-sky" cx=".66" cy=".22" r=".82"><stop stop-color="#2e3652"/><stop offset="1" stop-color="#181a27"/></radialGradient>
- <linearGradient id="meadow" x2="1" y2="1"><stop stop-color="#7c937e"/><stop offset="1" stop-color="#4b6663"/></linearGradient>
- <radialGradient id="moon-pool"><stop stop-color="#f1f4d8" stop-opacity=".36"/><stop offset=".5" stop-color="#dfe9d2" stop-opacity=".13"/><stop offset="1" stop-color="#dfe9d2" stop-opacity="0"/></radialGradient>
- <radialGradient id="moon-glow"><stop stop-color="#f4ecc8" stop-opacity=".2"/><stop offset="1" stop-color="#f4ecc8" stop-opacity="0"/></radialGradient>
- <clipPath id="field-edge"><path d="M59 189 313 93 708 168 454 264Z"/></clipPath>
- <g id="moon-flower">
-  <path d="M0 0v8m0 0-3-2m3 2 4-4" fill="none" stroke="#b9c29a" stroke-width="1.25"/>
-  <path d="M0-1c-5 1-5-3-2-3-1-3 3-4 4-1 3-1 4 3 1 4 0 3-3 3-3 0Z" fill="#a0beff"/>
-  <circle cx=".4" cy="-2" r="1" fill="#fff0bc"/>
- </g>
- <g id="moon-flower-pale">
-  <path d="M0 0v8m0 0-3-2m3 2 4-4" fill="none" stroke="#b9c29a" stroke-width="1.25"/>
-  <path d="M0-1c-5 1-5-3-2-3-1-3 3-4 4-1 3-1 4 3 1 4 0 3-3 3-3 0Z" fill="#d2deff"/>
-  <circle cx=".4" cy="-2" r="1" fill="#fff0bc"/>
- </g>
- <g id="butterfly">
-  <path d="M0 1C-4-11-14-11-10-3q2 5 9 5c-10 0-7 9-2 5l3-4Q4 10 8 6Q10 2 1 2c8 0 12-7 8-9Q6-10 0 1Z" fill="#efc67b"/>
-  <path d="M0 4V-3m0 1-2-4m2 4 2-4" stroke="#a87551" stroke-width=".8" fill="none"/>
+ <linearGradient id="grass" x2=".25" y2="1"><stop stop-color="#273b43"/><stop offset="1" stop-color="#395351"/></linearGradient>
+ <linearGradient id="crystal" x2="1" y2="1"><stop stop-color="#c2e9e5"/><stop offset="1" stop-color="#6997af"/></linearGradient>
+ <g id="standing-stone"><path d="m-4 0-5 2 9 2 7-3Z" fill="#23303a"/><path d="m-4-19 4-5 4 4v20L0 2-4 0Z" fill="#576b77"/><path d="m0-24 4 4v20L0 2Z" fill="#394954"/><path d="m-4-19 4-5 4 4-4 2Z" fill="#95adb0"/></g>
+ <g id="bluebell"><path d="M0 0q1-6-1-8m1 5q3-3 4-2" stroke="#82a7a5" fill="none"/><path d="M-4-7q1-7 5-3l1 3-2-1-1 2-1-2Z" fill="#99bde1"/><circle cx="-1" cy="-10" r="1" fill="#cbe0ed"/></g>
+ <path id="starlight" d="m0-5 1.3 3.6L5 0 1.3 1.3 0 5-1.3 1.3-5 0l3.7-1.4Z" fill="#e6cd91"/>
+ <g id="waystone">
+  <ellipse cx="413" cy="204" rx="55" ry="17" fill="#23323a"/>
+  <ellipse cx="410" cy="199" rx="52" ry="16" fill="#506673" stroke="#8ba1aa"/>
+  <ellipse cx="410" cy="197" rx="44" ry="12" fill="#364f59" stroke="#839fa9"/>
+  <path d="m389 195 20-8 22 7-20 7Z" fill="#728995"/><path d="m389 195 22 6 20-7v4l-20 7-22-6Z" fill="#485a68"/>
+  <path d="m397 186 4-49 10-15 9 14 3 51-12 6Z" fill="#7e969d"/>
+  <path d="m411 122 9 14 3 51-12 6Z" fill="#526775"/>
+  <path d="m397 186 14 7 12-6v5l-12 5-14-6Z" fill="#415460"/>
+  <path d="m405 150 6-9 6 9-6 14Z" fill="none" stroke="#c7e6dc" stroke-width="1.3"/>
+  <path d="m411 88 8 17-8 12-8-12Z" fill="url(#crystal)"/><path d="m411 88 8 17-8 12 2-13Z" fill="#7191b1"/>
+  <ellipse cx="411" cy="106" rx="20" ry="4.5" fill="none" stroke="#a0c1c6" stroke-width=".9" transform="rotate(-15 411 106)"/>
  </g>
 </defs>
-<rect width="760" height="675" rx="12" fill="url(#meadow-sky)"/>
-<circle cx="676" cy="58" r="54" fill="url(#moon-glow)"/>
-<path d="M684 44a15 15 0 1 0 6 23 12 12 0 1 1-6-23Z" fill="#ece4c4" opacity=".9"/>
-<path d="M48 193 62 161q32-38 66-20 34-36 76-12 34-18 66-10l43-26Zm332-87q68-38 124-10 56-36 116 4 46-16 92 40l10 35-14-7Z" fill="#262d43"/>
+<rect x=".5" y=".5" width="819" height="457" rx="12" fill="#19212c" stroke="#33404d"/>
 <g font-family="system-ui,sans-serif">
- <text x="36" y="42" fill="#ede1c9" font-size="25" font-family="Georgia,serif">Public GitHub stats</text>
- <text x="37" y="64" fill="#a9b3c4" font-size="14">Field journal · refreshed hourly</text>
- <path d="M67 263 320 165 715 235 462 336Z" fill="#11141f" opacity=".85"/>
- <path d="M59 189 454 264v62L59 251Z" fill="#46566a"/>
- <path d="M454 264 708 168v62L454 326Z" fill="#2f3a4c"/>
- <path d="M59 189 454 264v3L59 192Zm395 75 254-96v3l-254 96Z" fill="#5f7a6c"/>
- <path d="M59 189 313 93 708 168 454 264Z" fill="url(#meadow)"/>
- <path d="M59 189 454 264 708 168" fill="none" stroke="#adbc99" stroke-opacity=".4"/>
- $history
- <g clip-path="url(#field-edge)">
-$ground
- </g>
-$scene
- <g transform="translate(0 52)">
- <path d="M37 296H723" stroke="#4a566d"/>
- <path d="M199 310v40m184-40v40m184-40v40" stroke="#4a566d" stroke-opacity=".7"/>
- <g font-size="30" font-weight="700" fill="#eac98e">
-  <text x="38" y="334">$repos</text>
-  <text x="222" y="334">$commits</text>
-  <text x="406" y="334">$pulls</text>
-  <text x="590" y="334">$stars</text>
- </g>
- <g font-size="13.5" fill="#c3cdd5" letter-spacing=".2">
-  <text x="57" y="357">Repositories</text>
-  <text x="241" y="357">Indexed commits</text>
-  <text x="425" y="357">Pull requests</text>
-  <text x="609" y="357">Stars</text>
- </g>
- <path d="M38 351 46 347 54 350 46 354Z" fill="#927da6" stroke="#39334d" stroke-width=".8" stroke-linejoin="round"/>
- <path d="M38 351 46 354v2.6l-8-3.4Zm8 3 8-4v2.6l-8 4Z" fill="#e2cda6"/>
- <use href="#moon-flower" transform="translate(229 351) scale(1.25)"/>
- <ellipse cx="414" cy="354.2" rx="7" ry="3.3" fill="#4f5b5c"/>
- <ellipse cx="414" cy="352.4" rx="7" ry="3.3" fill="#cbc4ab"/>
- <use href="#butterfly" transform="translate(598 352) scale(.62)"/>
-</g>
-</g>
-<g transform="translate(0 403)" font-family="system-ui,sans-serif" font-size="16">
+ <text x="28" y="38" fill="#edf0ed" font-size="21" font-weight="600">GitHub stats</text>
+ <text x="28" y="59" fill="#a6b3c4" font-size="13">Rin’s field journal · Bluebell meadow</text>
+ <path d="M105 160q80-74 164-45m20-14q119-72 236-1m25 15q86-36 166 44" fill="none" stroke="#354553"/>
+ $sky
+ <path d="m78 196 332-96 332 96-332 101Z" fill="url(#grass)" stroke="#54666b"/>
+ <path d="m78 196 332 101v10L78 206Z" fill="#2d3c48"/><path d="m410 297 332-101v10L410 307Z" fill="#23323e"/>
+ <ellipse cx="410" cy="197" rx="86" ry="27" fill="none" stroke="#6f918a" stroke-opacity=".45"/>
+ $scene
+ <path d="M28 314h764m-764 60h764" stroke="#34414f"/>
+ <path d="M215 326v36m196-36v36m194-36v36" stroke="#313e4b"/>
+ <g fill="#eac98e" font-size="23" font-weight="600"><text x="32" y="342">$repos</text><text x="233" y="342">$commits</text><text x="428" y="342">$pulls</text><text x="623" y="342">$stars</text></g>
+ <g fill="#b5c1cc" font-size="12"><text x="32" y="362">Public repos · standing stones</text><text x="233" y="362">Indexed commits · bluebells</text><text x="428" y="362">Pull requests · path stones</text><text x="623" y="362">Stars · starlight</text></g>
  $languages
- <text x="38" y="249" fill="#adb8c9" font-size="15">Grouped by each public repository’s primary language.</text>
+ $history
 </g>
 </svg>
