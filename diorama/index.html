@@ -3,11 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Grimoire Meadow — Rinlean</title>
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <meta
+      name="description"
+      content="Rin's Field Journal — an interactive 3D moonlit Grimoire Meadow diorama grown from Rinlean's public GitHub repositories, commits, pull requests, and stars."
+    />
+    <title>Rin's Field Journal — Grimoire Meadow</title>
   </head>
   <body>
-    <div id="app">
-      <canvas id="diorama-canvas"></canvas>
-    </div>
+    <main id="app">
+      <canvas
+        id="diorama-canvas"
+        tabindex="0"
+        aria-label="Interactive 3D Grimoire Meadow diorama of Rinlean's public GitHub repositories"
+      ></canvas>
+      <div id="hud"></div>
+      <div id="load-error" class="load-error" role="alert" hidden></div>
+    </main>
+    <script type="module" src="./src/main.js"></script>
   </body>
 </html>
