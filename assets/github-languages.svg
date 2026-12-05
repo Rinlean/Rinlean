@@ -41,11 +41,11 @@
     <path d="M362 248h288.0l6-5h-288.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
     <path d="M650.0 248l6-5v5l-6 5Z" fill="#565482"/>
     <text x="362" y="276" fill="#c0caf5">Rust</text>
-    <text x="656" y="276" text-anchor="end" fill="#c0caf5">36</text>
+    <text x="656" y="276" text-anchor="end" fill="#c0caf5">43</text>
     <path d="M362 291h288l6-5h-288Z" fill="#3b405b"/>
-    <path d="M362 288h162.0v5H362Z" fill="#bb9af7"/>
-    <path d="M362 288h162.0l6-5h-162.0Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
-    <path d="M524.0 288l6-5v5l-6 5Z" fill="#565482"/>
+    <path d="M362 288h193.5v5H362Z" fill="#bb9af7"/>
+    <path d="M362 288h193.5l6-5h-193.5Z" fill="#bb9af7" stroke="#ddd7f2" stroke-opacity=".35"/>
+    <path d="M555.5 288l6-5v5l-6 5Z" fill="#565482"/>
     <text x="362" y="316" fill="#c0caf5">JavaScript</text>
     <text x="656" y="316" text-anchor="end" fill="#c0caf5">28</text>
     <path d="M362 331h288l6-5h-288Z" fill="#3b405b"/>
