@@ -55,7 +55,7 @@
 
 ### 4.1 Slab Dimensions
 - **Top surface:** `y = 0.0` (flat meadow deck with gentle visual trim lip; all ground props sit flush at `y = 0.0`).
-- **Footprint:** `width = 10.0` world units (`x ∈ [-5.0, +5.0]`), `depth = 6.4` world units (`z ∈ [-3.2, +3.2]`).
+- **Footprint:** `width = 8.0` world units (`x ∈ [-4.0, +4.0]`), `depth = 8.0` world units (`z ∈ [-4.0, +4.0]`).
 - **Plinth thickness:** `height = 0.55` world units (bevelled stone-trimmed plinth descending from `y = 0.0` to `y = -0.55`, with a subtle mossy turf overhang lip at `y ∈ [-0.06, 0.0]` matching `stats-landscape.svg`'s `#4f6c61` rim over `#3f4f63` / `#2a3547` slate plinth walls).
 - **All four slab edges finished** (no cutaway open faces; clean 360° orbit inspection).
 
@@ -63,8 +63,8 @@
 Matches `scripts/profile_stats.py` `iso(u, v)` orientation verbatim:
 
 ```ts
-export const SLAB_WIDTH = 10.0;
-export const SLAB_DEPTH = 6.4;
+export const SLAB_WIDTH = 8.0;
+export const SLAB_DEPTH = 8.0;
 export const SLAB_HEIGHT = 0.55;
 
 export function uvToWorld(u: number, v: number): [number, number] {
@@ -73,10 +73,10 @@ export function uvToWorld(u: number, v: number): [number, number] {
 ```
 
 Corner check:
-- `(u = 0, v = 0)` → `(-5.0, +3.2)` — **front-left**
-- `(u = 1, v = 0)` → `(+5.0, +3.2)` — **front-right**
-- `(u = 0, v = 1)` → `(-5.0, -3.2)` — **back-left**
-- `(u = 1, v = 1)` → `(+5.0, -3.2)` — **back-right**
+- `(u = 0, v = 0)` → `(-4.0, +4.0)` — **front-left**
+- `(u = 1, v = 0)` → `(+4.0, +4.0)` — **front-right**
+- `(u = 0, v = 1)` → `(-4.0, -4.0)` — **back-left**
+- `(u = 1, v = 1)` → `(+4.0, -4.0)` — **back-right**
 
 ### 4.3 Locked Landmark & Feature Coordinates
 

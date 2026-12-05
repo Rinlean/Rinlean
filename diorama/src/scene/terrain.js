@@ -162,7 +162,7 @@ export function buildTerrain(look, layout) {
   });
   const poolMesh = new THREE.Mesh(poolGeom, poolMat);
   poolMesh.position.set(moonCenter.x, moonCenter.y, moonCenter.z);
-  poolMesh.scale.set(2.1, 1, 1.35);
+  poolMesh.scale.set(1.75, 1, 1.65);
   poolMesh.name = 'moonlit-ground-pool';
   group.add(poolMesh);
 

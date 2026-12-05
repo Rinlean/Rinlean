@@ -20,8 +20,8 @@ function createMoonlitLightingRig() {
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.camera.left = -7.5;
   keyLight.shadow.camera.right = 7.5;
-  keyLight.shadow.camera.top = 6.0;
-  keyLight.shadow.camera.bottom = -6.0;
+  keyLight.shadow.camera.top = 7.0;
+  keyLight.shadow.camera.bottom = -7.0;
   keyLight.shadow.camera.near = 1.0;
   keyLight.shadow.camera.far = 35.0;
   keyLight.shadow.bias = -0.0006;

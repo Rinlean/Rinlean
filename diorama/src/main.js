@@ -97,6 +97,7 @@ async function init() {
     width: initialSize.width,
     height: initialSize.height,
     interactive: !snapshot,
+    snapshot,
   });
 
   const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');

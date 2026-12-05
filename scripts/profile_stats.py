@@ -532,11 +532,11 @@ SNAPSHOT_WIDTH = 760
 SNAPSHOT_HEIGHT = 296
 _DATA_IMAGE_URI_RE = re.compile(r"^data:image/(?:webp|png);base64,[A-Za-z0-9+/=]+$")
 _INTERACTIVE_3D_BADGE = (
-    ' <g aria-label="Interactive 3D view available">\n'
-    '  <rect x="566" y="20" width="48" height="22" rx="11" fill="#1e2438" '
-    'fill-opacity=".78" stroke="#6c7a96" stroke-opacity=".7" stroke-width="1"/>\n'
-    '  <text x="590" y="35" text-anchor="middle" fill="#eac98e" font-size="11" '
-    'font-weight="600" letter-spacing=".4">3D ↗</text>\n'
+    ' <g aria-label="Click to explore in 3D">\n'
+    '  <rect x="590" y="256" width="106" height="24" rx="12" fill="#1e2438" '
+    'fill-opacity=".84" stroke="#6c7a96" stroke-opacity=".75" stroke-width="1"/>\n'
+    '  <text x="643" y="272" text-anchor="middle" fill="#eac98e" font-size="11.5" '
+    'font-weight="600" letter-spacing=".2">Explore in 3D ↗</text>\n'
     ' </g>'
 )
 _HYBRID_TREELINE = (
@@ -725,7 +725,7 @@ def _render_vector_stage(repos, commits, pulls, stars) -> str:
 def stats_scene(repos, commits, pulls, stars, history, languages, snapshot=None):
     if snapshot is not None:
         stage = _render_hybrid_stage(snapshot)
-        subtitle = "Field journal · click to explore in 3D · refreshed daily"
+        subtitle = "Field journal · refreshed daily"
         badge = _INTERACTIVE_3D_BADGE
     else:
         stage = _render_vector_stage(repos, commits, pulls, stars)

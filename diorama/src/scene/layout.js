@@ -4,8 +4,8 @@
  */
 
 export const SLAB = Object.freeze({
-  width: 10.0,
-  depth: 6.4,
+  width: 8.0,
+  depth: 8.0,
   height: 0.55,
 });
 
@@ -92,7 +92,7 @@ const BOOK_SHIFTS = [0, 3, -1, 5, 2, -3, 4, 0, 2, -2, 3, 1, -2, 2];
 
 /**
  * Maps normalized slab coordinates (u, v) in [0, 1]^2 to diorama world (x, y, z).
- * (0, 0) -> front-left (-5.0, y, +3.2); (1, 1) -> back-right (+5.0, y, -3.2).
+ * (0, 0) -> front-left (-4.0, y, +4.0); (1, 1) -> back-right (+4.0, y, -4.0).
  */
 export function uvToWorld(u, v, y = 0) {
   return {

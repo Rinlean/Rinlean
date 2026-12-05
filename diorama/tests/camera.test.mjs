@@ -2,15 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 
-import { HERO_CAMERA, getFittedHeroDistance, projectWorldToViewport } from '../src/core/camera.js';
+import { HERO_CAMERA, SNAPSHOT_CAMERA, getFittedHeroDistance, projectWorldToViewport } from '../src/core/camera.js';
 import { SLAB, RUIN_SITE, TREE_SITE, uvToWorld } from '../src/scene/layout.js';
 
-function makeHeroPerspectiveCamera(width, height) {
-  const camera = new THREE.PerspectiveCamera(HERO_CAMERA.fov, width / height, 0.2, 200);
-  const az = (HERO_CAMERA.azimuthDeg * Math.PI) / 180;
-  const el = (HERO_CAMERA.elevationDeg * Math.PI) / 180;
-  const dist = getFittedHeroDistance(width / height);
-  const [tx, ty, tz] = HERO_CAMERA.target;
+function makeHeroPerspectiveCamera(width, height, snapshot = false) {
+  const preset = snapshot ? SNAPSHOT_CAMERA : HERO_CAMERA;
+  const camera = new THREE.PerspectiveCamera(preset.fov, width / height, 0.2, 200);
+  const az = (preset.azimuthDeg * Math.PI) / 180;
+  const el = (preset.elevationDeg * Math.PI) / 180;
+  const dist = snapshot ? preset.distance : getFittedHeroDistance(width / height);
+  const [tx, ty, tz] = preset.target;
   camera.position.set(
     tx + dist * Math.cos(el) * Math.sin(az),
     ty + dist * Math.sin(el),
@@ -33,9 +34,9 @@ test('test_HERO_CAMERA_constants_match_contract', () => {
 
 test('test_projectWorldToViewport_frames_slab_and_landmarks_in_snapshot_desktop_and_mobile', () => {
   const viewports = [
-    { name: 'snapshot-760x296', width: 760, height: 296 },
-    { name: 'desktop-1280x720', width: 1280, height: 720 },
-    { name: 'mobile-390x844', width: 390, height: 844 },
+    { name: 'snapshot-760x296', width: 760, height: 296, snapshot: true },
+    { name: 'desktop-1280x720', width: 1280, height: 720, snapshot: false },
+    { name: 'mobile-390x844', width: 390, height: 844, snapshot: false },
   ];
 
   const keyPoints = [
@@ -52,7 +53,7 @@ test('test_projectWorldToViewport_frames_slab_and_landmarks_in_snapshot_desktop_
   ];
 
   for (const vp of viewports) {
-    const cam = makeHeroPerspectiveCamera(vp.width, vp.height);
+    const cam = makeHeroPerspectiveCamera(vp.width, vp.height, vp.snapshot);
     for (const pt of keyPoints) {
       const res = projectWorldToViewport(pt.vec, cam, vp.width, vp.height);
       assert.ok(Number.isFinite(res.x) && Number.isFinite(res.y) && Number.isFinite(res.ndcZ));

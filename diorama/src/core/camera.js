@@ -9,6 +9,14 @@ export const HERO_CAMERA = Object.freeze({
   target: Object.freeze([0, 0.25, 0]),
 });
 
+export const SNAPSHOT_CAMERA = Object.freeze({
+  fov: 26,
+  azimuthDeg: 38,
+  elevationDeg: 27.5,
+  distance: 17.6,
+  target: Object.freeze([0.15, -0.40, 0]),
+});
+
 const DEG2RAD = Math.PI / 180;
 
 function toVector3(input) {
@@ -42,9 +50,9 @@ export function projectWorldToViewport(worldVec3, camera, vpWidth, vpHeight) {
 }
 
 export function getFittedHeroDistance(aspect) {
-  // Base 20.0 ensures the frontmost slab corner (1, 0, -0.55) clears the bottom edge
+  // Base 21.0 ensures the frontmost square-slab corner (1, 0, -0.55) clears the bottom edge
   // of both 760x296 snapshot and 16:9 desktop frames while leaving room for tree/ruin.
-  const baseDistance = Math.max(HERO_CAMERA.distance, 20.0);
+  const baseDistance = Math.max(HERO_CAMERA.distance, 21.0);
   if (!Number.isFinite(aspect) || aspect <= 0 || aspect >= 1.6) {
     return baseDistance;
   }
@@ -54,18 +62,20 @@ export function getFittedHeroDistance(aspect) {
 /**
  * Creates the calibrated hero PerspectiveCamera and requested-inspection OrbitControls rig.
  */
-export function createCameraRig(canvas, { width, height, interactive = true } = {}) {
+export function createCameraRig(canvas, { width, height, interactive = true, snapshot = false } = {}) {
   let vpWidth = Math.max(1, Number(width) || 1);
   let vpHeight = Math.max(1, Number(height) || 1);
 
+  const preset = snapshot ? SNAPSHOT_CAMERA : HERO_CAMERA;
+
   const camera = new THREE.PerspectiveCamera(
-    HERO_CAMERA.fov,
+    preset.fov,
     vpWidth / vpHeight,
     0.2,
     200
   );
 
-  const targetVec = new THREE.Vector3(...HERO_CAMERA.target);
+  const targetVec = new THREE.Vector3(...preset.target);
 
   const controls = new OrbitControls(camera, canvas);
   controls.enabled = Boolean(interactive);
@@ -95,14 +105,14 @@ export function createCameraRig(canvas, { width, height, interactive = true } = 
   }
 
   function updateMaxDistance() {
-    const fittedDistance = getFittedHeroDistance(vpWidth / vpHeight);
+    const fittedDistance = snapshot ? preset.distance : getFittedHeroDistance(vpWidth / vpHeight);
     controls.maxDistance = Math.max(26, fittedDistance * 1.35);
     return fittedDistance;
   }
 
   function resetView() {
     const fittedDistance = updateMaxDistance();
-    setSpherical(HERO_CAMERA.azimuthDeg, HERO_CAMERA.elevationDeg, fittedDistance);
+    setSpherical(preset.azimuthDeg, preset.elevationDeg, fittedDistance);
   }
 
   function resize(w, h) {

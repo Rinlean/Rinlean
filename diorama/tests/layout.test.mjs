@@ -32,22 +32,22 @@ function assertAllFinite(value, label = 'value') {
 }
 
 test('test_uvToWorld_maps_corners_and_center_deterministically', () => {
-  assert.deepEqual(SLAB, { width: 10.0, depth: 6.4, height: 0.55 });
+  assert.deepEqual(SLAB, { width: 8.0, depth: 8.0, height: 0.55 });
   assert.equal(GRIMOIRE_SITES.length, 6);
   assert.equal(LANTERN_SITES.length, 6);
   assert.deepEqual(RUIN_SITE, [0.10, 0.63]);
   assert.deepEqual(TREE_SITE, [0.85, 0.86]);
   assert.deepEqual(SAPLING_SITE, [0.15, 0.91]);
 
-  assert.deepEqual(uvToWorld(0, 0), { x: -5.0, y: 0, z: 3.2 });
-  assert.deepEqual(uvToWorld(1, 0), { x: 5.0, y: 0, z: 3.2 });
-  assert.deepEqual(uvToWorld(0, 1), { x: -5.0, y: 0, z: -3.2 });
-  assert.deepEqual(uvToWorld(1, 1), { x: 5.0, y: 0, z: -3.2 });
+  assert.deepEqual(uvToWorld(0, 0), { x: -4.0, y: 0, z: 4.0 });
+  assert.deepEqual(uvToWorld(1, 0), { x: 4.0, y: 0, z: 4.0 });
+  assert.deepEqual(uvToWorld(0, 1), { x: -4.0, y: 0, z: -4.0 });
+  assert.deepEqual(uvToWorld(1, 1), { x: 4.0, y: 0, z: -4.0 });
   assert.deepEqual(uvToWorld(0.5, 0.5, 0.25), { x: 0, y: 0.25, z: 0 });
 
   const primary = uvToWorld(0.60, 0.42);
-  assert.ok(Math.abs(primary.x - 1.0) < 1e-9);
-  assert.ok(Math.abs(primary.z - 0.512) < 1e-9);
+  assert.ok(Math.abs(primary.x - 0.8) < 1e-9);
+  assert.ok(Math.abs(primary.z - 0.64) < 1e-9);
 });
 
 test('test_computeMeadowLayout_zero_stats_produces_finite_empty_collections', () => {
