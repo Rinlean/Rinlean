@@ -46,24 +46,77 @@ def iso(u, v):
     return 59 + 395 * u + 254 * v, 189 + 75 * u - 96 * v
 
 
-# The grimoire stack is the focal point. Flowers grow outward from it in three
-# drifts, the trail leads to it, and the front-left stays open grass.
-GRIMOIRE_SITES = ((.62, .42, .62, 12), (.73, .62, .46, 12))  # u, v, scale, books
-TRAIL = ((.30, 0), (.06, .42), (.52, .02), (.66, .37))  # cubic Bezier in slab space
-TRAIL_SLOTS = 12
+# The central grimoire stack anchors the meadow. As work accumulates, companion
+# stacks form a terraced field archive, blue moon-flowers sweep across the entire
+# slab in layered drifts, the path branches toward the ruined arch with warm
+# lanterns, and butterflies and fireflies fill the moonlit air.
+GRIMOIRE_SITES = (  # u, v, scale, max books, seed offset
+    (.60, .42, .60, 14, 0),
+    (.75, .61, .47, 14, 3),
+    (.78, .24, .39, 12, 1),
+    (.28, .73, .40, 12, 4),
+    (.50, .75, .41, 12, 2),
+    (.43, .44, .38, 12, 5),
+)
+TRAIL = ((.28, 0), (.06, .42), (.50, .03), (.63, .37))
+RUIN_TRAIL = ((.25, .21), (.22, .33), (.19, .45), (.16, .57))
+MAIN_SLOTS = 16
+BRANCH_SLOTS = 9
+LANTERN_SITES = (  # u, v, unlock pull-request threshold
+    (.57, .32, 20),
+    (.34, .17, 50),
+    (.19, .08, 95),
+    (.21, .56, 145),
+    (.46, .26, 210),
+    (.74, .75, 290),
+)
 RUIN_SITE = (.10, .63)
 TREE_SITE = (.85, .86)
-FLOWER_DRIFTS = (  # u, v, spread, spread, rank delay
-    (.52, .66, .11, .08, 0),
-    (.93, .47, .05, .10, .7),
-    (.24, .80, .09, .06, .9),
+SAPLING_SITE = (.15, .91)
+FLOWER_DRIFTS = (  # u, v, spread_u, spread_v, wave delay
+    (.52, .62, .15, .12, 0.00),
+    (.90, .42, .09, .13, 0.30),
+    (.25, .79, .14, .10, 0.50),
+    (.41, .45, .15, .13, 0.78),
+    (.72, .86, .15, .10, 0.98),
+    (.14, .42, .13, .15, 1.20),
+    (.46, .14, .17, .10, 1.42),
+    (.11, .14, .12, .11, 1.65),
+    (.85, .14, .13, .11, 1.82),
+    (.94, .72, .08, .14, 1.98),
 )
-BUTTERFLY_SITES = ((.42, .60, 22), (.95, .52, 26), (.30, .80, 18), (.06, .40, 22),
-                   (.40, .36, 28), (.22, .58, 24), (.14, .88, 26))
+BUTTERFLY_SITES = (  # u, v, lift, scale, rotate, pale
+    (.42, .60, 22, .85, -16, False),
+    (.94, .48, 25, .83, 12, False),
+    (.30, .82, 20, .76, -12, True),
+    (.07, .40, 23, .82, 15, False),
+    (.39, .34, 27, .74, -18, True),
+    (.21, .54, 24, .78, 10, False),
+    (.13, .86, 26, .72, -14, False),
+    (.67, .69, 34, .76, 16, True),
+    (.52, .20, 20, .76, -10, False),
+    (.89, .30, 22, .84, 14, False),
+    (.16, .20, 23, .74, -20, True),
+    (.58, .88, 30, .68, 12, False),
+    (.79, .86, 38, .74, -14, True),
+    (.34, .64, 31, .66, 18, False),
+    (.94, .68, 26, .70, -12, False),
+    (.46, .54, 34, .74, 11, True),
+    (.05, .64, 29, .70, -16, False),
+    (.64, .13, 18, .78, 15, False),
+    (.27, .42, 26, .64, -11, True),
+    (.86, .56, 32, .68, 14, False),
+    (.06, .16, 19, .72, -15, False),
+    (.48, .82, 26, .62, 17, True),
+    (.73, .36, 40, .68, -13, False),
+    (.35, .10, 21, .70, 12, True),
+    (.92, .86, 32, .64, -18, False),
+    (.22, .74, 36, .62, 14, True),
+)
 
 
-def trail_points(steps=36):
-    (a, b), (c, d), (e, f), (g, h) = TRAIL
+def bezier_points(curve, steps=36):
+    (a, b), (c, d), (e, f), (g, h) = curve
     points = []
     for step in range(steps + 1):
         t = step / steps
@@ -74,73 +127,131 @@ def trail_points(steps=36):
     return points
 
 
+def trail_points(steps=36):
+    return bezier_points(TRAIL, steps)
+
+
+def stone_count(pulls):
+    return min(pulls, MAIN_SLOTS + BRANCH_SLOTS, ceil(6.2 * log1p(pulls / 5)))
+
+
 def grimoire_stacks(repos):
     stacks, remaining = [], repos
-    for u, v, scale, capacity in GRIMOIRE_SITES:
+    for u, v, scale, capacity, offset in GRIMOIRE_SITES:
         if remaining > 0:
-            stacks.append((u, v, scale, min(capacity, remaining)))
+            stacks.append((u, v, scale, min(capacity, remaining), offset))
             remaining -= capacity
     return stacks
 
 
-def occupied(u, v, stacks, trail):
-    if any(su - .03 < u < su + .37 * scale + .02 and sv - .05 < v < sv + .19 * scale + .04
-           for su, sv, scale, _ in stacks):
+def active_lanterns(pulls):
+    return [(u, v) for u, v, threshold in LANTERN_SITES if pulls >= threshold]
+
+
+def occupied(u, v, stacks, trails, lanterns, commits=0):
+    if any(su - .022 < u < su + .37 * scale + .016 and sv - .038 < v < sv + .19 * scale + .030
+           for su, sv, scale, *_ in stacks):
         return True
-    if RUIN_SITE[0] - .03 < u < RUIN_SITE[0] + .13 and RUIN_SITE[1] - .05 < v < RUIN_SITE[1] + .05:
+    if RUIN_SITE[0] - .025 < u < RUIN_SITE[0] + .125 and RUIN_SITE[1] - .045 < v < RUIN_SITE[1] + .045:
         return True
     x, y = iso(u, v)
     tree_x, tree_y = iso(*TREE_SITE)
-    if (x - tree_x) ** 2 + (2 * (y - tree_y)) ** 2 < 30 ** 2:
+    if (x - tree_x) ** 2 + (2 * (y - tree_y)) ** 2 < 22 ** 2:
         return True
-    return any((x - px) ** 2 + (y - py) ** 2 < 12 ** 2 for px, py in trail)
+    if commits >= 4500:
+        sx, sy = iso(*SAPLING_SITE)
+        if (x - sx) ** 2 + (2 * (y - sy)) ** 2 < 15 ** 2:
+            return True
+    if any((x - lx) ** 2 + (2 * (y - ly)) ** 2 < 8.5 ** 2 for lx, ly in (iso(lu, lv) for lu, lv in lanterns)):
+        return True
+    return any((x - px) ** 2 + (y - py) ** 2 < 9.2 ** 2 for trail in trails for px, py in trail)
 
 
-def flower_field(commits, stacks, trail):
-    # Candidates never depend on commits, so existing flowers stay put as new ones bloom.
+def flower_field(commits, stacks, trails, lanterns=()):
+    # Candidates never depend on commits (only their occupancy filter does), so
+    # flowers bloom outward smoothly across the entire meadow as commits climb.
     random = Random(72)
     candidates = []
     for cu, cv, su, sv, delay in FLOWER_DRIFTS:
-        for _ in range(260):
-            du, dv, size, pale = random.gauss(0, 1), random.gauss(0, 1), random.random(), random.random()
+        for _ in range(380):
+            du, dv = random.gauss(0, 1), random.gauss(0, 1)
+            size, variant = random.random(), random.random()
             u, v = cu + du * su, cv + dv * sv
-            if .03 < u < .97 and .03 < v < .97 and not occupied(u, v, stacks, trail):
-                candidates.append(((du * du + dv * dv) ** .5 + delay, u, v, size, pale))
+            if .02 < u < .98 and .02 < v < .98 and not occupied(u, v, stacks, trails, lanterns, commits):
+                candidates.append(((du * du + dv * dv) ** .5 + delay, u, v, size, variant))
+    # Uniform edge-to-edge meadow fill so high commit counts carpet the entire slab.
+    for _ in range(1800):
+        u = .02 + .96 * random.random()
+        v = .02 + .96 * random.random()
+        size, variant = random.random(), random.random()
+        if not occupied(u, v, stacks, trails, lanterns, commits):
+            candidates.append((2.0 + random.random() * 1.5, u, v, size, variant))
     candidates.sort()
-    blooms = min(commits, ceil(48 * log1p(commits / 65)))
+
+    blooms = min(commits, round(14.5 * (commits ** .41))) if commits > 0 else 0
     placed = []
-    for _, u, v, size, pale in candidates:
+    # Elliptical spacing respects isometric foreshortening so drifts read as
+    # genuinely lush wildflower beds without messy identical-origin overlaps.
+    for _, u, v, size, variant in candidates:
         if len(placed) == blooms:
             break
         x, y = iso(u, v)
-        if all((x - px) ** 2 + (y - py) ** 2 > 8 ** 2 for px, py, *_ in placed):
-            placed.append((x, y, (.56 + .3 * size) * (.8 + .3 * (y - 93) / 171), pale < .22))
+        idx = len(placed)
+        rx_min, ry_min = (5.2, 3.1) if idx < 360 else (4.6, 2.75)
+        if all(((x - px) / rx_min) ** 2 + ((y - py) / ry_min) ** 2 > 1 for px, py, *_ in placed):
+            depth = .78 + .32 * (y - 93) / 171
+            scale = (.54 + .32 * size) * depth
+            cluster_chance = .08 if idx < 110 else (.22 if idx < 280 else .32)
+            if variant < cluster_chance:
+                href = "#moon-cluster"
+                scale *= .92
+            elif variant < cluster_chance + .22:
+                href = "#moon-flower-pale"
+            elif variant < cluster_chance + .38:
+                href = "#moon-flower-deep"
+            else:
+                href = "#moon-flower"
+            placed.append((x, y, scale, href))
     return [
-        (y, f'<use href="#moon-flower{"-pale" if pale else ""}" '
-            f'transform="translate({x:.1f} {y:.1f}) scale({size:.2f})"/>')
-        for x, y, size, pale in placed
+        (y, f'<use href="{href}" transform="translate({x:.1f} {y:.1f}) scale({scale:.2f})"/>')
+        for x, y, scale, href in placed
     ]
 
 
-def book_stack(u, v, scale, count):
-    covers = ("#927da6", "#628782", "#99718a", "#6684a4", "#a18a6c")
-    shifts = (0, 3, -1, 5, 2, -3, 4, 0, 2, -2, 3, 1)
+def grass_tufts(commits, stacks, trails, lanterns):
+    count = min(160, 18 + round(11 * log1p(commits / 25))) if commits > 0 else 14
+    random = Random(314)
+    placed = []
+    for _ in range(950):
+        if len(placed) == count:
+            break
+        u = .025 + .95 * random.random()
+        v = .025 + .95 * random.random()
+        size = .65 + .45 * random.random()
+        if occupied(u, v, stacks, trails, lanterns, commits):
+            continue
+        x, y = iso(u, v)
+        if all(((x - px) / 12.5) ** 2 + ((y - py) / 6.8) ** 2 > 1 for px, py, _ in placed):
+            depth = .8 + .28 * (y - 93) / 171
+            placed.append((x, y, size * depth))
+    return [
+        (y - 1.5, f'<use href="#grass-tuft" transform="translate({x:.1f} {y:.1f}) scale({scale:.2f})"/>')
+        for x, y, scale in placed
+    ]
+
+
+def book_stack(u, v, scale, count, offset=0):
+    shifts = (0, 3, -1, 5, 2, -3, 4, 0, 2, -2, 3, 1, -2, 2)
     x, y = iso(u, v)
     books = []
     for height in range(count):
-        color = covers[height % len(covers)]
-        books.append(f'''<g transform="translate({x + shifts[height] * scale:.1f} {y - (7 + height * 8) * scale:.1f}) scale({scale})">
- <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
- <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
- <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
- <path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="{color}"/>
- <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
- <path d="m1 1 46-22 99 17-46 22Z" fill="{color}" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/>
- <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
- <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
- <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
-</g>''')
-    return iso(u + .18 * scale, v + .1 * scale)[1], "\n".join(books)
+        book_id = (height + offset) % 6
+        dx = shifts[(height + offset) % len(shifts)] * scale
+        dy = (7 + height * 8) * scale
+        books.append(
+            f'<use href="#book-{book_id}" transform="translate({x + dx:.1f} {y - dy:.1f}) scale({scale:.2f})"/>'
+        )
+    return iso(u + .18 * scale, v + .10 * scale)[1], "\n".join(books)
 
 
 def ruin():
@@ -158,9 +269,9 @@ def ruin():
 <path d="M{x + 44:.1f} {y + 9:.1f}l7 2v5l-7-2Zm7 2 7-3v5l-7 3Z" fill="#757c92" stroke="#343a4f" stroke-width=".8" stroke-linejoin="round"/>'''
 
 
-def tree():
-    x, y = iso(*TREE_SITE)
-    return y, f'''<g transform="translate({x:.1f} {y:.1f}) scale(1.12)">
+def tree(site=TREE_SITE, scale=1.12):
+    x, y = iso(*site)
+    return y, f'''<g transform="translate({x:.1f} {y:.1f}) scale({scale:.2f})">
  <ellipse cx="5" cy="1" rx="19" ry="5.5" fill="#2c3d40" opacity=".45"/>
  <path d="M-2.2 1-1.4-19h2.8L2.2 1Z" fill="#574749"/>
  <circle cx="0" cy="-32" r="16" fill="#3b5557"/>
@@ -173,57 +284,213 @@ def tree():
 </g>'''
 
 
-def stepping_stones(pulls, trail):
-    # Evenly spaced along the trail, filling from the grimoires back toward the meadow edge.
-    stones = min(pulls, TRAIL_SLOTS, ceil(4 * log1p(pulls / 3)))
+def shrub(u, v, scale=1.0):
+    x, y = iso(u, v)
+    return y, f'''<g transform="translate({x:.1f} {y:.1f}) scale({scale:.2f})">
+ <ellipse cx="1" cy="1.2" rx="11" ry="3.2" fill="#2b3c40" opacity=".38"/>
+ <circle cx="-4" cy="-2" r="6.2" fill="#3b5656"/>
+ <circle cx="4.5" cy="-1.5" r="5.4" fill="#45635d"/>
+ <circle cx=".5" cy="-5.2" r="5.6" fill="#527266"/>
+ <circle cx="2.5" cy="-6.2" r="2.6" fill="#688877"/>
+</g>'''
+
+
+def woodland_rim(commits):
+    # Gentle shrubs and a back-left sapling mature along the outer rim as commits climb.
+    props = [tree()]
+    rim_shrubs = (
+        (.05, .74, .82, 200),
+        (.93, .76, .95, 700),
+        (.36, .94, .88, 1600),
+        (.68, .94, .92, 3000),
+        (.04, .30, .76, 5500),
+        (.95, .60, .82, 8500),
+    )
+    for u, v, scale, threshold in rim_shrubs:
+        if commits >= threshold:
+            props.append(shrub(u, v, scale))
+    if commits >= 4500:
+        props.append(tree(SAPLING_SITE, scale=.78))
+    return props
+
+
+def path_stones(trail, count, total_slots, reverse=True):
+    if count <= 0:
+        return ""
     lengths = [0]
     for (ax, ay), (bx, by) in zip(trail, trail[1:]):
         lengths.append(lengths[-1] + ((bx - ax) ** 2 + (by - ay) ** 2) ** .5)
-    step = (lengths[-1] - 26) / (TRAIL_SLOTS - 1)
+    start_pad = 10 if reverse else 14
+    end_pad = 10
+    usable = max(12, lengths[-1] - start_pad - end_pad)
+    step = usable / max(1, total_slots - 1)
     marks = []
-    for slot in range(stones):
-        distance = lengths[-1] - 12 - slot * step
-        index = next(i for i, length in enumerate(lengths) if length >= distance)
+    for slot in range(count):
+        distance = (lengths[-1] - start_pad - slot * step) if reverse else (start_pad + slot * step)
+        distance = max(0, min(lengths[-1], distance))
+        index = next((i for i, length in enumerate(lengths) if length >= distance), len(lengths) - 1)
+        index = max(1, index)
         (ax, ay), (bx, by) = trail[index - 1], trail[index]
-        t = (distance - lengths[index - 1]) / (lengths[index] - lengths[index - 1])
-        x, y = ax + (bx - ax) * t + (2 if slot % 2 else -2), ay + (by - ay) * t
-        rx = 5.6 - .5 * (slot % 3)
-        marks.append(f'<ellipse cx="{x:.1f}" cy="{y + 1.4:.1f}" rx="{rx:.1f}" ry="{rx * .46:.1f}" fill="#4f5b5c"/>'
+        span = max(1e-6, lengths[index] - lengths[index - 1])
+        t = (distance - lengths[index - 1]) / span
+        x = ax + (bx - ax) * t + (1.8 if slot % 2 else -1.8)
+        y = ay + (by - ay) * t
+        rx = (5.2 if reverse else 4.3) - .45 * (slot % 3)
+        marks.append(f'<ellipse cx="{x:.1f}" cy="{y + 1.3:.1f}" rx="{rx:.1f}" ry="{rx * .46:.1f}" fill="#4f5b5c"/>'
                      f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx:.1f}" ry="{rx * .46:.1f}" fill="#cbc4ab"/>')
     return "\n".join(marks)
 
 
+def stepping_stones(pulls, main_trail, branch_trail):
+    total = stone_count(pulls)
+    main_count = min(total, MAIN_SLOTS)
+    branch_count = max(0, total - MAIN_SLOTS)
+    parts = [path_stones(main_trail, main_count, MAIN_SLOTS, reverse=True)]
+    if branch_count > 0:
+        parts.append(path_stones(branch_trail, branch_count, BRANCH_SLOTS, reverse=False))
+    return "\n".join(p for p in parts if p)
+
+
+def lanterns_props(lanterns):
+    props = []
+    for u, v in lanterns:
+        x, y = iso(u, v)
+        props.append((y + 1, f'<use href="#lantern" transform="translate({x:.1f} {y:.1f})"/>'))
+    return props
+
+
+def lantern_ground_pools(lanterns):
+    return [
+        f'<ellipse cx="{iso(u, v)[0] + 4:.1f}" cy="{iso(u, v)[1] + 1:.1f}" rx="26" ry="11" fill="url(#lantern-pool)"/>'
+        for u, v in lanterns
+    ]
+
+
 def butterflies(stars):
-    shown = min(stars, len(BUTTERFLY_SITES), ceil(2 * log1p(stars)))
+    shown = min(stars, len(BUTTERFLY_SITES), ceil(4.6 * log1p(stars / 2))) if stars > 0 else 0
     return "\n".join(
-        f'<use href="#butterfly" transform="translate({x:.1f} {y - lift:.1f}) '
-        f'rotate({12 if index % 2 else -16}) scale(.85)"/>'
-        for index, (x, y, lift) in enumerate(
-            (*iso(u, v), lift) for u, v, lift in BUTTERFLY_SITES[:shown]
+        f'<use href="#butterfly{"-pale" if pale else ""}" '
+        f'transform="translate({x:.1f} {y - lift:.1f}) rotate({angle}) scale({scale:.2f})"/>'
+        for x, y, lift, scale, angle, pale in (
+            (*iso(u, v), lift, scale, angle, pale)
+            for u, v, lift, scale, angle, pale in BUTTERFLY_SITES[:shown]
         )
     )
 
 
+def fireflies(stars):
+    if stars <= 0:
+        return ""
+    count = min(48, stars if stars < 4 else ceil(8.5 * log1p(stars / 3)))
+    random = Random(907)
+    marks = []
+    for _ in range(count):
+        u = .04 + .92 * random.random()
+        v = .04 + .92 * random.random()
+        lift = 7 + 34 * random.random()
+        scale = .55 + .55 * random.random()
+        opacity = .55 + .40 * random.random()
+        x, y = iso(u, v)
+        marks.append(
+            f'<use href="#firefly" transform="translate({x:.1f} {y - lift:.1f}) scale({scale:.2f})" '
+            f'opacity="{opacity:.2f}"/>'
+        )
+    return "\n".join(marks)
+
+
+def sky_stars(stars):
+    count = min(58, 14 + ceil(8 * log1p(stars / 4)))
+    random = Random(211)
+    marks = []
+    attempts = 0
+    while len(marks) < count and attempts < 400:
+        attempts += 1
+        x = 24 + 712 * random.random()
+        y = 14 + 130 * random.random()
+        # Keep title block and crescent moon halo uncluttered.
+        if x < 285 and y < 78:
+            continue
+        if (x - 676) ** 2 + (y - 58) ** 2 < 46 ** 2:
+            continue
+        # Keep stars above the meadow skyline.
+        if y > 105 and 180 < x < 620:
+            continue
+        r = .65 + .75 * random.random()
+        opacity = .25 + .55 * random.random()
+        if len(marks) > 16 and len(marks) % 9 == 0:
+            s = r * 2.4
+            marks.append(
+                f'<path d="M{x:.1f} {y - s:.1f}V{y + s:.1f}M{x - s:.1f} {y:.1f}H{x + s:.1f}" '
+                f'stroke="#f4e6c2" stroke-width=".7" stroke-linecap="round" opacity="{opacity:.2f}"/>'
+            )
+        else:
+            fill = "#f6e7c5" if random.random() < .35 else "#cfdcf4"
+            marks.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{fill}" opacity="{opacity:.2f}"/>')
+    return "\n".join(marks)
+
+
+def flower_mist_layers(commits):
+    if commits < 400:
+        return []
+    strength = min(1.0, log1p((commits - 300) / 800) / 2.1)
+    centers = ((.50, .62, 140, 56), (.18, .45, 120, 48), (.48, .20, 130, 48), (.84, .44, 110, 44))
+    return [
+        f'<ellipse cx="{iso(u, v)[0]:.1f}" cy="{iso(u, v)[1]:.1f}" rx="{rx}" ry="{ry}" '
+        f'fill="url(#flower-mist)" opacity="{strength:.2f}"/>'
+        for u, v, rx, ry in centers
+    ]
+
+
 def stats_scene(repos, commits, pulls, stars, history, languages):
     stacks = grimoire_stacks(repos)
-    trail = trail_points()
+    main_trail = trail_points()
+    branch_trail = bezier_points(RUIN_TRAIL, steps=20)
+    branch_stones = max(0, stone_count(pulls) - MAIN_SLOTS)
+    show_branch = branch_stones > 0
+    active_trails = [main_trail, branch_trail] if show_branch else [main_trail]
+    lanterns = active_lanterns(pulls)
+
     focus_x, focus_y = iso(GRIMOIRE_SITES[0][0] + .11, GRIMOIRE_SITES[0][1] + .06)
-    ground = "\n".join([
+    ground_parts = [
         f'<ellipse cx="{focus_x:.1f}" cy="{focus_y - 4:.1f}" rx="165" ry="66" fill="url(#moon-pool)"/>',
+        *flower_mist_layers(commits),
         *(f'<ellipse cx="{iso(u + .18 * s, v + .1 * s)[0]:.1f}" cy="{iso(u + .18 * s, v + .1 * s)[1] + 3:.1f}" '
-          f'rx="{90 * s:.1f}" ry="{26 * s:.1f}" fill="#2c3a40" opacity=".38"/>' for u, v, s, _ in stacks),
-        '<polyline points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in trail) + '" fill="none" '
+          f'rx="{90 * s:.1f}" ry="{26 * s:.1f}" fill="#2c3a40" opacity=".36"/>' for u, v, s, *_ in stacks),
+        '<polyline points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in main_trail) + '" fill="none" '
         'stroke="#c8b98e" stroke-opacity=".34" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>',
-        stepping_stones(pulls, trail),
-    ])
-    props = [ruin(), tree(), *flower_field(commits, stacks, trail), *(book_stack(*stack) for stack in stacks)]
-    scene = "\n".join(svg for _, svg in sorted(props, key=lambda prop: prop[0]))
+    ]
+    if show_branch:
+        branch_opacity = .22 if branch_stones < 5 else .30
+        ground_parts.append(
+            '<polyline points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in branch_trail) + '" fill="none" '
+            f'stroke="#c8b98e" stroke-opacity="{branch_opacity:.2f}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+    ground_parts.extend(lantern_ground_pools(lanterns))
+    ground_parts.append(stepping_stones(pulls, main_trail, branch_trail))
+    ground = "\n".join(ground_parts)
+
+    props = [
+        ruin(),
+        *woodland_rim(commits),
+        *grass_tufts(commits, stacks, active_trails, lanterns),
+        *flower_field(commits, stacks, active_trails, lanterns),
+        *(book_stack(*stack) for stack in stacks),
+        *lanterns_props(lanterns),
+    ]
+    scene_parts = [
+        "\n".join(svg for _, svg in sorted(props, key=lambda prop: prop[0])),
+        fireflies(stars),
+        butterflies(stars),
+    ]
+    scene = "\n".join(part for part in scene_parts if part)
+
     template = Path(__file__).with_name("stats-landscape.svg").read_text(encoding="utf-8")
     return Template(template).substitute(
+        sky=sky_stars(stars),
         ground=ground,
         history=history,
         languages=languages,
-        scene=scene + "\n" + butterflies(stars),
+        scene=scene,
         repos=f"{repos:,}",
         commits=f"{commits:,}",
         pulls=f"{pulls:,}",
@@ -243,7 +510,7 @@ def language_strip(label, counts, y):
         width = 385 * count / total
         segments.append(f'<rect x="{x:.2f}" y="{y}" width="{width:.2f}" height="4" fill="{color}"/>')
         x += width
-    legend = " · ".join(f"{escape(name)} {count:,}" for name,count in ranked) or "No data"
+    legend = " · ".join(f"{escape(name)} {count:,}" for name, count in ranked) or "No data"
     return (f'<g><title>{label} grouped by primary repository language</title>{"".join(segments)}'
             f'<text x="38" y="{y + 17}" fill="#bbc6d2" font-size="12">{label} · {legend}</text></g>')
 

@@ -1,28 +1,84 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="462" viewBox="0 0 760 462" role="img" aria-labelledby="title desc">
 <title id="title">Rin’s moonlit meadow</title>
-<desc id="desc">Grimoires represent repositories, flowers represent indexed commits, stepping stones represent pull requests, and butterflies represent stars. Language mix and weekly contributions appear below the totals.</desc>
+<desc id="desc">Grimoires represent repositories, blue moon-flowers represent indexed commits, stepping stones and trail lanterns represent pull requests, and golden butterflies and fireflies represent stars. Language mix and weekly contributions appear below the totals.</desc>
 <defs>
  <radialGradient id="meadow-sky" cx=".66" cy=".22" r=".82"><stop stop-color="#2e3652"/><stop offset="1" stop-color="#181a27"/></radialGradient>
  <linearGradient id="meadow" x2="1" y2="1"><stop stop-color="#7c937e"/><stop offset="1" stop-color="#4b6663"/></linearGradient>
- <radialGradient id="moon-pool"><stop stop-color="#f1f4d8" stop-opacity=".36"/><stop offset=".5" stop-color="#dfe9d2" stop-opacity=".13"/><stop offset="1" stop-color="#dfe9d2" stop-opacity="0"/></radialGradient>
- <radialGradient id="moon-glow"><stop stop-color="#f4ecc8" stop-opacity=".2"/><stop offset="1" stop-color="#f4ecc8" stop-opacity="0"/></radialGradient>
+ <radialGradient id="moon-pool"><stop stop-color="#f1f4d8" stop-opacity=".34"/><stop offset=".5" stop-color="#dfe9d2" stop-opacity=".12"/><stop offset="1" stop-color="#dfe9d2" stop-opacity="0"/></radialGradient>
+ <radialGradient id="moon-glow"><stop stop-color="#f4ecc8" stop-opacity=".22"/><stop offset="1" stop-color="#f4ecc8" stop-opacity="0"/></radialGradient>
+ <radialGradient id="flower-mist"><stop stop-color="#9dc0ff" stop-opacity=".16"/><stop offset=".6" stop-color="#7ca4f0" stop-opacity=".06"/><stop offset="1" stop-color="#7ca4f0" stop-opacity="0"/></radialGradient>
+ <radialGradient id="lantern-glow"><stop stop-color="#ffe194" stop-opacity=".46"/><stop offset=".45" stop-color="#f3c16e" stop-opacity=".16"/><stop offset="1" stop-color="#f3c16e" stop-opacity="0"/></radialGradient>
+ <radialGradient id="lantern-pool"><stop stop-color="#ffd985" stop-opacity=".28"/><stop offset=".55" stop-color="#f0be68" stop-opacity=".09"/><stop offset="1" stop-color="#f0be68" stop-opacity="0"/></radialGradient>
+ <radialGradient id="firefly-glow"><stop stop-color="#fff0b3" stop-opacity=".8"/><stop offset=".45" stop-color="#efc67b" stop-opacity=".25"/><stop offset="1" stop-color="#efc67b" stop-opacity="0"/></radialGradient>
  <clipPath id="field-edge"><path d="M59 189 313 93 708 168 454 264Z"/></clipPath>
+ <g id="grass-tuft">
+  <path d="M0 0q-2-4.5-4.5-6.5M0 0q-.5-5.5.4-8M0 0q2.5-4 4.8-5.5" fill="none" stroke="#537266" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M-.4 0q-1-3.5-2.5-5M.4 0q1.5-3.2 3-4.3" fill="none" stroke="#6f907c" stroke-width=".85" stroke-linecap="round"/>
+ </g>
  <g id="moon-flower">
-  <path d="M0 0v8m0 0-3-2m3 2 4-4" fill="none" stroke="#b9c29a" stroke-width="1.25"/>
-  <path d="M0-1c-5 1-5-3-2-3-1-3 3-4 4-1 3-1 4 3 1 4 0 3-3 3-3 0Z" fill="#a0beff"/>
+  <path d="M0 0v8m0 0-3-2m3 2 4-4" fill="none" stroke="#b3c097" stroke-width="1.2"/>
+  <path d="M0-1c-5 1-5-3-2-3-1-3 3-4 4-1 3-1 4 3 1 4 0 3-3 3-3 0Z" fill="#9dc0ff"/>
   <circle cx=".4" cy="-2" r="1" fill="#fff0bc"/>
  </g>
  <g id="moon-flower-pale">
-  <path d="M0 0v8m0 0-3-2m3 2 4-4" fill="none" stroke="#b9c29a" stroke-width="1.25"/>
-  <path d="M0-1c-5 1-5-3-2-3-1-3 3-4 4-1 3-1 4 3 1 4 0 3-3 3-3 0Z" fill="#d2deff"/>
-  <circle cx=".4" cy="-2" r="1" fill="#fff0bc"/>
+  <path d="M0 0v8m0 0-3-2m3 2 4-4" fill="none" stroke="#b9c69f" stroke-width="1.2"/>
+  <path d="M0-1c-5 1-5-3-2-3-1-3 3-4 4-1 3-1 4 3 1 4 0 3-3 3-3 0Z" fill="#d7e4ff"/>
+  <circle cx=".4" cy="-2" r="1" fill="#fff4c9"/>
+ </g>
+ <g id="moon-flower-deep">
+  <path d="M0 0v8m0 0-3-2m3 2 4-4" fill="none" stroke="#9eb08c" stroke-width="1.2"/>
+  <path d="M0-1c-5 1-5-3-2-3-1-3 3-4 4-1 3-1 4 3 1 4 0 3-3 3-3 0Z" fill="#7798ec"/>
+  <circle cx=".4" cy="-2" r="1" fill="#f7e3a6"/>
+ </g>
+ <g id="moon-cluster">
+  <path d="M-4.5 2q1 3.5 4.5 6M5 1.5q-1 3.8-5 6.5M0-2v10m0 0-4.2-2.4M0 8l4.5-3" fill="none" stroke="#a9ba92" stroke-width="1.15" stroke-linecap="round"/>
+  <path d="M-5.2 1c-4.2.8-4.2-2.5-1.7-2.5-.8-2.5 2.5-3.4 3.4-.8 2.5-.8 3.4 2.5.8 3.3 0 2.5-2.5 2.5-2.5 0Z" fill="#7c9cef"/>
+  <circle cx="-4.8" cy=".2" r=".85" fill="#f7e3a6"/>
+  <path d="M4.6.5c-4.2.8-4.2-2.5-1.7-2.5-.8-2.5 2.5-3.4 3.4-.8 2.5-.8 3.4 2.5.8 3.3 0 2.5-2.5 2.5-2.5 0Z" fill="#d5e2ff"/>
+  <circle cx="5" cy="-.3" r=".85" fill="#fff4c9"/>
+  <path d="M-.2-3.2c-4.8 1-4.8-2.8-2-2.8-.9-2.8 2.9-3.8 3.8-.9 2.9-1 3.9 2.8 1 3.8 0 2.8-2.8 2.8-2.8-.1Z" fill="#9ec0ff"/>
+  <circle cx=".2" cy="-4.1" r="1" fill="#fff0bc"/>
  </g>
  <g id="butterfly">
   <path d="M0 1C-4-11-14-11-10-3q2 5 9 5c-10 0-7 9-2 5l3-4Q4 10 8 6Q10 2 1 2c8 0 12-7 8-9Q6-10 0 1Z" fill="#efc67b"/>
   <path d="M0 4V-3m0 1-2-4m2 4 2-4" stroke="#a87551" stroke-width=".8" fill="none"/>
  </g>
+ <g id="butterfly-pale">
+  <path d="M0 1C-4-11-14-11-10-3q2 5 9 5c-10 0-7 9-2 5l3-4Q4 10 8 6Q10 2 1 2c8 0 12-7 8-9Q6-10 0 1Z" fill="#f7dfa5"/>
+  <path d="M0 4V-3m0 1-2-4m2 4 2-4" stroke="#b0825a" stroke-width=".8" fill="none"/>
+ </g>
+ <g id="firefly">
+  <circle r="4.6" fill="url(#firefly-glow)"/>
+  <circle r="1.05" fill="#fff7d6"/>
+ </g>
+ <g id="lantern">
+  <ellipse cx="1.5" cy="1" rx="6.5" ry="2.4" fill="#2c3a40" opacity=".4"/>
+  <circle cx="4.5" cy="-12.5" r="13" fill="url(#lantern-glow)"/>
+  <path d="M0 1V-15.5q0-2.5 2.5-2.5h1.5q1 0 1 1.2v2" fill="none" stroke="#373c4f" stroke-width="1.35" stroke-linecap="round"/>
+  <path d="M2.7-14.6h3.6l-.5 4.4H3.2Z" fill="#ffe7a6" stroke="#3c3c4f" stroke-width=".75" stroke-linejoin="round"/>
+  <path d="M2.2-14.6h4.6l-2.3-1.6Z" fill="#4e556e"/>
+  <circle cx="4.5" cy="-12.4" r="1.2" fill="#fff9e2"/>
+ </g>
+ <g id="book-body">
+  <path d="m0 0 100 18 46-22v7l-46 22L0 7Z" fill="#3d344b"/>
+  <path d="m100 19 45-21v4l-45 22Z" fill="#e2cda6"/>
+  <path d="m104 21 37-17" stroke="#aa907e" stroke-width=".7"/>
+ </g>
+ <g id="book-trim">
+  <path d="m10 3v4m4-3v4m70 8v4m4-3v4" stroke="#e5c38e" stroke-width="1.1"/>
+  <path d="m14 0 34-16 83 14-33 16Z" fill="none" stroke="#efd2a1" stroke-opacity=".75" stroke-width=".9"/>
+  <path d="m62-4 11-6 14 7-11 6Z" fill="none" stroke="#f3dda9" stroke-width="1.15"/>
+  <path d="m71-4 3-1 4 2-3 2Z" fill="#f3dda9"/>
+ </g>
+ <g id="book-0"><use href="#book-body"/><path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#927da6"/><path d="m1 1 46-22 99 17-46 22Z" fill="#927da6" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/><use href="#book-trim"/></g>
+ <g id="book-1"><use href="#book-body"/><path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#628782"/><path d="m1 1 46-22 99 17-46 22Z" fill="#628782" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/><use href="#book-trim"/></g>
+ <g id="book-2"><use href="#book-body"/><path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#99718a"/><path d="m1 1 46-22 99 17-46 22Z" fill="#99718a" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/><use href="#book-trim"/></g>
+ <g id="book-3"><use href="#book-body"/><path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#6684a4"/><path d="m1 1 46-22 99 17-46 22Z" fill="#6684a4" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/><use href="#book-trim"/></g>
+ <g id="book-4"><use href="#book-body"/><path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#a18a6c"/><path d="m1 1 46-22 99 17-46 22Z" fill="#a18a6c" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/><use href="#book-trim"/></g>
+ <g id="book-5"><use href="#book-body"/><path d="M1 1l98 17v6L1 7q-3-3 0-6Z" fill="#5e7f6e"/><path d="m1 1 46-22 99 17-46 22Z" fill="#5e7f6e" stroke="#39334d" stroke-width="1" stroke-linejoin="round"/><use href="#book-trim"/></g>
 </defs>
 <rect width="760" height="462" rx="12" fill="url(#meadow-sky)"/>
+$sky
 <circle cx="676" cy="58" r="54" fill="url(#moon-glow)"/>
 <path d="M684 44a15 15 0 1 0 6 23 12 12 0 1 1-6-23Z" fill="#ece4c4" opacity=".9"/>
 <path d="M48 193 62 161q32-38 66-20 34-36 76-12 34-18 66-10l43-26Zm332-87q68-38 124-10 56-36 116 4 46-16 92 40l10 35-14-7Z" fill="#262d43"/>
