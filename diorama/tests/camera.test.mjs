@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+
+import { HERO_CAMERA, getFittedHeroDistance, projectWorldToViewport } from '../src/core/camera.js';
+import { SLAB, RUIN_SITE, TREE_SITE, uvToWorld } from '../src/scene/layout.js';
+
+function makeHeroPerspectiveCamera(width, height) {
+  const camera = new THREE.PerspectiveCamera(HERO_CAMERA.fov, width / height, 0.2, 120);
+  const az = (HERO_CAMERA.azimuthDeg * Math.PI) / 180;
+  const el = (HERO_CAMERA.elevationDeg * Math.PI) / 180;
+  const dist = getFittedHeroDistance(width / height);
+  const [tx, ty, tz] = HERO_CAMERA.target;
+  camera.position.set(
+    tx + dist * Math.cos(el) * Math.sin(az),
+    ty + dist * Math.sin(el),
+    tz + dist * Math.cos(el) * Math.cos(az)
+  );
+  camera.lookAt(tx, ty, tz);
+  camera.updateMatrixWorld();
+  return camera;
+}
+
+test('test_HERO_CAMERA_constants_match_contract', () => {
+  assert.deepEqual(HERO_CAMERA, {
+    fov: 26,
+    azimuthDeg: 38,
+    elevationDeg: 27.5,
+    distance: 15.8,
+    target: [0, 0.25, 0],
+  });
+});
+
+test('test_projectWorldToViewport_frames_slab_and_landmarks_in_snapshot_and_desktop', () => {
+  const viewports = [
+    { name: 'snapshot-760x296', width: 760, height: 296 },
+    { name: 'desktop-1280x720', width: 1280, height: 720 },
+  ];
+
+  const keyPoints = [
+    { label: 'corner-00', vec: uvToWorld(0, 0, -SLAB.height) },
+    { label: 'corner-10', vec: uvToWorld(1, 0, -SLAB.height) },
+    { label: 'corner-01', vec: uvToWorld(0, 1, 0) },
+    { label: 'corner-11', vec: uvToWorld(1, 1, 0) },
+    { label: 'tree-top', vec: uvToWorld(TREE_SITE[0], TREE_SITE[1], 2.47) },
+    { label: 'ruin-top', vec: uvToWorld(RUIN_SITE[0], RUIN_SITE[1], 1.92) },
+  ];
+
+  for (const vp of viewports) {
+    const cam = makeHeroPerspectiveCamera(vp.width, vp.height);
+    for (const pt of keyPoints) {
+      const res = projectWorldToViewport(pt.vec, cam, vp.width, vp.height);
+      assert.ok(Number.isFinite(res.x) && Number.isFinite(res.y) && Number.isFinite(res.ndcZ));
+      assert.equal(
+        res.visible,
+        true,
+        `${pt.label} should be visible in ${vp.name}, got (${res.x.toFixed(1)}, ${res.y.toFixed(1)})`
+      );
+    }
+  }
+});
