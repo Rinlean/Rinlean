@@ -1,13 +1,15 @@
+import argparse
 import json
 import os
 import re
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from html import escape
 from math import ceil, log1p
 from pathlib import Path
 from random import Random
 from string import Template
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
@@ -30,9 +32,18 @@ def search_count(kind, query):
     return result["total_count"]
 
 
-def repo_commit_count(repo):
+def repo_commit_count(repo, username="Rinlean"):
     # With one commit per page, the last page number is the total.
-    commits, links = github(f"repos/{repo['full_name']}/commits", author="Rinlean", per_page=1)
+    try:
+        commits, links = github(f"repos/{repo['full_name']}/commits", author=username, per_page=1)
+    except HTTPError as exc:
+        if exc.code == 409:
+            return 0
+        if exc.code == 403:
+            body = exc.read().decode("utf-8", errors="ignore")
+            if "Repository access blocked" in body:
+                return 0
+        raise
     last_page = re.search(r'[?&]page=(\d+)[^>]*>; rel="last"', links)
     if last_page:
         return int(last_page.group(1))
@@ -575,26 +586,29 @@ def stats_scene(repos, commits, pulls, stars, history, languages):
 
 
 def language_strip(label, counts, y):
-    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    positive = {name: count for name, count in counts.items() if count > 0}
+    ranked = sorted(positive.items(), key=lambda item: (-item[1], item[0]))
     if len(ranked) > 4:
         ranked = ranked[:3] + [("Other", sum(n for _, n in ranked[3:]))]
-    total = sum(counts.values())
+    total = sum(positive.values())
     colors = ("#8fbcb5", "#99a9d2", "#bf9ea9", "#727f9b")
     x = 38
     segments = []
-    for (name, count), color in zip(ranked, colors):
-        width = 385 * count / total
-        segments.append(f'<rect x="{x:.2f}" y="{y}" width="{width:.2f}" height="4" fill="{color}"/>')
-        x += width
+    if total > 0:
+        for (name, count), color in zip(ranked, colors):
+            width = 385 * count / total
+            segments.append(f'<rect x="{x:.2f}" y="{y}" width="{width:.2f}" height="4" fill="{color}"/>')
+            x += width
     legend = " · ".join(f"{escape(name)} {count:,}" for name, count in ranked) or "No data"
-    return (f'<g><title>{label} grouped by primary repository language</title>{"".join(segments)}'
-            f'<text x="38" y="{y + 17}" fill="#bbc6d2" font-size="12">{label} · {legend}</text></g>')
+    safe_label = escape(label)
+    return (f'<g><title>{safe_label} grouped by primary repository language</title>{"".join(segments)}'
+            f'<text x="38" y="{y + 17}" fill="#bbc6d2" font-size="12">{safe_label} · {legend}</text></g>')
 
 
-def contribution_history():
+def contribution_history_data(username: str = "Rinlean") -> dict:
     request = Request(
-        "https://github.com/users/Rinlean/contributions",
-        headers={"User-Agent": "Rinlean-profile-stats"},
+        f"https://github.com/users/{username}/contributions",
+        headers={"User-Agent": f"{username}-profile-stats"},
     )
     with urlopen(request, timeout=30) as response:
         calendar = response.read().decode("utf-8")
@@ -622,71 +636,260 @@ def contribution_history():
     for cell, day in dates.items():
         weekly[(day - first_sunday).days // 7] += counts[cell]
     last_week = max(weekly)
-    peak = max(weekly.values())
-    blocks = []
-    for week, count in sorted(weekly.items()):
-        if count == 0:
-            continue
-        x = 2 + 278 * week / last_week
-        height = 34 * count / peak
-        color = "#eac98e" if count == peak else "#b2d6c6"
-        blocks.append(
-            f'<g><title>Week of {first_sunday + timedelta(weeks=week)}: {count} contributions</title>'
-            f'<rect x="{x:.1f}" y="{37 - height:.2f}" width="3.5" height="{height:.2f}" '
-            f'rx="1" fill="{color}"/></g>'
-        )
-    start = first_day.strftime("%b %Y")
-    end = max(dates.values()).strftime("%b %Y")
+    weeks = [
+        {
+            "week_start": (first_sunday + timedelta(weeks=week)).isoformat(),
+            "count": weekly[week],
+        }
+        for week in range(last_week + 1)
+    ]
     total = sum(counts.values())
+    peak = max((item["count"] for item in weeks), default=0)
     print(f"Contributions from GitHub's public profile graph: {total}")
+    return {
+        "start_label": first_day.strftime("%b %Y"),
+        "end_label": max(dates.values()).strftime("%b %Y"),
+        "total": total,
+        "peak": peak,
+        "weeks": weeks,
+    }
+
+
+def history_svg(history_data: dict) -> str:
+    weeks = history_data.get("weeks", [])
+    total = int(history_data.get("total", sum(int(item.get("count", 0)) for item in weeks)))
+    computed_peak = max((int(item.get("count", 0)) for item in weeks), default=0)
+    peak = int(history_data.get("peak", computed_peak))
+    last_week = max(1, len(weeks) - 1)
+    blocks = []
+    if peak > 0:
+        for week, entry in enumerate(weeks):
+            count = int(entry.get("count", 0))
+            if count <= 0:
+                continue
+            x = 2 + 278 * week / last_week
+            height = 34 * count / peak
+            color = "#eac98e" if count == peak else "#b2d6c6"
+            week_start = escape(str(entry.get("week_start", "")))
+            blocks.append(
+                f'<g><title>Week of {week_start}: {count} contributions</title>'
+                f'<rect x="{x:.1f}" y="{37 - height:.2f}" width="3.5" height="{height:.2f}" '
+                f'rx="1" fill="{color}"/></g>'
+            )
+    start = escape(str(history_data.get("start_label", "")))
+    end = escape(str(history_data.get("end_label", "")))
+    span_label = f"{start} to {end}" if start and end else (start or end or "Past year")
     return f'''<g transform="translate(438 386)">
-      <title>{start} to {end}: {total:,} contributions, grouped by week</title>
+      <title>{span_label}: {total:,} contributions, grouped by week</title>
       <path d="M0 38H285" stroke="#465361"/>
       {chr(10).join(blocks)}
       <text x="285" y="56" text-anchor="end" fill="#bbc6d2" font-size="12">Past year · {total:,} total · Peak {peak:,}/wk</text>
     </g>'''
 
 
-def main():
+def contribution_history(username: str = "Rinlean") -> str:
+    return history_svg(contribution_history_data(username=username))
+
+
+def build_stats_payload(
+    username: str,
+    raw_repos: list[dict],
+    repo_commits: dict[str, int],
+    indexed_commits: int,
+    pulls: int,
+    history: dict,
+    generated_at: str | None = None,
+) -> dict:
+    if generated_at is None:
+        generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    repo_languages = Counter()
+    commit_languages = Counter()
+    normalized_repos = []
+
+    for repo in raw_repos:
+        name = repo.get("name") or ""
+        full_name = repo.get("full_name") or (f"{username}/{name}" if name else "")
+        if not name and full_name:
+            name = full_name.split("/")[-1]
+
+        if full_name in repo_commits:
+            commits = int(repo_commits[full_name] or 0)
+        elif name in repo_commits:
+            commits = int(repo_commits[name] or 0)
+        else:
+            commits = 0
+
+        language = repo.get("language")
+        stars = int(repo.get("stargazers_count", repo.get("stars", 0)) or 0)
+        if language:
+            repo_languages[language] += 1
+            if commits > 0:
+                commit_languages[language] += commits
+
+        normalized_repos.append(
+            {
+                "name": name,
+                "full_name": full_name,
+                "url": repo.get("html_url") or repo.get("url") or f"https://github.com/{full_name}",
+                "homepage": repo.get("homepage") or "",
+                "description": repo.get("description") or "",
+                "language": language,
+                "stars": stars,
+                "commits": commits,
+                "fork": bool(repo.get("fork", False)),
+                "pushed_at": repo.get("pushed_at") or "",
+            }
+        )
+
+    normalized_repos.sort(key=lambda item: item["name"])
+    normalized_repos.sort(key=lambda item: item["pushed_at"], reverse=True)
+    normalized_repos.sort(key=lambda item: item["fork"])
+
+    by_repo = dict(sorted(repo_languages.items(), key=lambda item: (-item[1], item[0])))
+    by_commit = dict(sorted(commit_languages.items(), key=lambda item: (-item[1], item[0])))
+
+    return {
+        "schema_version": 1,
+        "username": username,
+        "generated_at": generated_at,
+        "totals": {
+            "repos": len(normalized_repos),
+            "commits": int(indexed_commits),
+            "pulls": int(pulls),
+            "stars": sum(item["stars"] for item in normalized_repos),
+        },
+        "repos": normalized_repos,
+        "languages": {
+            "by_repo": by_repo,
+            "by_commit": by_commit,
+        },
+        "history": history,
+    }
+
+
+def fetch_stats_payload(username: str = "Rinlean") -> dict:
     repos = []
     page = 1
     while True:
-        batch, links = github("users/Rinlean/repos", per_page=100, page=page)
+        batch, links = github(f"users/{username}/repos", per_page=100, page=page)
         repos.extend(batch)
         if 'rel="next"' not in links:
             break
         page += 1
 
-    repo_languages = Counter()
-    commit_languages = Counter()
+    repo_commits = {}
     for repo in repos:
-        language = repo["language"]
-        if language:
-            repo_languages[language] += 1
-            count = repo_commit_count(repo)
-            if count:
-                commit_languages[language] += count
-    metrics = [
-        ("Public repositories", len(repos)),
-        ("Stars on public repos", sum(repo["stargazers_count"] for repo in repos)),
-        ("Indexed public commits", search_count("commits", "author:Rinlean is:public")),
-        ("Public pull requests", search_count("issues", "author:Rinlean is:pr is:public")),
-    ]
-    totals = dict(metrics)
-    languages = language_strip("Repos", repo_languages, 390)
-    languages += language_strip("Commits", commit_languages, 424)
-    meadow = stats_scene(
-        history=contribution_history(),
-        languages=languages,
-        repos=totals["Public repositories"],
-        commits=totals["Indexed public commits"],
-        pulls=totals["Public pull requests"],
-        stars=totals["Stars on public repos"],
+        repo_commits[repo["full_name"]] = repo_commit_count(repo, username=username)
+
+    indexed_commits = search_count("commits", f"author:{username} is:public")
+    pulls = search_count("issues", f"author:{username} is:pr is:public")
+    history = contribution_history_data(username=username)
+    return build_stats_payload(
+        username=username,
+        raw_repos=repos,
+        repo_commits=repo_commits,
+        indexed_commits=indexed_commits,
+        pulls=pulls,
+        history=history,
     )
+
+
+def render_stats_svg(payload: dict, snapshot: dict | None = None) -> str:
+    if snapshot is not None:
+        raise NotImplementedError("Hybrid snapshot SVG rendering is not implemented yet")
+    totals = payload.get("totals", {})
+    repos = int(totals.get("repos", 0))
+    commits = int(totals.get("commits", 0))
+    pulls = int(totals.get("pulls", 0))
+    stars = int(totals.get("stars", 0))
+    languages_data = payload.get("languages", {})
+    languages = (
+        language_strip("Repos", languages_data.get("by_repo", {}), 390)
+        + language_strip("Commits", languages_data.get("by_commit", {}), 424)
+    )
+    history = history_svg(payload.get("history", {}))
+    return stats_scene(
+        repos=repos,
+        commits=commits,
+        pulls=pulls,
+        stars=stars,
+        history=history,
+        languages=languages,
+    )
+
+
+def parse_args(argv=None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Fetch public GitHub stats and render the Grimoire Meadow profile SVG."
+    )
+    parser.add_argument("--username", default="Rinlean", help="GitHub username to query.")
+    parser.add_argument(
+        "--fetch-only",
+        action="store_true",
+        help="Fetch stats JSON and exit without rendering SVG.",
+    )
+    parser.add_argument(
+        "--stats-in",
+        default=None,
+        help="Read stats payload from JSON instead of fetching GitHub.",
+    )
+    parser.add_argument(
+        "--stats-out",
+        default=None,
+        help="Write fetched or loaded stats JSON to this path.",
+    )
+    parser.add_argument(
+        "--snapshot-in",
+        default=None,
+        help="Optional 3D diorama snapshot JSON path.",
+    )
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="Output SVG path (default: assets/grimoire-meadow.svg).",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    repo_root = Path(__file__).resolve().parents[1]
+
+    if args.stats_in is not None:
+        payload = json.loads(Path(args.stats_in).read_text(encoding="utf-8"))
+    else:
+        payload = fetch_stats_payload(username=args.username)
+
+    stats_out = args.stats_out
+    if args.fetch_only and stats_out is None:
+        stats_out = str(repo_root / "assets" / "stats.json")
+    if stats_out is not None:
+        stats_path = Path(stats_out)
+        stats_path.parent.mkdir(parents=True, exist_ok=True)
+        stats_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    totals = payload["totals"]
+    summary = (
+        f"Public repositories: {totals['repos']}, "
+        f"Stars on public repos: {totals['stars']}, "
+        f"Indexed public commits: {totals['commits']}, "
+        f"Public pull requests: {totals['pulls']}"
+    )
+    if args.fetch_only:
+        print(summary)
+        return
+
+    snapshot = None
+    if args.snapshot_in is not None:
+        snapshot = json.loads(Path(args.snapshot_in).read_text(encoding="utf-8"))
+
+    meadow = render_stats_svg(payload, snapshot=snapshot)
     ElementTree.fromstring(meadow)
-    asset = Path(__file__).resolve().parents[1] / "assets" / "grimoire-meadow.svg"
+    asset = Path(args.out) if args.out is not None else repo_root / "assets" / "grimoire-meadow.svg"
+    asset.parent.mkdir(parents=True, exist_ok=True)
     asset.write_text(meadow, encoding="utf-8", newline="\n")
-    print(", ".join(f"{label}: {count}" for label, count in metrics))
+    print(summary)
 
 
 if __name__ == "__main__":

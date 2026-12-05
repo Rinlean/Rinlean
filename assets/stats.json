@@ -1,0 +1,383 @@
+{
+  "schema_version": 1,
+  "username": "Rinlean",
+  "generated_at": "2026-12-05T16:00:41Z",
+  "totals": {
+    "repos": 11,
+    "commits": 271,
+    "pulls": 29,
+    "stars": 2
+  },
+  "repos": [
+    {
+      "name": "Rinlean",
+      "full_name": "Rinlean/Rinlean",
+      "url": "https://github.com/Rinlean/Rinlean",
+      "homepage": "",
+      "description": "",
+      "language": "Python",
+      "stars": 0,
+      "commits": 24,
+      "fork": false,
+      "pushed_at": "2026-12-05T15:40:21Z"
+    },
+    {
+      "name": "SeedScope",
+      "full_name": "Rinlean/SeedScope",
+      "url": "https://github.com/Rinlean/SeedScope",
+      "homepage": "",
+      "description": "A Minecraft seed structure finder web app",
+      "language": "Rust",
+      "stars": 1,
+      "commits": 43,
+      "fork": false,
+      "pushed_at": "2026-12-05T06:37:38Z"
+    },
+    {
+      "name": "os-lru-showcase",
+      "full_name": "Rinlean/os-lru-showcase",
+      "url": "https://github.com/Rinlean/os-lru-showcase",
+      "homepage": "https://rinlean.github.io/os-lru-showcase/",
+      "description": "Memory Workshop, an interactive LRU page replacement simulator",
+      "language": "JavaScript",
+      "stars": 0,
+      "commits": 18,
+      "fork": false,
+      "pushed_at": "2026-12-04T14:40:31Z"
+    },
+    {
+      "name": "nfc-based-teacher-tracker",
+      "full_name": "Rinlean/nfc-based-teacher-tracker",
+      "url": "https://github.com/Rinlean/nfc-based-teacher-tracker",
+      "homepage": "",
+      "description": "ESP32 NFC-based Teacher Tracker Capstone project practice work before actual Thesis requirement",
+      "language": "HTML",
+      "stars": 1,
+      "commits": 5,
+      "fork": false,
+      "pushed_at": "2026-12-01T16:27:11Z"
+    },
+    {
+      "name": "gk18-p5general-firmware",
+      "full_name": "Rinlean/gk18-p5general-firmware",
+      "url": "https://github.com/Rinlean/gk18-p5general-firmware",
+      "homepage": "",
+      "description": "GP2040-CE build for the Guilekeys GK18 and Besavior P5General",
+      "language": "C++",
+      "stars": 0,
+      "commits": 4,
+      "fork": false,
+      "pushed_at": "2026-11-30T13:08:41Z"
+    },
+    {
+      "name": "leafline-text-anal-zer",
+      "full_name": "Rinlean/leafline-text-anal-zer",
+      "url": "https://github.com/Rinlean/leafline-text-anal-zer",
+      "homepage": "https://leafline-2cyh.onrender.com/",
+      "description": "Document analysis and AI summarization in the browser. Paste text or upload a PDF to see word statistics and generate an optional summary.",
+      "language": "JavaScript",
+      "stars": 0,
+      "commits": 6,
+      "fork": false,
+      "pushed_at": "2026-11-25T14:26:06Z"
+    },
+    {
+      "name": "UNPCat-alog",
+      "full_name": "Rinlean/UNPCat-alog",
+      "url": "https://github.com/Rinlean/UNPCat-alog",
+      "homepage": "",
+      "description": "UNP Cat Tracker School Project",
+      "language": "Java",
+      "stars": 0,
+      "commits": 28,
+      "fork": false,
+      "pushed_at": "2026-10-09T11:23:50Z"
+    },
+    {
+      "name": "bongo-cat-gk18",
+      "full_name": "Rinlean/bongo-cat-gk18",
+      "url": "https://github.com/Rinlean/bongo-cat-gk18",
+      "homepage": "https://rinlean.github.io/bongo-cat-gk18/",
+      "description": "Bongo Cat Overlay for Streams, specifically built for Guilekeys GK18 hitbox controller",
+      "language": "JavaScript",
+      "stars": 0,
+      "commits": 4,
+      "fork": false,
+      "pushed_at": "2026-10-06T05:47:36Z"
+    },
+    {
+      "name": "eyPOS",
+      "full_name": "Rinlean/eyPOS",
+      "url": "https://github.com/Rinlean/eyPOS",
+      "homepage": "",
+      "description": "eyPOS is a Java Swing point-of-sale (POS) desktop application built for school use. It includes inventory, checkout, sales tracking, dashboard stats, and user management.",
+      "language": "Java",
+      "stars": 0,
+      "commits": 36,
+      "fork": false,
+      "pushed_at": "2026-09-28T10:34:16Z"
+    },
+    {
+      "name": "ghibli-or-not-ghibli",
+      "full_name": "Rinlean/ghibli-or-not-ghibli",
+      "url": "https://github.com/Rinlean/ghibli-or-not-ghibli",
+      "homepage": "",
+      "description": "Image detection model using Teachable Machine, School Project/Activity",
+      "language": "Python",
+      "stars": 0,
+      "commits": 4,
+      "fork": false,
+      "pushed_at": "2026-03-29T10:39:45Z"
+    },
+    {
+      "name": "genshin-impact-helper",
+      "full_name": "Rinlean/genshin-impact-helper",
+      "url": "https://github.com/Rinlean/genshin-impact-helper",
+      "homepage": "",
+      "description": "Automatically get Genshin Impact daily check-in rewards from HoYoLAB Community by GitHub Actions. \u7c73\u6e38\u793e\u539f\u795e\u81ea\u52a8\u6bcf\u65e5\u7b7e\u5230+\u5fae\u535a\u6d3b\u52a8\u63d0\u9192+\u5fae\u535a\u8d85\u8bdd\u7b7e\u5230+\u793c\u5305\u9886\u53d6\u63a8\u9001",
+      "language": null,
+      "stars": 0,
+      "commits": 0,
+      "fork": true,
+      "pushed_at": "2021-03-31T16:22:58Z"
+    }
+  ],
+  "languages": {
+    "by_repo": {
+      "JavaScript": 3,
+      "Java": 2,
+      "Python": 2,
+      "C++": 1,
+      "HTML": 1,
+      "Rust": 1
+    },
+    "by_commit": {
+      "Java": 64,
+      "Rust": 43,
+      "JavaScript": 28,
+      "Python": 28,
+      "HTML": 5,
+      "C++": 4
+    }
+  },
+  "history": {
+    "start_label": "Nov 2025",
+    "end_label": "Dec 2026",
+    "total": 244,
+    "peak": 77,
+    "weeks": [
+      {
+        "week_start": "2025-11-30",
+        "count": 0
+      },
+      {
+        "week_start": "2025-12-07",
+        "count": 0
+      },
+      {
+        "week_start": "2025-12-14",
+        "count": 0
+      },
+      {
+        "week_start": "2025-12-21",
+        "count": 0
+      },
+      {
+        "week_start": "2025-12-28",
+        "count": 0
+      },
+      {
+        "week_start": "2026-01-04",
+        "count": 0
+      },
+      {
+        "week_start": "2026-01-11",
+        "count": 0
+      },
+      {
+        "week_start": "2026-01-18",
+        "count": 0
+      },
+      {
+        "week_start": "2026-01-25",
+        "count": 0
+      },
+      {
+        "week_start": "2026-02-01",
+        "count": 0
+      },
+      {
+        "week_start": "2026-02-08",
+        "count": 0
+      },
+      {
+        "week_start": "2026-02-15",
+        "count": 0
+      },
+      {
+        "week_start": "2026-02-22",
+        "count": 0
+      },
+      {
+        "week_start": "2026-03-01",
+        "count": 0
+      },
+      {
+        "week_start": "2026-03-08",
+        "count": 3
+      },
+      {
+        "week_start": "2026-03-15",
+        "count": 4
+      },
+      {
+        "week_start": "2026-03-22",
+        "count": 13
+      },
+      {
+        "week_start": "2026-03-29",
+        "count": 23
+      },
+      {
+        "week_start": "2026-04-05",
+        "count": 34
+      },
+      {
+        "week_start": "2026-04-12",
+        "count": 8
+      },
+      {
+        "week_start": "2026-04-19",
+        "count": 0
+      },
+      {
+        "week_start": "2026-04-26",
+        "count": 0
+      },
+      {
+        "week_start": "2026-05-03",
+        "count": 0
+      },
+      {
+        "week_start": "2026-05-10",
+        "count": 0
+      },
+      {
+        "week_start": "2026-05-17",
+        "count": 0
+      },
+      {
+        "week_start": "2026-05-24",
+        "count": 0
+      },
+      {
+        "week_start": "2026-05-31",
+        "count": 0
+      },
+      {
+        "week_start": "2026-06-07",
+        "count": 0
+      },
+      {
+        "week_start": "2026-06-14",
+        "count": 0
+      },
+      {
+        "week_start": "2026-06-21",
+        "count": 0
+      },
+      {
+        "week_start": "2026-06-28",
+        "count": 0
+      },
+      {
+        "week_start": "2026-07-05",
+        "count": 0
+      },
+      {
+        "week_start": "2026-07-12",
+        "count": 0
+      },
+      {
+        "week_start": "2026-07-19",
+        "count": 0
+      },
+      {
+        "week_start": "2026-07-26",
+        "count": 0
+      },
+      {
+        "week_start": "2026-08-02",
+        "count": 0
+      },
+      {
+        "week_start": "2026-08-09",
+        "count": 0
+      },
+      {
+        "week_start": "2026-08-16",
+        "count": 0
+      },
+      {
+        "week_start": "2026-08-23",
+        "count": 0
+      },
+      {
+        "week_start": "2026-08-30",
+        "count": 0
+      },
+      {
+        "week_start": "2026-09-06",
+        "count": 11
+      },
+      {
+        "week_start": "2026-09-13",
+        "count": 19
+      },
+      {
+        "week_start": "2026-09-20",
+        "count": 4
+      },
+      {
+        "week_start": "2026-09-27",
+        "count": 6
+      },
+      {
+        "week_start": "2026-10-04",
+        "count": 7
+      },
+      {
+        "week_start": "2026-10-11",
+        "count": 0
+      },
+      {
+        "week_start": "2026-10-18",
+        "count": 0
+      },
+      {
+        "week_start": "2026-10-25",
+        "count": 0
+      },
+      {
+        "week_start": "2026-11-01",
+        "count": 0
+      },
+      {
+        "week_start": "2026-11-08",
+        "count": 0
+      },
+      {
+        "week_start": "2026-11-15",
+        "count": 0
+      },
+      {
+        "week_start": "2026-11-22",
+        "count": 35
+      },
+      {
+        "week_start": "2026-11-29",
+        "count": 77
+      }
+    ]
+  }
+}

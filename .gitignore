@@ -1,0 +1,6 @@
+diorama/node_modules/
+diorama/dist/
+.tmp/
+qa/
+__pycache__/
+*.pyc
