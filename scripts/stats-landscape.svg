@@ -1,6 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="462" viewBox="0 0 760 462" role="img" aria-labelledby="title desc">
 <title id="title">Rin’s moonlit meadow</title>
 <desc id="desc">Grimoires represent repositories, blue moon-flowers represent indexed commits, stepping stones and trail lanterns represent pull requests, and golden butterflies and fireflies represent stars. Language mix and weekly contributions appear below the totals.</desc>
+<style>
+@keyframes star-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes lantern-pulse { 0%, 100% { transform: scale(.92); opacity: .72; } 50% { transform: scale(1.16); opacity: 1; } }
+@keyframes firefly-drift-a { 0%, 100% { transform: translate(0px, 0px); opacity: .55; } 35% { transform: translate(3px, -5px); opacity: 1; } 70% { transform: translate(-2px, -2px); opacity: .75; } }
+@keyframes firefly-drift-b { 0%, 100% { transform: translate(0px, 0px); opacity: .6; } 40% { transform: translate(-3px, -4px); opacity: 1; } 75% { transform: translate(2.5px, -1.5px); opacity: .7; } }
+@keyframes bfly-bob-a { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+@keyframes bfly-bob-b { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3.2px); } }
+@keyframes bfly-wing { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.52); } }
+.star-twinkle-0 { animation: star-twinkle 3.8s ease-in-out infinite; }
+.star-twinkle-1 { animation: star-twinkle 4.6s ease-in-out infinite; }
+.star-twinkle-2 { animation: star-twinkle 5.4s ease-in-out infinite; }
+.lantern-pulse { transform-box: fill-box; transform-origin: center; animation: lantern-pulse 3.2s ease-in-out infinite; }
+.firefly-drift-0 { animation: firefly-drift-a 5.8s ease-in-out infinite; }
+.firefly-drift-1 { animation: firefly-drift-b 7.0s ease-in-out infinite; }
+.bfly-bob-0 { animation: bfly-bob-a 3.9s ease-in-out infinite; }
+.bfly-bob-1 { animation: bfly-bob-b 4.7s ease-in-out infinite; }
+.bfly-wing { transform-box: fill-box; transform-origin: center; animation: bfly-wing .76s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
 <defs>
  <radialGradient id="meadow-sky" cx=".66" cy=".22" r=".82"><stop stop-color="#2b334e"/><stop offset="1" stop-color="#161824"/></radialGradient>
  <linearGradient id="meadow" x2="1" y2="1"><stop stop-color="#5e7969"/><stop offset="1" stop-color="#385153"/></linearGradient>
@@ -11,6 +30,8 @@
  <radialGradient id="lantern-pool"><stop stop-color="#ffd985" stop-opacity=".30"/><stop offset=".55" stop-color="#f0be68" stop-opacity=".10"/><stop offset="1" stop-color="#f0be68" stop-opacity="0"/></radialGradient>
  <radialGradient id="firefly-glow"><stop stop-color="#fff0b3" stop-opacity=".82"/><stop offset=".45" stop-color="#efc67b" stop-opacity=".24"/><stop offset="1" stop-color="#efc67b" stop-opacity="0"/></radialGradient>
  <radialGradient id="butterfly-glow"><stop stop-color="#ffdc82" stop-opacity=".34"/><stop offset=".55" stop-color="#f2b955" stop-opacity=".10"/><stop offset="1" stop-color="#f2b955" stop-opacity="0"/></radialGradient>
+ <linearGradient id="treeline-fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#23293f" stop-opacity=".92"/><stop offset=".72" stop-color="#23293f" stop-opacity=".42"/><stop offset="1" stop-color="#23293f" stop-opacity="0"/></linearGradient>
+ <clipPath id="card-clip"><rect width="760" height="462" rx="12"/></clipPath>
  <clipPath id="field-edge"><path d="M59 189 313 93 708 168 454 264Z"/></clipPath>
  <g id="grass-tuft">
   <path d="M0 0q-2-4.5-4.5-6.5M0 0q-.5-5.5.4-8M0 0q2.5-4 4.8-5.5" fill="none" stroke="#3f5d54" stroke-width="1.1" stroke-linecap="round"/>
@@ -86,20 +107,11 @@
 $sky
 <circle cx="676" cy="58" r="54" fill="url(#moon-glow)"/>
 <path d="M684 44a15 15 0 1 0 6 23 12 12 0 1 1-6-23Z" fill="#ece4c4" opacity=".9"/>
-<path d="M48 193 62 161q32-38 66-20 34-36 76-12 34-18 66-10l43-26Zm332-87q68-38 124-10 56-36 116 4 46-16 92 40l10 35-14-7Z" fill="#23293f"/>
+$stage
 <g font-family="system-ui,sans-serif">
- <text x="36" y="42" fill="#ede1c9" font-size="25" font-family="Georgia,serif">Public GitHub stats</text>
- <text x="37" y="64" fill="#a9b3c4" font-size="14">Field journal · refreshed daily</text>
- <path d="M67 213 320 113 715 186 462 282Z" fill="#10131e" opacity=".88"/>
- <path d="M59 189 454 264v18L59 207Z" fill="#3f4f63"/>
- <path d="M454 264 708 168v18L454 282Z" fill="#2a3547"/>
- <path d="M59 189 454 264v3L59 192Zm395 75 254-96v3l-254 96Z" fill="#4f6c61"/>
- <path d="M59 189 313 93 708 168 454 264Z" fill="url(#meadow)"/>
- <path d="M59 189 454 264 708 168" fill="none" stroke="#9db293" stroke-opacity=".42"/>
- <g clip-path="url(#field-edge)">
-$ground
- </g>
-$scene
+ <text x="36" y="36" fill="#ede1c9" font-size="24" font-family="Georgia,serif">Public GitHub stats</text>
+ <text x="37" y="55" fill="#a9b3c4" font-size="13">$subtitle</text>
+$badge
  <path d="M37 296H723" stroke="#4a566d"/>
  <path d="M199 310v40m184-40v40m184-40v40" stroke="#4a566d" stroke-opacity=".7"/>
  <g font-size="30" font-weight="700" fill="#eac98e">

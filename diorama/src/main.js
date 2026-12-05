@@ -63,7 +63,7 @@ async function init() {
   });
 
   const look = createStrokedToon(renderer, {
-    dpr: snapshot ? 1 : (window.devicePixelRatio || 1),
+    dpr: Math.min(2, window.devicePixelRatio || 1),
   });
 
   const initialSize = getViewportSize(canvas);

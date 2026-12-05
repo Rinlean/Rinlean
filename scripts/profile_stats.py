@@ -5,7 +5,7 @@ import re
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from html import escape
-from math import ceil, log1p
+from math import ceil, isfinite, log1p
 from pathlib import Path
 from random import Random
 from string import Template
@@ -487,8 +487,10 @@ def sky_stars(stars):
         attempts += 1
         x = 24 + 712 * random.random()
         y = 14 + 130 * random.random()
-        # Keep title block and crescent moon halo uncluttered.
+        # Keep title block, 3D badge, and crescent moon halo uncluttered.
         if x < 285 and y < 78:
+            continue
+        if 556 <= x <= 624 and 16 <= y <= 54:
             continue
         if (x - 676) ** 2 + (y - 58) ** 2 < 46 ** 2:
             continue
@@ -497,15 +499,19 @@ def sky_stars(stars):
             continue
         r = .65 + .75 * random.random()
         opacity = .25 + .55 * random.random()
-        if len(marks) > 16 and len(marks) % 9 == 0:
+        idx = len(marks)
+        twinkle_cls = f"star-twinkle-{idx % 3}"
+        delay = -((idx * 0.47) % 5.4)
+        if idx > 16 and idx % 9 == 0:
             s = r * 2.4
-            marks.append(
+            star_el = (
                 f'<path d="M{x:.1f} {y - s:.1f}V{y + s:.1f}M{x - s:.1f} {y:.1f}H{x + s:.1f}" '
                 f'stroke="#f4e6c2" stroke-width=".7" stroke-linecap="round" opacity="{opacity:.2f}"/>'
             )
         else:
             fill = "#f6e7c5" if random.random() < .35 else "#cfdcf4"
-            marks.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{fill}" opacity="{opacity:.2f}"/>')
+            star_el = f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{fill}" opacity="{opacity:.2f}"/>'
+        marks.append(f'<g class="{twinkle_cls}" style="animation-delay:{delay:.2f}s">{star_el}</g>')
     return "\n".join(marks)
 
 
@@ -521,7 +527,137 @@ def flower_mist_layers(commits):
     ]
 
 
-def stats_scene(repos, commits, pulls, stars, history, languages):
+MAX_SVG_BYTES = 450_000
+SNAPSHOT_WIDTH = 760
+SNAPSHOT_HEIGHT = 296
+_DATA_IMAGE_URI_RE = re.compile(r"^data:image/(?:webp|png);base64,[A-Za-z0-9+/=]+$")
+_INTERACTIVE_3D_BADGE = (
+    ' <g aria-label="Interactive 3D view available">\n'
+    '  <rect x="566" y="20" width="48" height="22" rx="11" fill="#1e2438" '
+    'fill-opacity=".78" stroke="#6c7a96" stroke-opacity=".7" stroke-width="1"/>\n'
+    '  <text x="590" y="35" text-anchor="middle" fill="#eac98e" font-size="11" '
+    'font-weight="600" letter-spacing=".4">3D ↗</text>\n'
+    ' </g>'
+)
+_HYBRID_TREELINE = (
+    '<path d="M0 198q48-44 108-26 52-40 118-16 62-34 134-12 68-36 142-10 '
+    '62-38 134-6 58-22 124 22V244H0Z" fill="url(#treeline-fade)" clip-path="url(#card-clip)"/>'
+)
+_VECTOR_TREELINE = (
+    '<path d="M48 193 62 161q32-38 66-20 34-36 76-12 34-18 66-10l43-26Z'
+    'm332-87q68-38 124-10 56-36 116 4 46-16 92 40l10 35-14-7Z" fill="#23293f"/>'
+)
+
+
+def _require_finite_number(value, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"Expected numeric {label}, got {type(value).__name__}")
+    num = float(value)
+    if not isfinite(num):
+        raise ValueError(f"Non-finite {label}: {value}")
+    return num
+
+
+def _validate_image_data_uri(uri) -> str:
+    if not isinstance(uri, str) or not _DATA_IMAGE_URI_RE.fullmatch(uri):
+        raise ValueError("Snapshot imageDataUri must be an inline base64 data:image/webp or data:image/png URI")
+    return uri
+
+
+def _validate_anchor_xy(item, kind: str) -> tuple[float, float]:
+    if not isinstance(item, dict):
+        raise ValueError(f"Invalid {kind} anchor entry: expected dict")
+    x = _require_finite_number(item.get("x"), f"{kind}.x")
+    y = _require_finite_number(item.get("y"), f"{kind}.y")
+    if not (0.0 <= x <= SNAPSHOT_WIDTH and 0.0 <= y <= SNAPSHOT_HEIGHT):
+        raise ValueError(
+            f"Out-of-bounds {kind} anchor ({x:.2f}, {y:.2f}); "
+            f"expected 0..{SNAPSHOT_WIDTH} x 0..{SNAPSHOT_HEIGHT}"
+        )
+    return x, y
+
+
+def _render_hybrid_stage(snapshot: dict) -> str:
+    if not isinstance(snapshot, dict):
+        raise ValueError("Snapshot payload must be a JSON object")
+
+    image_uri = _validate_image_data_uri(snapshot.get("imageDataUri"))
+    anchors = snapshot.get("anchors") or {}
+    if not isinstance(anchors, dict):
+        raise ValueError("Snapshot anchors must be a JSON object")
+
+    lanterns = anchors.get("lanterns", [])
+    fireflies_anchors = anchors.get("fireflies", [])
+    butterflies_anchors = anchors.get("butterflies", [])
+    if not isinstance(lanterns, list) or not isinstance(fireflies_anchors, list) or not isinstance(butterflies_anchors, list):
+        raise ValueError("Snapshot anchor collections must be lists")
+
+    parts = [
+        _HYBRID_TREELINE,
+        f'<image x="0" y="0" width="{SNAPSHOT_WIDTH}" height="{SNAPSHOT_HEIGHT}" '
+        f'href="{image_uri}" preserveAspectRatio="xMidYMid meet" clip-path="url(#card-clip)"/>',
+    ]
+
+    if lanterns:
+        lantern_nodes = []
+        for idx, lantern in enumerate(lanterns):
+            x, y = _validate_anchor_xy(lantern, "lantern")
+            scale = _require_finite_number(lantern.get("scale", 1.0), "lantern.scale")
+            radius = max(6.0, 15.0 * scale)
+            delay = -((idx * 0.65) % 3.2)
+            lantern_nodes.append(
+                f' <g transform="translate({x:.1f} {y:.1f})">'
+                f'<circle r="{radius:.1f}" fill="url(#lantern-glow)" class="lantern-pulse" '
+                f'style="animation-delay:{delay:.2f}s"/></g>'
+            )
+        parts.append('<g id="hybrid-lantern-halos">\n' + "\n".join(lantern_nodes) + "\n</g>")
+
+    if fireflies_anchors:
+        firefly_nodes = []
+        for idx, firefly in enumerate(fireflies_anchors):
+            x, y = _validate_anchor_xy(firefly, "firefly")
+            scale = _require_finite_number(firefly.get("scale", 0.85), "firefly.scale")
+            opacity = _require_finite_number(firefly.get("opacity", 0.85), "firefly.opacity")
+            phase = _require_finite_number(firefly.get("phase", idx * 0.9), "firefly.phase")
+            variant = idx % 2
+            duration = 5.8 if variant == 0 else 7.0
+            delay = -((abs(phase) * 0.85) % duration)
+            clamped_opacity = max(0.15, min(1.0, opacity))
+            firefly_nodes.append(
+                f' <g transform="translate({x:.1f} {y:.1f})">'
+                f'<g class="firefly-drift-{variant}" style="animation-delay:{delay:.2f}s">'
+                f'<use href="#firefly" transform="scale({scale:.2f})" opacity="{clamped_opacity:.2f}"/>'
+                f'</g></g>'
+            )
+        parts.append('<g id="hybrid-fireflies">\n' + "\n".join(firefly_nodes) + "\n</g>")
+
+    if butterflies_anchors:
+        bfly_nodes = []
+        for idx, bfly in enumerate(butterflies_anchors):
+            x, y = _validate_anchor_xy(bfly, "butterfly")
+            scale = _require_finite_number(bfly.get("scale", 0.50), "butterfly.scale")
+            angle = _require_finite_number(bfly.get("angle", 0.0), "butterfly.angle")
+            phase = _require_finite_number(bfly.get("phase", idx * 0.85), "butterfly.phase")
+            pale = bool(bfly.get("pale", False))
+            variant = idx % 2
+            bob_duration = 3.9 if variant == 0 else 4.7
+            bob_delay = -((abs(phase) * 0.7) % bob_duration)
+            wing_delay = -((abs(phase) * 0.19) % 0.76)
+            href = "#butterfly-glow-pale" if pale else "#butterfly-glow-gold"
+            bfly_nodes.append(
+                f' <g transform="translate({x:.1f} {y:.1f})">'
+                f'<g class="bfly-bob-{variant}" style="animation-delay:{bob_delay:.2f}s">'
+                f'<g transform="rotate({angle:.1f}) scale({scale:.2f})">'
+                f'<g class="bfly-wing" style="animation-delay:{wing_delay:.2f}s">'
+                f'<use href="{href}"/>'
+                f'</g></g></g></g>'
+            )
+        parts.append('<g id="hybrid-butterflies">\n' + "\n".join(bfly_nodes) + "\n</g>")
+
+    return "\n".join(parts)
+
+
+def _render_vector_stage(repos, commits, pulls, stars) -> str:
     stacks = grimoire_stacks(repos)
     main_trail = trail_points()
     branch_trail = bezier_points(RUIN_TRAIL, steps=20)
@@ -571,18 +707,52 @@ def stats_scene(repos, commits, pulls, stars, history, languages):
     ]
     scene = "\n".join(part for part in scene_parts if part)
 
+    return (
+        f'{_VECTOR_TREELINE}\n'
+        ' <path d="M67 213 320 113 715 186 462 282Z" fill="#10131e" opacity=".88"/>\n'
+        ' <path d="M59 189 454 264v18L59 207Z" fill="#3f4f63"/>\n'
+        ' <path d="M454 264 708 168v18L454 282Z" fill="#2a3547"/>\n'
+        ' <path d="M59 189 454 264v3L59 192Zm395 75 254-96v3l-254 96Z" fill="#4f6c61"/>\n'
+        ' <path d="M59 189 313 93 708 168 454 264Z" fill="url(#meadow)"/>\n'
+        ' <path d="M59 189 454 264 708 168" fill="none" stroke="#9db293" stroke-opacity=".42"/>\n'
+        ' <g clip-path="url(#field-edge)">\n'
+        f'{ground}\n'
+        ' </g>\n'
+        f'{scene}'
+    )
+
+
+def stats_scene(repos, commits, pulls, stars, history, languages, snapshot=None):
+    if snapshot is not None:
+        stage = _render_hybrid_stage(snapshot)
+        subtitle = "Field journal · click to explore in 3D · refreshed daily"
+        badge = _INTERACTIVE_3D_BADGE
+    else:
+        stage = _render_vector_stage(repos, commits, pulls, stars)
+        subtitle = "Field journal · refreshed daily"
+        badge = ""
+
     template = Path(__file__).with_name("stats-landscape.svg").read_text(encoding="utf-8")
-    return Template(template).substitute(
+    svg = Template(template).substitute(
         sky=sky_stars(stars),
-        ground=ground,
+        stage=stage,
+        subtitle=subtitle,
+        badge=badge,
         history=history,
         languages=languages,
-        scene=scene,
         repos=f"{repos:,}",
         commits=f"{commits:,}",
         pulls=f"{pulls:,}",
         stars=f"{stars:,}",
     )
+
+    ElementTree.fromstring(svg)
+    if "<script" in svg.lower():
+        raise ValueError("Composed SVG must not contain <script> elements")
+    byte_length = len(svg.encode("utf-8"))
+    if byte_length >= MAX_SVG_BYTES:
+        raise ValueError(f"Composed SVG exceeds {MAX_SVG_BYTES:,} byte budget ({byte_length:,} bytes)")
+    return svg
 
 
 def language_strip(label, counts, y):
@@ -796,8 +966,6 @@ def fetch_stats_payload(username: str = "Rinlean") -> dict:
 
 
 def render_stats_svg(payload: dict, snapshot: dict | None = None) -> str:
-    if snapshot is not None:
-        raise NotImplementedError("Hybrid snapshot SVG rendering is not implemented yet")
     totals = payload.get("totals", {})
     repos = int(totals.get("repos", 0))
     commits = int(totals.get("commits", 0))
@@ -816,6 +984,7 @@ def render_stats_svg(payload: dict, snapshot: dict | None = None) -> str:
         stars=stars,
         history=history,
         languages=languages,
+        snapshot=snapshot,
     )
 
 

@@ -52,6 +52,9 @@ export function createStrokedToon(renderer, {
     defaultAlpha: 1,
     defaultKeepAlive: true,
   });
+  // Three.js r180 OutlineEffect reads `this.autoClear` without initializing it,
+  // which skips clearing the buffer when preserveDrawingBuffer is enabled.
+  effect.autoClear = true;
   const ownedMaterials = new Set();
   function toon(color, { outline = true, stroke = thickness, ...options } = {}) {
     const material = new THREE.MeshToonMaterial({ color, gradientMap: ramp, ...options });
