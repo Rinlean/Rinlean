@@ -127,6 +127,27 @@ test('test_grimoire_builder_creates_valid_geometry_and_repo_userdata', () => {
     );
   }
 
+  // Spine must run along the long X edge on the +Z (front-left) binding side, with corner hardware
+  const topBook = stack0[stack0.length - 1];
+  const spine = topBook.group.getObjectByName(`${topBook.id}-spine`);
+  assert.ok(spine, 'grimoire must include a spine mesh');
+  const spineBox = new THREE.Box3().setFromObject(spine);
+  const spineSpanX = spineBox.max.x - spineBox.min.x;
+  const spineSpanZ = spineBox.max.z - spineBox.min.z;
+  assert.ok(
+    spineSpanX > spineSpanZ * 3,
+    `spine should run along the long X binding axis, got spanX=${spineSpanX.toFixed(3)} spanZ=${spineSpanZ.toFixed(3)}`
+  );
+  assert.ok(
+    spine.position.z > 0,
+    `spine should sit on the +Z front-left binding edge, got z=${spine.position.z}`
+  );
+  for (let ci = 0; ci < 4; ci++) {
+    assert.ok(topBook.group.getObjectByName(`${topBook.id}-corner-${ci}`), `missing corner protector ${ci}`);
+  }
+  assert.ok(topBook.group.getObjectByName(`${topBook.id}-emblem-ring`), 'missing ornate cover medallion ring');
+  assert.ok(topBook.group.getObjectByName(`${topBook.id}-clasp-0`), 'missing fore-edge clasp');
+
   // Hover & select lift cleanly without mutating sibling books
   const bookA = grimoires.bookEntries[0];
   const bookB = grimoires.bookEntries[1];
@@ -512,5 +533,27 @@ test('test_safeHttpUrl_accepts_only_explicit_http_and_https_urls', () => {
   assert.equal(safeHttpUrl('data:text/html,hi'), null);
   assert.equal(safeHttpUrl(''), null);
   assert.equal(safeHttpUrl(null), null);
+});
+
+test('test_ruin_house_debris_stays_grounded_and_within_slab_bounds', async () => {
+  const look = createMockLook();
+  const stats = {
+    totals: { repos: 11, commits: 271, pulls: 29, stars: 2 },
+    repos: makeSampleRepos(11),
+  };
+  const built = await buildMeadowScene(look, stats, { snapshotMode: false, loadModels: false });
+  built.scene.updateMatrixWorld(true);
+
+  const debris = built.scene.getObjectByName('ruin-house-debris');
+  assert.ok(debris, 'expected ruin-house-debris group inside ruin-compound');
+  assert.ok(debris.children.length >= 20, `expected rich cottage debris pieces, got ${debris.children.length}`);
+
+  const box = new THREE.Box3().setFromObject(debris);
+  assert.ok(box.min.y >= -0.015, `ruin debris sank below slab: minY=${box.min.y.toFixed(4)}`);
+  assert.ok(box.min.x >= -4.05 && box.max.x <= 4.05, `ruin debris X out of slab: [${box.min.x.toFixed(2)}, ${box.max.x.toFixed(2)}]`);
+  assert.ok(box.min.z >= -4.05 && box.max.z <= 4.05, `ruin debris Z out of slab: [${box.min.z.toFixed(2)}, ${box.max.z.toFixed(2)}]`);
+
+  built.dispose();
+  look.dispose();
 });
 

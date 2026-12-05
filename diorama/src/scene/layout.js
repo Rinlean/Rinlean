@@ -293,7 +293,14 @@ function isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, show
   if (insideStackFootprint(u, v, stacks)) return true;
 
   const ruinW = uvToWorld(RUIN_SITE[0], RUIN_SITE[1], 0);
-  if (Math.abs(worldPos.x - ruinW.x) < 0.72 && Math.abs(worldPos.z - ruinW.z) < 0.56) {
+  const rdx = worldPos.x - ruinW.x;
+  const rdz = worldPos.z - ruinW.z;
+  // Rotate into ruin-compound local frame (yaw = +22 deg) so the L-shaped cottage footprint stays clear
+  const cosR = Math.cos(-22 * (Math.PI / 180));
+  const sinR = Math.sin(-22 * (Math.PI / 180));
+  const localRx = rdx * cosR - rdz * sinR;
+  const localRz = rdx * sinR + rdz * cosR;
+  if (localRx > -0.72 && localRx < 1.12 && localRz > -1.52 && localRz < 0.88) {
     return true;
   }
 

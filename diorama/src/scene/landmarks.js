@@ -234,6 +234,138 @@ export function adaptImportedModelToToon(
 // Authored Stroked-Toon Fallbacks (used when loadModels=false or GLB missing)
 // ---------------------------------------------------------------------------
 
+function buildRuinHouseDebris(look) {
+  // Ruined stone cottage footprint & collapsed masonry attached in ruin-local space
+  // (where ruin.glb at 0.40 scale spans local X in [-0.62, +0.62], Z in [-0.41, +0.45]).
+  const debris = new THREE.Group();
+  debris.name = 'ruin-house-debris';
+
+  const stoneLit = look.toon(0xb3bacd, { outline: true, stroke: 0.0028 });
+  const stoneMid = look.toon(0x8e96ae, { outline: true, stroke: 0.0026 });
+  const stoneDark = look.toon(0x6c748b, { outline: true, stroke: 0.0024 });
+  const flagstoneLit = look.toon(0x959eb5, { outline: false });
+  const flagstoneMid = look.toon(0x7c859c, { outline: false });
+  const hearthChar = look.toon(0x3f4658, { outline: false });
+  const timberMat = look.toon(0x5d4942, { outline: true, stroke: 0.0022 });
+  const mossDark = look.toon(0x3d5c53, { outline: true, stroke: 0.0020 });
+  const mossMid = look.toon(0x4f7165, { outline: true, stroke: 0.0018 });
+
+  const addBox = (name, w, h, d, x, y, z, mat, rx = 0, ry = 0, rz = 0, cast = true) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    mesh.name = name;
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(rx, ry, rz);
+    mesh.castShadow = cast;
+    mesh.receiveShadow = true;
+    debris.add(mesh);
+    return mesh;
+  };
+
+  // 1. Weathered flagstone cottage floor pavers inside the old walls (flush at y = 0.014)
+  const pavers = [
+    ['paver-0', 0.36, 0.024, 0.32, -0.10, 0.012, -0.58, flagstoneMid, 0.04],
+    ['paver-1', 0.38, 0.022, 0.34, 0.28, 0.011, -0.56, flagstoneLit, -0.06],
+    ['paver-2', 0.32, 0.020, 0.28, -0.02, 0.010, -0.92, flagstoneLit, 0.08],
+    ['paver-3', 0.38, 0.024, 0.30, 0.32, 0.012, -0.90, flagstoneMid, -0.04],
+    ['paver-4', 0.30, 0.020, 0.28, 0.06, 0.010, -0.22, flagstoneMid, 0.03],
+    ['paver-5', 0.36, 0.022, 0.24, 0.08, 0.011, 0.54, flagstoneLit, -0.05],
+    ['paver-6', 0.26, 0.018, 0.22, 0.44, 0.009, 0.64, flagstoneMid, 0.12],
+    ['paver-7', 0.24, 0.018, 0.24, -0.28, 0.009, 0.52, flagstoneMid, -0.09],
+  ];
+  for (const [name, w, h, d, x, y, z, mat, ry] of pavers) {
+    addBox(name, w, h, d, x, y, z, mat, 0, ry, 0, false);
+  }
+
+  // 2. Crumbling back-right L-shaped return wall (stepped ashlar courses descending from right pier)
+  addBox('return-footing', 0.26, 0.16, 1.10, 0.56, 0.08, -0.72, stoneDark);
+  addBox('return-course-1a', 0.22, 0.24, 0.50, 0.56, 0.28, -0.44, stoneMid);
+  addBox('return-course-1b', 0.22, 0.22, 0.42, 0.56, 0.27, -0.92, stoneLit);
+  addBox('return-course-2a', 0.20, 0.22, 0.38, 0.56, 0.51, -0.38, stoneLit);
+  addBox('return-course-2b', 0.20, 0.18, 0.24, 0.56, 0.47, -0.72, stoneMid);
+  addBox('return-course-3', 0.19, 0.20, 0.26, 0.56, 0.72, -0.32, stoneLit);
+
+  // 3. Low broken rear foundation wall + old cottage hearth footing in the back corner
+  addBox('rear-wall-base', 0.88, 0.15, 0.22, 0.22, 0.075, -1.16, stoneDark);
+  addBox('rear-wall-left', 0.36, 0.24, 0.20, 0.02, 0.27, -1.16, stoneMid);
+  addBox('rear-wall-cap', 0.24, 0.16, 0.18, -0.04, 0.47, -1.16, stoneLit);
+  addBox('rear-wall-right', 0.34, 0.18, 0.19, 0.46, 0.24, -1.16, stoneLit);
+  addBox('hearth-slab', 0.34, 0.036, 0.24, 0.04, 0.018, -0.96, hearthChar, 0, 0.03, 0, false);
+
+  // 4. Short crumbling left side return stub (framing the cottage's left corner cleanly inside slab)
+  addBox('left-stub-base', 0.19, 0.16, 0.46, -0.36, 0.08, -0.52, stoneDark);
+  addBox('left-stub-top', 0.17, 0.20, 0.28, -0.36, 0.26, -0.44, stoneMid);
+
+  // 5. Fallen ashlar masonry blocks, broken lintel stone, and corner rubble
+  const blocks = [
+    ['fallen-lintel', 0.44, 0.14, 0.18, 0.90, 0.07, -0.34, stoneLit, 0, 0.42, 0],
+    ['fallen-block-1', 0.22, 0.15, 0.17, 0.80, 0.075, 0.22, stoneMid, 0, -0.55, 0],
+    ['fallen-block-2', 0.19, 0.13, 0.16, 0.96, 0.065, -0.78, stoneDark, 0, 0.78, 0],
+    ['fallen-block-3', 0.20, 0.14, 0.15, -0.06, 0.07, 0.76, stoneLit, 0, 0.32, 0],
+    ['fallen-block-4', 0.16, 0.12, 0.14, 0.56, 0.06, 0.72, stoneMid, 0, -0.84, 0],
+    ['fallen-block-5', 0.18, 0.12, 0.15, 0.20, 0.06, -0.72, stoneMid, 0, 0.64, 0],
+    ['fallen-block-6', 0.15, 0.11, 0.13, -0.14, 0.055, -0.76, stoneLit, 0, -0.38, 0],
+    ['fallen-block-7', 0.14, 0.10, 0.12, 0.34, 0.05, 0.42, stoneDark, 0, 1.05, 0],
+  ];
+  for (const [name, w, h, d, x, y, z, mat, rx, ry, rz] of blocks) {
+    addBox(name, w, h, d, x, y, z, mat, rx, ry, rz, true);
+  }
+
+  // Small chipped rubble stones nestled along wall bases
+  const rubbleGeom = new THREE.DodecahedronGeometry(1, 0);
+  const rubbles = [
+    [0.72, 0.045, -0.14, 0.075, 0.055, 0.065, stoneMid, 0.4],
+    [0.76, 0.035, -0.56, 0.060, 0.042, 0.055, stoneLit, 1.1],
+    [0.68, 0.040, -1.12, 0.068, 0.048, 0.062, stoneDark, 2.0],
+    [0.10, 0.038, -1.04, 0.062, 0.044, 0.056, stoneMid, 0.7],
+    [0.44, 0.036, 0.50, 0.056, 0.040, 0.052, stoneLit, 1.8],
+    [-0.20, 0.038, 0.66, 0.064, 0.044, 0.058, stoneDark, 2.4],
+    [0.88, 0.034, -0.10, 0.052, 0.038, 0.048, stoneLit, 0.9],
+  ];
+  rubbles.forEach(([x, y, z, sx, sy, sz, mat, ry], idx) => {
+    const pebble = new THREE.Mesh(rubbleGeom, mat);
+    pebble.name = `rubble-stone-${idx}`;
+    pebble.scale.set(sx, sy, sz);
+    pebble.rotation.set(0.2 * idx, ry, 0.15 * idx);
+    pebble.position.set(x, y, z);
+    pebble.updateMatrixWorld(true);
+    const pb = new THREE.Box3().setFromObject(pebble);
+    if (pb.min.y < 0) pebble.position.y -= pb.min.y;
+    pebble.castShadow = true;
+    pebble.receiveShadow = true;
+    debris.add(pebble);
+  });
+
+  // 6. Weathered fallen roof timber rafters (resting across the low wall & rear floor)
+  const rafter1 = addBox('fallen-rafter-1', 0.88, 0.075, 0.085, 0.30, 0.24, -0.84, timberMat, 0.05, -0.44, -0.26, true);
+  rafter1.updateMatrixWorld(true);
+  const rb1 = new THREE.Box3().setFromObject(rafter1);
+  if (rb1.min.y < 0) rafter1.position.y -= rb1.min.y;
+  const rafter2 = addBox('fallen-rafter-2', 0.58, 0.065, 0.075, 0.04, 0.05, -0.58, timberMat, 0, 0.72, 0.03, true);
+  rafter2.updateMatrixWorld(true);
+  const rb2 = new THREE.Box3().setFromObject(rafter2);
+  if (rb2.min.y < 0) rafter2.position.y -= rb2.min.y;
+
+  // 7. Creeping moss cushions reclaiming the collapsed cottage stone
+  const mosses = [
+    [0.62, 0.14, -0.96, 0.14, 0.07, 0.13, mossDark],
+    [-0.30, 0.12, -0.66, 0.11, 0.06, 0.11, mossMid],
+    [0.74, 0.06, -0.34, 0.11, 0.05, 0.10, mossDark],
+    [0.02, 0.08, -1.24, 0.13, 0.06, 0.10, mossMid],
+  ];
+  mosses.forEach(([x, y, z, sx, sy, sz, mat], idx) => {
+    const clump = new THREE.Mesh(rubbleGeom, mat);
+    clump.name = `ruin-moss-${idx}`;
+    clump.position.set(x, y, z);
+    clump.scale.set(sx, sy, sz);
+    clump.rotation.y = idx * 0.9;
+    clump.castShadow = true;
+    clump.receiveShadow = true;
+    debris.add(clump);
+  });
+
+  return debris;
+}
+
 function buildFallbackRuin(look) {
   const group = new THREE.Group();
   group.name = 'ruined-nave-wall-fallback';
@@ -527,8 +659,13 @@ export async function buildLandmarks(
     });
   }
 
-  // 1. Ruined Stone Arch at RUIN_SITE
+  // 1. Ruined Stone Cottage (Archway + collapsed house walls, flagstones, and debris) at RUIN_SITE
   const ruinWorld = uvToWorld(RUIN_SITE[0], RUIN_SITE[1], 0);
+  const ruinCompound = new THREE.Group();
+  ruinCompound.name = 'ruin-compound';
+  ruinCompound.position.set(ruinWorld.x, 0, ruinWorld.z);
+  ruinCompound.rotation.y = 22 * DEG2RAD;
+
   let ruinObj;
   if (templates.ruin) {
     ruinObj = adaptImportedModelToToon(templates.ruin.clone(true), look, {
@@ -541,9 +678,9 @@ export async function buildLandmarks(
     ruinObj = buildFallbackRuin(look);
   }
   ruinObj.name = 'ruin-main';
-  ruinObj.position.set(ruinWorld.x, 0, ruinWorld.z);
-  ruinObj.rotation.y = 22 * DEG2RAD;
-  group.add(ruinObj);
+  ruinCompound.add(ruinObj);
+  ruinCompound.add(buildRuinHouseDebris(look));
+  group.add(ruinCompound);
 
   // 2. Ancient Meadow Oak at TREE_SITE
   const treeWorld = uvToWorld(TREE_SITE[0], TREE_SITE[1], 0);
