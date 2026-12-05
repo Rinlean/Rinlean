@@ -148,6 +148,24 @@ function resolveEmissiveConfig(emissiveNodes, meshName) {
   return null;
 }
 
+function recenterMeshGeometry(mesh) {
+  if (!mesh?.isMesh || !mesh.geometry) return;
+  mesh.geometry.computeBoundingBox();
+  const bb = mesh.geometry.boundingBox;
+  if (!bb || bb.isEmpty()) return;
+  const center = new THREE.Vector3();
+  bb.getCenter(center);
+  if (center.lengthSq() <= 1e-10) return;
+
+  const centeredGeom = mesh.geometry.clone();
+  centeredGeom.translate(-center.x, -center.y, -center.z);
+  centeredGeom.computeBoundingBox();
+  mesh.geometry = centeredGeom;
+
+  const localShift = center.clone().multiply(mesh.scale).applyQuaternion(mesh.quaternion);
+  mesh.position.add(localShift);
+}
+
 /**
  * Converts an imported GLB scene graph into stroked-toon materials while preserving
  * and retinting COLOR_0 vertex colors and keeping emissive nodes un-outlined.
@@ -172,6 +190,9 @@ export function adaptImportedModelToToon(
     const emissiveCfg = resolveEmissiveConfig(emissiveNodes, node.name);
     if (emissiveCfg) {
       const { color = 0xffe7a6, ...flatOpts } = emissiveCfg;
+      if (node.name === 'flames') {
+        recenterMeshGeometry(node);
+      }
       node.material = look.flat(color, flatOpts);
       node.castShadow = false;
       node.receiveShadow = false;
@@ -403,15 +424,21 @@ function buildLanternGroundPool(look) {
   const poolGroup = new THREE.Group();
   poolGroup.name = 'lantern-ground-pool';
 
+  // Positioned above dirt trail ribbons (max y = 0.014) and below stepping-stone tops (y ~ 0.047)
+  // so translucent warm light washes smoothly over both meadow grass and dirt trails without Z-fighting.
   const outerGeom = new THREE.CircleGeometry(0.56, 24);
   outerGeom.rotateX(-Math.PI / 2);
   const outerMat = look.flat(0xf0a84c, {
     transparent: true,
     opacity: 0.16,
     depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
   });
   const outer = new THREE.Mesh(outerGeom, outerMat);
-  outer.position.y = 0.005;
+  outer.name = 'lantern-pool-outer';
+  outer.position.y = 0.016;
   poolGroup.add(outer);
 
   const innerGeom = new THREE.CircleGeometry(0.28, 20);
@@ -420,9 +447,13 @@ function buildLanternGroundPool(look) {
     transparent: true,
     opacity: 0.24,
     depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
   });
   const inner = new THREE.Mesh(innerGeom, innerMat);
-  inner.position.y = 0.007;
+  inner.name = 'lantern-pool-inner';
+  inner.position.y = 0.018;
   poolGroup.add(inner);
 
   poolGroup.userData.outerMat = outerMat;
@@ -623,6 +654,11 @@ export async function buildLandmarks(
 
     const pivot = lanternObj.getObjectByName('lantern') ?? null;
     const flameMesh = lanternObj.getObjectByName('flames') ?? lanternObj.getObjectByName('glass') ?? null;
+    if (flameMesh && flameMesh.name === 'flames') {
+      recenterMeshGeometry(flameMesh);
+      holder.updateMatrixWorld(true);
+    }
+    const baseFlameScale = flameMesh ? flameMesh.scale.clone() : new THREE.Vector3(1, 1, 1);
     const fallbackFlamePos = new THREE.Vector3(lantern.x, 0.65, lantern.z);
     const flameWorldPos = getWorldCenter(flameMesh, fallbackFlamePos);
 
@@ -640,6 +676,7 @@ export async function buildLandmarks(
       mesh: holder,
       pivot,
       flameMesh,
+      baseFlameScale,
       poolMesh,
       phase: lantern.index * 1.37,
     });
@@ -654,7 +691,7 @@ export async function buildLandmarks(
           item.pivot.rotation.x = 0;
         }
         if (item.flameMesh) {
-          item.flameMesh.scale.set(1, 1, 1);
+          item.flameMesh.scale.copy(item.baseFlameScale);
         }
         if (item.light) {
           item.light.intensity = 1.35;
@@ -673,8 +710,13 @@ export async function buildLandmarks(
       }
       const flicker = Math.sin(t * 6.2 + phase) * 0.10 + Math.sin(t * 11.4 + phase * 1.9) * 0.05;
       if (item.flameMesh) {
-        const s = 1 + flicker * 0.45;
-        item.flameMesh.scale.set(1 + flicker * 0.2, s, 1 + flicker * 0.2);
+        const sx = 1 + flicker * 0.2;
+        const sy = 1 + flicker * 0.45;
+        item.flameMesh.scale.set(
+          item.baseFlameScale.x * sx,
+          item.baseFlameScale.y * sy,
+          item.baseFlameScale.z * sx
+        );
       }
       if (item.light) {
         item.light.intensity = 1.35 + flicker * 1.1;

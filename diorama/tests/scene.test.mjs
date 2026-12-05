@@ -309,9 +309,89 @@ test('test_bundled_glb_models_adapt_to_stroked_toon_and_rest_on_ground', async (
       assert.ok(glass && flames, 'lantern.glb must expose glass and flames nodes');
       assert.equal(glass.material.userData.outlineParameters.visible, false);
       assert.equal(flames.material.userData.outlineParameters.visible, false);
+
+      // Flames geometry must be recentered around local origin so scaling pulses in place
+      flames.geometry.computeBoundingBox();
+      const localCenter = new THREE.Vector3();
+      flames.geometry.boundingBox.getCenter(localCenter);
+      assert.ok(
+        localCenter.length() < 1e-5,
+        `lantern.glb flames geometry should be centered at origin, got (${localCenter.toArray().join(', ')})`
+      );
+
+      // Scaling flames must not shift its world center (no vertical bobbing off the wick)
+      adapted.updateMatrixWorld(true);
+      const centerBefore = new THREE.Vector3();
+      new THREE.Box3().setFromObject(flames).getCenter(centerBefore);
+      flames.scale.set(1.15, 1.35, 1.15);
+      adapted.updateMatrixWorld(true);
+      const centerAfter = new THREE.Vector3();
+      new THREE.Box3().setFromObject(flames).getCenter(centerAfter);
+      assert.ok(
+        centerBefore.distanceTo(centerAfter) < 1e-5,
+        `scaling recentered flames shifted world center by ${centerBefore.distanceTo(centerAfter)}`
+      );
+      flames.scale.set(1, 1, 1);
     }
   }
 
+  look.dispose();
+});
+
+test('test_lantern_ground_pools_clear_dirt_trails_and_flame_update_preserves_scale', async () => {
+  const look = createMockLook();
+  const stats = {
+    totals: { repos: 11, commits: 400, pulls: 180, stars: 8 },
+    repos: makeSampleRepos(11),
+  };
+  const built = await buildMeadowScene(look, stats, { loadModels: false, snapshotMode: false });
+
+  // Measure highest trail ribbon Y in terrain
+  built.scene.updateMatrixWorld(true);
+  const trailsGroup = built.terrain.getObjectByName('meadow-trails');
+  assert.ok(trailsGroup, 'expected meadow-trails group');
+  const trailMaxY = new THREE.Box3().setFromObject(trailsGroup).max.y;
+
+  assert.ok(built.landmarks.lanternGlows.length > 0, 'expected active lanterns');
+
+  for (const glow of built.landmarks.lanternGlows) {
+    const outer = glow.poolMesh.getObjectByName('lantern-pool-outer');
+    const inner = glow.poolMesh.getObjectByName('lantern-pool-inner');
+    assert.ok(outer && inner, `lantern ${glow.id} must have outer and inner ground pool discs`);
+    assert.ok(
+      outer.position.y > trailMaxY,
+      `outer pool y (${outer.position.y}) must sit above dirt trail maxY (${trailMaxY})`
+    );
+    assert.ok(
+      inner.position.y > outer.position.y && inner.position.y < 0.045,
+      `inner pool y (${inner.position.y}) must sit above outer (${outer.position.y}) and below stepping-stone tops`
+    );
+  }
+
+  // Fallback flame scale must be preserved across update(0), update(t), and reducedMotion
+  const firstGlow = built.landmarks.lanternGlows[0];
+  const initialScale = firstGlow.flameMesh.scale.clone();
+  assert.ok(Math.abs(initialScale.x - 0.85) < 1e-6 && Math.abs(initialScale.y - 1.35) < 1e-6);
+
+  built.update(0, false);
+  assert.ok(
+    firstGlow.flameMesh.scale.distanceTo(initialScale) < 1e-6,
+    `update(0) altered initial flame scale: got ${firstGlow.flameMesh.scale.toArray()}`
+  );
+
+  built.update(1.7, false);
+  assert.ok(
+    firstGlow.flameMesh.scale.y > firstGlow.flameMesh.scale.x * 1.35,
+    `animated flame lost elongated aspect ratio: ${firstGlow.flameMesh.scale.toArray()}`
+  );
+
+  built.update(1.7, true);
+  assert.ok(
+    firstGlow.flameMesh.scale.distanceTo(initialScale) < 1e-6,
+    `reducedMotion update did not restore initial flame scale: got ${firstGlow.flameMesh.scale.toArray()}`
+  );
+
+  built.dispose();
   look.dispose();
 });
 
