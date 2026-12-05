@@ -24,10 +24,11 @@ Hey, I'm Rin. I tinker with both hardware and software of things I build. I've h
 - [Bongo Cat for the GK-18](https://github.com/Rinlean/bongo-cat-gk18) · An arcade controller overlay. [Try it live](https://rinlean.github.io/bongo-cat-gk18/).
 - [Budget Quest](https://github.com/akksune/budget_quest) · A team budgeting app with spending quests.
 
-
 ## GitHub activity
 
-[![Bar charts for top languages by repository and by commit](./assets/github-languages.svg)](https://github.com/Rinlean?tab=overview#contributions)
+Languages are ranked by public repository count and by my commits to those repos. Both use each repository’s primary language.
+
+[![Top five languages by repository count and authored commits](./assets/github-languages.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
 [![Weekly GitHub contributions over the past year](./assets/github-contributions.svg)](https://github.com/Rinlean?tab=overview#contributions)
 
