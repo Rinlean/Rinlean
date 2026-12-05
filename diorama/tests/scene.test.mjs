@@ -1,0 +1,342 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+import { setToonOutline } from '../src/core/stroked-toon.js';
+import { HERO_CAMERA, getFittedHeroDistance } from '../src/core/camera.js';
+import { computeMeadowLayout } from '../src/scene/layout.js';
+import { BOOK_PALETTE, buildGrimoires } from '../src/scene/grimoires.js';
+import { MODEL_UNIT_SCALE, adaptImportedModelToToon } from '../src/scene/landmarks.js';
+import { buildMeadowScene } from '../src/scene/buildScene.js';
+
+function createMockLook() {
+  const materials = new Set();
+  return {
+    preset: 'stroked-toon',
+    toon(color, { outline = true, stroke = 0.0032, ...options } = {}) {
+      const mat = new THREE.MeshToonMaterial({ color, ...options });
+      setToonOutline(mat, outline, stroke);
+      materials.add(mat);
+      return mat;
+    },
+    flat(color, options = {}) {
+      const mat = new THREE.MeshBasicMaterial({ color, ...options });
+      setToonOutline(mat, false);
+      materials.add(mat);
+      return mat;
+    },
+    dispose() {
+      for (const mat of materials) mat.dispose();
+      materials.clear();
+    },
+  };
+}
+
+function makeHeroCamera(width, height) {
+  const camera = new THREE.PerspectiveCamera(HERO_CAMERA.fov, width / height, 0.2, 120);
+  const az = (HERO_CAMERA.azimuthDeg * Math.PI) / 180;
+  const el = (HERO_CAMERA.elevationDeg * Math.PI) / 180;
+  const dist = getFittedHeroDistance(width / height);
+  const [tx, ty, tz] = HERO_CAMERA.target;
+  camera.position.set(
+    tx + dist * Math.cos(el) * Math.sin(az),
+    ty + dist * Math.sin(el),
+    tz + dist * Math.cos(el) * Math.cos(az)
+  );
+  camera.lookAt(tx, ty, tz);
+  camera.updateMatrixWorld();
+  return camera;
+}
+
+function makeSampleRepos(count) {
+  return Array.from({ length: count }, (_, i) => ({
+    name: `repo-${i}`,
+    full_name: `Rinlean/repo-${i}`,
+    url: `https://github.com/Rinlean/repo-${i}`,
+    homepage: i % 3 === 0 ? `https://rinlean.github.io/repo-${i}/` : '',
+    description: `Sample repository ${i}`,
+    language: ['Python', 'Rust', 'JavaScript', 'Java'][i % 4],
+    stars: i % 5,
+    commits: (i + 1) * 7,
+    fork: false,
+    pushed_at: '2026-12-05T15:00:00Z',
+  }));
+}
+
+test('test_grimoire_builder_creates_valid_geometry_and_repo_userdata', () => {
+  assert.equal(BOOK_PALETTE.length, 6);
+  const look = createMockLook();
+  const stats = {
+    totals: { repos: 11, commits: 271, pulls: 29, stars: 2 },
+    repos: makeSampleRepos(11),
+  };
+  const layout = computeMeadowLayout(stats);
+  const grimoires = buildGrimoires(look, layout);
+
+  assert.equal(grimoires.bookEntries.length, 11);
+  grimoires.group.updateMatrixWorld(true);
+
+  for (const entry of grimoires.bookEntries) {
+    assert.ok(entry.hitMeshes.length > 0, `book ${entry.id} must have hitMeshes`);
+    for (const mesh of entry.hitMeshes) {
+      const pos = mesh.geometry?.attributes?.position;
+      assert.ok(pos && pos.count > 0, `book mesh in ${entry.id} must have positions`);
+      for (let i = 0; i < pos.array.length; i++) {
+        assert.ok(Number.isFinite(pos.array[i]), `non-finite vertex in ${entry.id}`);
+      }
+      assert.equal(mesh.userData.bookId, entry.id);
+      assert.equal(mesh.userData.repo?.url, entry.repo.url);
+    }
+  }
+
+  // Bottom book rests cleanly at y = 0
+  const bottomEntry = grimoires.bookEntries.find((b) => b.stackIndex === 0 && b.slotIndex === 0);
+  assert.ok(bottomEntry, 'expected bottom book in stack 0');
+  const bottomBox = new THREE.Box3().setFromObject(bottomEntry.group);
+  assert.ok(bottomBox.min.y >= -0.005 && bottomBox.min.y <= 0.005, `expected bottom minY ~ 0, got ${bottomBox.min.y}`);
+
+  // No inter-book vertical penetration inside stack 0
+  const stack0 = grimoires.bookEntries
+    .filter((b) => b.stackIndex === 0)
+    .sort((a, b) => a.slotIndex - b.slotIndex);
+  for (let i = 1; i < stack0.length; i++) {
+    const prevBox = new THREE.Box3().setFromObject(stack0[i - 1].group);
+    const currBox = new THREE.Box3().setFromObject(stack0[i].group);
+    assert.ok(
+      currBox.min.y >= prevBox.max.y - 0.002,
+      `book ${i} minY (${currBox.min.y}) penetrated book ${i - 1} maxY (${prevBox.max.y})`
+    );
+  }
+
+  // Hover & select lift cleanly without mutating sibling books
+  const bookA = grimoires.bookEntries[0];
+  const bookB = grimoires.bookEntries[1];
+  const initialAY = bookA.group.position.y;
+  const initialBY = bookB.group.position.y;
+  const bookBMaterials = bookB.hitMeshes.map((m) => m.material);
+  const initialBEmissive = bookBMaterials.map((m) => m.emissive?.getHex?.() ?? 0);
+
+  bookA.setHover(true);
+  assert.ok(Math.abs(bookA.group.position.y - (initialAY + 0.06)) < 1e-6);
+  assert.equal(bookB.group.position.y, initialBY);
+
+  bookA.setSelected(true);
+  assert.ok(Math.abs(bookA.group.position.y - (initialAY + 0.10)) < 1e-6);
+  assert.equal(bookB.group.position.y, initialBY);
+  bookBMaterials.forEach((m, idx) => {
+    assert.equal(m.emissive?.getHex?.() ?? 0, initialBEmissive[idx]);
+  });
+
+  bookA.setSelected(false);
+  bookA.setHover(false);
+  assert.ok(Math.abs(bookA.group.position.y - initialAY) < 1e-6);
+
+  look.dispose();
+});
+
+test('test_projection_maps_known_world_points_inside_svg_viewport', async () => {
+  const look = createMockLook();
+  const stats = {
+    totals: { repos: 22, commits: 1200, pulls: 180, stars: 16 },
+    repos: makeSampleRepos(22),
+  };
+
+  const built = await buildMeadowScene(look, stats, { loadModels: false, snapshotMode: false });
+  const validation = built.validateScene();
+  assert.equal(validation.finiteVertices, true, `unexpected NaN meshes: ${validation.nanMeshes.join(', ')}`);
+  assert.equal(validation.bookCount, 22);
+
+  const camera = makeHeroCamera(760, 296);
+  const anchors = built.extractSnapshotAnchors(camera, 760, 296);
+
+  assert.deepEqual(anchors.viewport, { width: 760, height: 296 });
+  assert.ok(anchors.lanterns.length > 0, 'expected active lanterns');
+  assert.ok(anchors.bookBoxes.length > 0, 'expected active book boxes');
+
+  for (const lantern of anchors.lanterns) {
+    assert.ok(Number.isFinite(lantern.x) && Number.isFinite(lantern.y));
+    assert.ok(
+      lantern.x >= 0 && lantern.x <= 760 && lantern.y >= 0 && lantern.y <= 296,
+      `lantern ${lantern.id} projected outside viewport: (${lantern.x}, ${lantern.y})`
+    );
+  }
+
+  for (const box of anchors.bookBoxes) {
+    assert.ok(box.left < box.right && box.top < box.bottom, `degenerate bookBox ${box.name}`);
+    assert.ok(
+      box.left >= 0 && box.right <= 760 && box.top >= 0 && box.bottom <= 296,
+      `bookBox ${box.name} projected outside viewport: [${box.left}, ${box.top}, ${box.right}, ${box.bottom}]`
+    );
+  }
+
+  built.dispose();
+  look.dispose();
+});
+
+test('test_snapshot_mode_hides_live_butterflies_and_fireflies_while_exporting_anchors', async () => {
+  const lookA = createMockLook();
+  const lookB = createMockLook();
+  const stats = {
+    totals: { repos: 11, commits: 450, pulls: 65, stars: 24 },
+    repos: makeSampleRepos(11),
+  };
+
+  const live = await buildMeadowScene(lookA, stats, { loadModels: false, snapshotMode: false });
+  const snap = await buildMeadowScene(lookB, stats, { loadModels: false, snapshotMode: true });
+
+  assert.equal(live.ambiance.group.visible, true);
+  assert.equal(snap.ambiance.group.visible, false);
+
+  const camera = makeHeroCamera(760, 296);
+  const snapAnchors = snap.extractSnapshotAnchors(camera, 760, 296);
+
+  assert.ok(snap.layout.butterflies.length > 0);
+  assert.ok(snap.layout.fireflies.length > 0);
+  assert.equal(snapAnchors.butterflies.length, snap.layout.butterflies.length);
+  assert.equal(snapAnchors.fireflies.length, snap.layout.fireflies.length);
+
+  for (const b of snapAnchors.butterflies) {
+    assert.ok(Number.isFinite(b.x) && Number.isFinite(b.y) && Number.isFinite(b.scale));
+  }
+  for (const f of snapAnchors.fireflies) {
+    assert.ok(Number.isFinite(f.x) && Number.isFinite(f.y) && Number.isFinite(f.scale));
+  }
+
+  live.dispose();
+  snap.dispose();
+  lookA.dispose();
+  lookB.dispose();
+});
+
+test('test_extreme_stats_scene_builds_with_zero_nans', async () => {
+  const look = createMockLook();
+  const stats = {
+    totals: { repos: 92, commits: 122783, pulls: 63692, stars: 326787 },
+    repos: makeSampleRepos(92),
+  };
+
+  const built = await buildMeadowScene(look, stats, { loadModels: false, snapshotMode: false });
+  const validation = built.validateScene();
+
+  assert.equal(validation.finiteVertices, true, `NaN meshes: ${validation.nanMeshes.join(', ')}`);
+  assert.equal(validation.bookCount, 76);
+  assert.ok(validation.meshCount > 0);
+
+  // Deterministic update & reducedMotion calls must not produce NaNs
+  built.update(0, false);
+  built.update(2.5, false);
+  built.update(2.5, true);
+  assert.equal(built.validateScene().finiteVertices, true);
+
+  built.dispose();
+  look.dispose();
+});
+
+test('test_adaptImportedModelToToon_preserves_vertex_colors_and_emissive_nodes', () => {
+  const look = createMockLook();
+  const root = new THREE.Group();
+
+  const bodyGeom = new THREE.BoxGeometry(1, 1, 1);
+  const count = bodyGeom.attributes.position.count;
+  const colors = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    colors[i * 3 + 0] = 0.21;
+    colors[i * 3 + 1] = 0.26;
+    colors[i * 3 + 2] = 0.10;
+  }
+  bodyGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const bodyMesh = new THREE.Mesh(bodyGeom, new THREE.MeshStandardMaterial());
+  bodyMesh.name = 'foliage';
+  root.add(bodyMesh);
+
+  const glassMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshStandardMaterial());
+  glassMesh.name = 'glass';
+  root.add(glassMesh);
+
+  const adapted = adaptImportedModelToToon(root, look, {
+    retintMap: 'bush',
+    outline: true,
+    stroke: 0.0024,
+    emissiveNodes: { glass: { color: 0xffe7a6, opacity: 0.55 } },
+  });
+
+  assert.ok(adapted instanceof THREE.Group);
+  assert.equal(bodyMesh.material.isMeshToonMaterial, true);
+  assert.equal(bodyMesh.material.vertexColors, true);
+  assert.equal(bodyMesh.material.userData.outlineParameters.visible, true);
+  assert.equal(bodyMesh.castShadow, true);
+  assert.equal(bodyMesh.receiveShadow, true);
+
+  assert.equal(glassMesh.material.isMeshBasicMaterial, true);
+  assert.equal(glassMesh.material.userData.outlineParameters.visible, false);
+
+  look.dispose();
+});
+
+test('test_bundled_glb_models_adapt_to_stroked_toon_and_rest_on_ground', async () => {
+  const look = createMockLook();
+  const loader = new GLTFLoader();
+  const modelsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/models');
+
+  for (const role of ['ruin', 'tree', 'bush', 'lantern']) {
+    const buf = readFileSync(path.join(modelsDir, `${role}.glb`));
+    const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    const gltf = await new Promise((resolve, reject) => loader.parse(ab, '', resolve, reject));
+    const adapted = adaptImportedModelToToon(gltf.scene, look, {
+      retintMap: role,
+      outline: true,
+      stroke: role === 'ruin' || role === 'tree' ? 0.0032 : 0.0024,
+      emissiveNodes: role === 'lantern'
+        ? {
+            glass: { color: 0xffe7a6, transparent: true, opacity: 0.54 },
+            flames: { color: 0xfff9e2 },
+          }
+        : {},
+    });
+    adapted.scale.setScalar(MODEL_UNIT_SCALE);
+    adapted.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(adapted);
+    assert.ok(box.min.y >= -0.005 && box.min.y <= 0.005, `${role}.glb minY should rest at 0, got ${box.min.y}`);
+
+    if (role === 'lantern') {
+      const glass = adapted.getObjectByName('glass');
+      const flames = adapted.getObjectByName('flames');
+      assert.ok(glass && flames, 'lantern.glb must expose glass and flames nodes');
+      assert.equal(glass.material.userData.outlineParameters.visible, false);
+      assert.equal(flames.material.userData.outlineParameters.visible, false);
+    }
+  }
+
+  look.dispose();
+});
+
+test('test_zero_stats_scene_builds_cleanly', async () => {
+  const look = createMockLook();
+  const built = await buildMeadowScene(
+    look,
+    { totals: { repos: 0, commits: 0, pulls: 0, stars: 0 }, repos: [] },
+    { loadModels: false, snapshotMode: true }
+  );
+
+  const validation = built.validateScene();
+  assert.equal(validation.finiteVertices, true);
+  assert.equal(validation.bookCount, 0);
+
+  const camera = makeHeroCamera(760, 296);
+  const anchors = built.extractSnapshotAnchors(camera, 760, 296);
+  assert.equal(anchors.lanterns.length, 0);
+  assert.equal(anchors.butterflies.length, 0);
+  assert.equal(anchors.fireflies.length, 0);
+  assert.equal(anchors.bookBoxes.length, 0);
+
+  built.update(0, false);
+  built.update(1.2, true);
+  built.dispose();
+  look.dispose();
+});
+
