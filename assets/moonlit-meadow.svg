@@ -63,6 +63,7 @@
 <use href="#moon-flower" transform="translate(377.6 133.2) scale(0.72)"/>
 <use href="#moon-flower" transform="translate(351.7 133.3) scale(0.52)"/>
 <use href="#moon-flower-pale" transform="translate(387.4 134.1) scale(0.52)"/>
+<use href="#moon-flower" transform="translate(332.3 135.5) scale(0.54)"/>
 <use href="#moon-flower-pale" transform="translate(365.8 139.0) scale(0.58)"/>
 <g transform="matrix(1 .19 0 1 258.5 136.0)" stroke="#343a4f" stroke-width="1" stroke-linejoin="round">
  <path d="M0 0V-32A18 18 0 0 1 29.6-45.8L26.6-43.2 24.3-41A11 11 0 0 0 7-32V0ZM29 0V-22l2-3 2 3 1.5-4 1.5 2V0Z" fill="#6f768e" transform="translate(4 -2)"/>
@@ -263,7 +264,7 @@
  <path d="M199 310v40m184-40v40m184-40v40" stroke="#4a566d" stroke-opacity=".7"/>
  <g font-size="30" font-weight="700" fill="#eac98e">
   <text x="38" y="334">10</text>
-  <text x="222" y="334">258</text>
+  <text x="222" y="334">259</text>
   <text x="406" y="334">29</text>
   <text x="590" y="334">2</text>
  </g>

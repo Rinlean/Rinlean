@@ -28,22 +28,22 @@
     <text x="376" y="75" fill="#dee3e8">Java</text>
     <text x="672" y="75" text-anchor="end" fill="#c3cdd5">64</text>
     <rect x="376" y="82" width="296" height="4" rx="2" fill="#323d49"/>
-    <rect x="376" y="82" width="118.40" height="4" rx="2" fill="#aca7d4"/>
+    <rect x="376" y="82" width="117.66" height="4" rx="2" fill="#aca7d4"/>
     <text x="376" y="111" fill="#dee3e8">Rust</text>
     <text x="672" y="111" text-anchor="end" fill="#c3cdd5">43</text>
     <rect x="376" y="118" width="296" height="4" rx="2" fill="#323d49"/>
-    <rect x="376" y="118" width="79.55" height="4" rx="2" fill="#aca7d4"/>
+    <rect x="376" y="118" width="79.06" height="4" rx="2" fill="#aca7d4"/>
     <text x="376" y="147" fill="#dee3e8">JavaScript</text>
     <text x="672" y="147" text-anchor="end" fill="#c3cdd5">28</text>
     <rect x="376" y="154" width="296" height="4" rx="2" fill="#323d49"/>
-    <rect x="376" y="154" width="51.80" height="4" rx="2" fill="#aca7d4"/>
+    <rect x="376" y="154" width="51.48" height="4" rx="2" fill="#aca7d4"/>
     <text x="376" y="183" fill="#dee3e8">Python</text>
-    <text x="672" y="183" text-anchor="end" fill="#c3cdd5">20</text>
+    <text x="672" y="183" text-anchor="end" fill="#c3cdd5">21</text>
     <rect x="376" y="190" width="296" height="4" rx="2" fill="#323d49"/>
-    <rect x="376" y="190" width="37.00" height="4" rx="2" fill="#aca7d4"/>
+    <rect x="376" y="190" width="38.61" height="4" rx="2" fill="#aca7d4"/>
     <text x="376" y="219" fill="#dee3e8">HTML</text>
     <text x="672" y="219" text-anchor="end" fill="#c3cdd5">5</text>
     <rect x="376" y="226" width="296" height="4" rx="2" fill="#323d49"/>
-    <rect x="376" y="226" width="9.25" height="4" rx="2" fill="#aca7d4"/>
+    <rect x="376" y="226" width="9.19" height="4" rx="2" fill="#aca7d4"/>
   </g>
 </svg>
