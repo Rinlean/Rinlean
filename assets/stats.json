@@ -1,14 +1,26 @@
 {
   "schema_version": 1,
   "username": "Rinlean",
-  "generated_at": "2026-12-06T06:14:18Z",
+  "generated_at": "2026-12-06T07:47:24Z",
   "totals": {
     "repos": 12,
-    "commits": 282,
+    "commits": 284,
     "pulls": 30,
     "stars": 2
   },
   "repos": [
+    {
+      "name": "nfc-based-teacher-tracker",
+      "full_name": "Rinlean/nfc-based-teacher-tracker",
+      "url": "https://github.com/Rinlean/nfc-based-teacher-tracker",
+      "homepage": "",
+      "description": "ESP32 NFC-based Teacher Tracker Capstone project practice work before actual Thesis requirement",
+      "language": "HTML",
+      "stars": 1,
+      "commits": 6,
+      "fork": false,
+      "pushed_at": "2026-12-06T06:36:41Z"
+    },
     {
       "name": "Rinlean",
       "full_name": "Rinlean/Rinlean",
@@ -19,7 +31,7 @@
       "stars": 0,
       "commits": 36,
       "fork": false,
-      "pushed_at": "2026-12-06T06:14:02Z"
+      "pushed_at": "2026-12-06T06:14:42Z"
     },
     {
       "name": "SeedScope",
@@ -44,18 +56,6 @@
       "commits": 18,
       "fork": false,
       "pushed_at": "2026-12-04T14:40:31Z"
-    },
-    {
-      "name": "nfc-based-teacher-tracker",
-      "full_name": "Rinlean/nfc-based-teacher-tracker",
-      "url": "https://github.com/Rinlean/nfc-based-teacher-tracker",
-      "homepage": "",
-      "description": "ESP32 NFC-based Teacher Tracker Capstone project practice work before actual Thesis requirement",
-      "language": "HTML",
-      "stars": 1,
-      "commits": 5,
-      "fork": false,
-      "pushed_at": "2026-12-01T16:27:11Z"
     },
     {
       "name": "gk18-p5general-firmware",
@@ -167,7 +167,7 @@
       "Java": 64,
       "JavaScript": 64,
       "Rust": 43,
-      "HTML": 5,
+      "HTML": 6,
       "C++": 4,
       "Python": 4
     }
@@ -175,7 +175,7 @@
   "history": {
     "start_label": "Dec 2025",
     "end_label": "Dec 2026",
-    "total": 258,
+    "total": 259,
     "peak": 77,
     "weeks": [
       {
@@ -388,7 +388,7 @@
       },
       {
         "week_start": "2026-12-06",
-        "count": 14
+        "count": 15
       }
     ]
   }
