@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RUIN_SITE, TREE_SITE, SAPLING_SITE, uvToWorld } from './layout.js';
+import { buildHimmelSwordInStone, buildFrierenStaff } from './relics.js';
 
 export const MODEL_UNIT_SCALE = 0.40;
 
@@ -302,8 +303,8 @@ function buildRuinHouseDebris(look) {
     ['fallen-block-2', 0.19, 0.13, 0.16, 0.96, 0.065, -0.78, stoneDark, 0, 0.78, 0],
     ['fallen-block-3', 0.20, 0.14, 0.15, -0.06, 0.07, 0.76, stoneLit, 0, 0.32, 0],
     ['fallen-block-4', 0.16, 0.12, 0.14, 0.56, 0.06, 0.72, stoneMid, 0, -0.84, 0],
-    ['fallen-block-5', 0.18, 0.12, 0.15, 0.20, 0.06, -0.72, stoneMid, 0, 0.64, 0],
-    ['fallen-block-6', 0.15, 0.11, 0.13, -0.14, 0.055, -0.76, stoneLit, 0, -0.38, 0],
+    ['fallen-block-5', 0.18, 0.12, 0.15, 0.34, 0.06, -0.84, stoneMid, 0, 0.64, 0],
+    ['fallen-block-6', 0.15, 0.11, 0.13, -0.22, 0.055, -0.84, stoneLit, 0, -0.38, 0],
     ['fallen-block-7', 0.14, 0.10, 0.12, 0.34, 0.05, 0.42, stoneDark, 0, 1.05, 0],
   ];
   for (const [name, w, h, d, x, y, z, mat, rx, ry, rz] of blocks) {
@@ -335,12 +336,12 @@ function buildRuinHouseDebris(look) {
     debris.add(pebble);
   });
 
-  // 6. Weathered fallen roof timber rafters (resting across the low wall & rear floor)
-  const rafter1 = addBox('fallen-rafter-1', 0.88, 0.075, 0.085, 0.30, 0.24, -0.84, timberMat, 0.05, -0.44, -0.26, true);
+  // 6. Weathered fallen roof timber rafters (resting across the low wall & rear floor, clear of Himmel's sword)
+  const rafter1 = addBox('fallen-rafter-1', 0.88, 0.075, 0.085, 0.36, 0.24, -0.92, timberMat, 0.05, -0.44, -0.26, true);
   rafter1.updateMatrixWorld(true);
   const rb1 = new THREE.Box3().setFromObject(rafter1);
   if (rb1.min.y < 0) rafter1.position.y -= rb1.min.y;
-  const rafter2 = addBox('fallen-rafter-2', 0.58, 0.065, 0.075, 0.04, 0.05, -0.58, timberMat, 0, 0.72, 0.03, true);
+  const rafter2 = addBox('fallen-rafter-2', 0.54, 0.065, 0.075, -0.18, 0.05, -0.84, timberMat, 0, 0.72, 0.03, true);
   rafter2.updateMatrixWorld(true);
   const rb2 = new THREE.Box3().setFromObject(rafter2);
   if (rb2.min.y < 0) rafter2.position.y -= rb2.min.y;
@@ -680,10 +681,23 @@ export async function buildLandmarks(
   ruinObj.name = 'ruin-main';
   ruinCompound.add(ruinObj);
   ruinCompound.add(buildRuinHouseDebris(look));
+
+  // Himmel's Hero Sword stuck in cracked stone debris inside the collapsed cottage (framed through archway)
+  const RELIC_SCALE = 0.44;
+  const himmelSword = buildHimmelSwordInStone(look);
+  himmelSword.scale.setScalar(RELIC_SCALE);
+  himmelSword.position.set(-0.08, 0.02, -0.44);
+  himmelSword.rotation.y = 0.36;
+  ruinCompound.add(himmelSword);
+
   group.add(ruinCompound);
 
-  // 2. Ancient Meadow Oak at TREE_SITE
+  // 2. Ancient Meadow Oak + Frieren's Staff leaning against the trunk at TREE_SITE
   const treeWorld = uvToWorld(TREE_SITE[0], TREE_SITE[1], 0);
+  const treeCompound = new THREE.Group();
+  treeCompound.name = 'tree-compound';
+  treeCompound.position.set(treeWorld.x, 0, treeWorld.z);
+
   let treeObj;
   if (templates.tree) {
     treeObj = adaptImportedModelToToon(templates.tree.clone(true), look, {
@@ -696,9 +710,26 @@ export async function buildLandmarks(
     treeObj = buildFallbackTree(look);
   }
   treeObj.name = 'tree-main';
-  treeObj.position.set(treeWorld.x, 0, treeWorld.z);
   treeObj.rotation.y = -18 * DEG2RAD;
-  group.add(treeObj);
+  treeCompound.add(treeObj);
+
+  // Frieren's Staff propped gently in front of the oak trunk, resting flush against the front bark
+  const frierenStaff = buildFrierenStaff(look);
+  frierenStaff.scale.setScalar(RELIC_SCALE);
+  const staffBase = new THREE.Vector3(-0.14, 0.0, 0.25);
+  // Rests gently inward and back onto the front bark face at y = 0.62 so shaft & crescent sit naturally in front of the trunk
+  const staffContact = new THREE.Vector3(0.015, 0.62, 0.105);
+  const staffAxis = staffContact.clone().sub(staffBase).normalize();
+  const leanQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), staffAxis);
+  const faceTwist = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.52);
+  frierenStaff.position.copy(staffBase);
+  frierenStaff.quaternion.copy(leanQuat).multiply(faceTwist);
+  frierenStaff.updateMatrixWorld(true);
+  const staffBox = new THREE.Box3().setFromObject(frierenStaff);
+  if (staffBox.min.y < 0) frierenStaff.position.y -= staffBox.min.y;
+  treeCompound.add(frierenStaff);
+
+  group.add(treeCompound);
 
   // 3. Optional Back-Left Sapling at SAPLING_SITE
   if (layout?.showSapling) {

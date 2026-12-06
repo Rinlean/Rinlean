@@ -553,6 +553,44 @@ test('test_ruin_house_debris_stays_grounded_and_within_slab_bounds', async () =>
   assert.ok(box.min.x >= -4.05 && box.max.x <= 4.05, `ruin debris X out of slab: [${box.min.x.toFixed(2)}, ${box.max.x.toFixed(2)}]`);
   assert.ok(box.min.z >= -4.05 && box.max.z <= 4.05, `ruin debris Z out of slab: [${box.min.z.toFixed(2)}, ${box.max.z.toFixed(2)}]`);
 
+  // Himmel's sword in stone inside ruins & Frieren's staff leaning on oak tree
+  const sword = built.scene.getObjectByName('himmel-sword-in-stone');
+  const staff = built.scene.getObjectByName('frieren-staff');
+  assert.ok(sword, 'expected himmel-sword-in-stone inside ruin-compound');
+  assert.ok(staff, 'expected frieren-staff inside tree-compound');
+
+  const swordBox = new THREE.Box3().setFromObject(sword);
+  const staffBox = new THREE.Box3().setFromObject(staff);
+  assert.ok(swordBox.min.y >= -0.005, `sword sank below slab: minY=${swordBox.min.y.toFixed(4)}`);
+  assert.ok(staffBox.min.y >= -0.005, `staff sank below slab: minY=${staffBox.min.y.toFixed(4)}`);
+
+  // Sword height (~0.73) should be proportionally shorter than Frieren's staff (~0.85..0.95)
+  const swordH = swordBox.max.y - swordBox.min.y;
+  const staffH = staffBox.max.y - staffBox.min.y;
+  assert.ok(
+    swordH > 0.55 && swordH < staffH && staffH < 1.15,
+    `expected proportional relic heights (sword < staff < canopy), got sword=${swordH.toFixed(3)}, staff=${staffH.toFixed(3)}`
+  );
+
+  // Staff must lean inward toward the oak trunk (upper shaft closer to trunk center than base ferrule)
+  const baseRadius = Math.hypot(staff.position.x, staff.position.z);
+  const upperLocal = new THREE.Vector3(0, 1.45, 0).applyMatrix4(staff.matrix);
+  const upperRadius = Math.hypot(upperLocal.x, upperLocal.z);
+  assert.ok(
+    upperRadius < baseRadius && upperRadius <= 0.25,
+    `expected staff shaft to lean flush against oak trunk (r <= 0.25), got baseR=${baseRadius.toFixed(3)}, upperR=${upperRadius.toFixed(3)}`
+  );
+
+  // Blue moon-flowers surround the oak tree & staff base even at moderate commit counts
+  const treeW = { x: (0.85 - 0.5) * 8.0, z: (0.5 - 0.86) * 8.0 };
+  const nearTreeFlowers = built.layout.flowers.filter(
+    (f) => Math.hypot(f.x - treeW.x, f.z - treeW.z) < 1.15
+  );
+  assert.ok(
+    nearTreeFlowers.length >= 12,
+    `expected blue moon-flowers clustered around tree & staff, got ${nearTreeFlowers.length}`
+  );
+
   built.dispose();
   look.dispose();
 });

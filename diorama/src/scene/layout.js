@@ -61,9 +61,10 @@ export const MAX_BUTTERFLIES = 60;
 export const MAX_FIREFLIES = 48;
 
 export const FLOWER_DRIFTS = Object.freeze([
-  Object.freeze([0.52, 0.62, 0.15, 0.12, 0.00]),
-  Object.freeze([0.90, 0.42, 0.09, 0.13, 0.30]),
-  Object.freeze([0.25, 0.79, 0.14, 0.10, 0.50]),
+  Object.freeze([0.85, 0.84, 0.09, 0.09, 0.00]), // Blue moon-flower ring around Frieren's staff & oak tree
+  Object.freeze([0.52, 0.62, 0.15, 0.12, 0.18]),
+  Object.freeze([0.90, 0.42, 0.09, 0.13, 0.34]),
+  Object.freeze([0.25, 0.79, 0.14, 0.10, 0.52]),
   Object.freeze([0.41, 0.45, 0.15, 0.13, 0.78]),
   Object.freeze([0.72, 0.86, 0.15, 0.10, 0.98]),
   Object.freeze([0.14, 0.42, 0.13, 0.15, 1.20]),
@@ -305,7 +306,7 @@ function isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, show
   }
 
   const treeW = uvToWorld(TREE_SITE[0], TREE_SITE[1], 0);
-  if (Math.hypot(worldPos.x - treeW.x, worldPos.z - treeW.z) < 0.58) {
+  if (Math.hypot(worldPos.x - treeW.x, worldPos.z - treeW.z) < 0.34) {
     return true;
   }
 
