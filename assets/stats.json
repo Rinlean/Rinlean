@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "username": "Rinlean",
-  "generated_at": "2026-12-05T21:37:12Z",
+  "generated_at": "2026-12-06T06:14:18Z",
   "totals": {
-    "repos": 11,
-    "commits": 281,
-    "pulls": 29,
+    "repos": 12,
+    "commits": 282,
+    "pulls": 30,
     "stars": 2
   },
   "repos": [
@@ -17,9 +17,9 @@
       "description": "",
       "language": "JavaScript",
       "stars": 0,
-      "commits": 35,
+      "commits": 36,
       "fork": false,
-      "pushed_at": "2026-12-05T21:36:55Z"
+      "pushed_at": "2026-12-06T06:14:02Z"
     },
     {
       "name": "SeedScope",
@@ -130,6 +130,18 @@
       "pushed_at": "2026-03-29T10:39:45Z"
     },
     {
+      "name": "hyprpage",
+      "full_name": "Rinlean/hyprpage",
+      "url": "https://github.com/Rinlean/hyprpage",
+      "homepage": "",
+      "description": "A Rust + WASM Hyprland-inspired Neo-TUI for simulating, visualizing, and comparing FIFO, LRU, LFU, and MFU page replacement algorithms.",
+      "language": null,
+      "stars": 0,
+      "commits": 0,
+      "fork": true,
+      "pushed_at": "2026-12-06T05:11:05Z"
+    },
+    {
       "name": "genshin-impact-helper",
       "full_name": "Rinlean/genshin-impact-helper",
       "url": "https://github.com/Rinlean/genshin-impact-helper",
@@ -153,7 +165,7 @@
     },
     "by_commit": {
       "Java": 64,
-      "JavaScript": 63,
+      "JavaScript": 64,
       "Rust": 43,
       "HTML": 5,
       "C++": 4,
@@ -161,15 +173,11 @@
     }
   },
   "history": {
-    "start_label": "Nov 2025",
+    "start_label": "Dec 2025",
     "end_label": "Dec 2026",
-    "total": 244,
+    "total": 258,
     "peak": 77,
     "weeks": [
-      {
-        "week_start": "2025-11-30",
-        "count": 0
-      },
       {
         "week_start": "2025-12-07",
         "count": 0
@@ -377,6 +385,10 @@
       {
         "week_start": "2026-11-29",
         "count": 77
+      },
+      {
+        "week_start": "2026-12-06",
+        "count": 14
       }
     ]
   }
