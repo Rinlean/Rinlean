@@ -1,25 +1,25 @@
 {
   "schema_version": 1,
   "username": "Rinlean",
-  "generated_at": "2026-12-06T07:47:24Z",
+  "generated_at": "2026-12-07T07:48:58Z",
   "totals": {
-    "repos": 12,
-    "commits": 284,
-    "pulls": 30,
+    "repos": 10,
+    "commits": 304,
+    "pulls": 36,
     "stars": 2
   },
   "repos": [
     {
-      "name": "nfc-based-teacher-tracker",
-      "full_name": "Rinlean/nfc-based-teacher-tracker",
-      "url": "https://github.com/Rinlean/nfc-based-teacher-tracker",
+      "name": "SeedScope",
+      "full_name": "Rinlean/SeedScope",
+      "url": "https://github.com/Rinlean/SeedScope",
       "homepage": "",
-      "description": "ESP32 NFC-based Teacher Tracker Capstone project practice work before actual Thesis requirement",
-      "language": "HTML",
+      "description": "A Minecraft seed structure finder web app",
+      "language": "Rust",
       "stars": 1,
-      "commits": 6,
+      "commits": 63,
       "fork": false,
-      "pushed_at": "2026-12-06T06:36:41Z"
+      "pushed_at": "2026-12-07T06:31:23Z"
     },
     {
       "name": "Rinlean",
@@ -31,19 +31,19 @@
       "stars": 0,
       "commits": 36,
       "fork": false,
-      "pushed_at": "2026-12-06T06:14:42Z"
+      "pushed_at": "2026-12-06T07:47:48Z"
     },
     {
-      "name": "SeedScope",
-      "full_name": "Rinlean/SeedScope",
-      "url": "https://github.com/Rinlean/SeedScope",
+      "name": "nfc-based-teacher-tracker",
+      "full_name": "Rinlean/nfc-based-teacher-tracker",
+      "url": "https://github.com/Rinlean/nfc-based-teacher-tracker",
       "homepage": "",
-      "description": "A Minecraft seed structure finder web app",
-      "language": "Rust",
+      "description": "ESP32 NFC-based Teacher Tracker Capstone project practice work before actual Thesis requirement",
+      "language": "HTML",
       "stars": 1,
-      "commits": 43,
+      "commits": 6,
       "fork": false,
-      "pushed_at": "2026-12-05T06:37:38Z"
+      "pushed_at": "2026-12-06T06:36:41Z"
     },
     {
       "name": "os-lru-showcase",
@@ -128,30 +128,6 @@
       "commits": 4,
       "fork": false,
       "pushed_at": "2026-03-29T10:39:45Z"
-    },
-    {
-      "name": "hyprpage",
-      "full_name": "Rinlean/hyprpage",
-      "url": "https://github.com/Rinlean/hyprpage",
-      "homepage": "",
-      "description": "A Rust + WASM Hyprland-inspired Neo-TUI for simulating, visualizing, and comparing FIFO, LRU, LFU, and MFU page replacement algorithms.",
-      "language": null,
-      "stars": 0,
-      "commits": 0,
-      "fork": true,
-      "pushed_at": "2026-12-06T05:11:05Z"
-    },
-    {
-      "name": "genshin-impact-helper",
-      "full_name": "Rinlean/genshin-impact-helper",
-      "url": "https://github.com/Rinlean/genshin-impact-helper",
-      "homepage": "",
-      "description": "Automatically get Genshin Impact daily check-in rewards from HoYoLAB Community by GitHub Actions. \u7c73\u6e38\u793e\u539f\u795e\u81ea\u52a8\u6bcf\u65e5\u7b7e\u5230+\u5fae\u535a\u6d3b\u52a8\u63d0\u9192+\u5fae\u535a\u8d85\u8bdd\u7b7e\u5230+\u793c\u5305\u9886\u53d6\u63a8\u9001",
-      "language": null,
-      "stars": 0,
-      "commits": 0,
-      "fork": true,
-      "pushed_at": "2021-03-31T16:22:58Z"
     }
   ],
   "languages": {
@@ -166,7 +142,7 @@
     "by_commit": {
       "Java": 64,
       "JavaScript": 64,
-      "Rust": 43,
+      "Rust": 63,
       "HTML": 6,
       "C++": 4,
       "Python": 4
@@ -175,7 +151,7 @@
   "history": {
     "start_label": "Dec 2025",
     "end_label": "Dec 2026",
-    "total": 259,
+    "total": 284,
     "peak": 77,
     "weeks": [
       {
@@ -388,7 +364,7 @@
       },
       {
         "week_start": "2026-12-06",
-        "count": 15
+        "count": 40
       }
     ]
   }
