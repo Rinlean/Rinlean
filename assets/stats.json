@@ -1,14 +1,26 @@
 {
   "schema_version": 1,
   "username": "Rinlean",
-  "generated_at": "2026-12-07T08:32:10Z",
+  "generated_at": "2026-12-08T11:00:29Z",
   "totals": {
     "repos": 10,
-    "commits": 304,
-    "pulls": 36,
+    "commits": 312,
+    "pulls": 40,
     "stars": 2
   },
   "repos": [
+    {
+      "name": "SeedScope",
+      "full_name": "Rinlean/SeedScope",
+      "url": "https://github.com/Rinlean/SeedScope",
+      "homepage": "",
+      "description": "A Minecraft seed structure finder web app",
+      "language": "Rust",
+      "stars": 1,
+      "commits": 71,
+      "fork": false,
+      "pushed_at": "2026-12-08T03:18:11Z"
+    },
     {
       "name": "Rinlean",
       "full_name": "Rinlean/Rinlean",
@@ -19,19 +31,7 @@
       "stars": 0,
       "commits": 36,
       "fork": false,
-      "pushed_at": "2026-12-07T07:49:24Z"
-    },
-    {
-      "name": "SeedScope",
-      "full_name": "Rinlean/SeedScope",
-      "url": "https://github.com/Rinlean/SeedScope",
-      "homepage": "",
-      "description": "A Minecraft seed structure finder web app",
-      "language": "Rust",
-      "stars": 1,
-      "commits": 63,
-      "fork": false,
-      "pushed_at": "2026-12-07T06:31:23Z"
+      "pushed_at": "2026-12-07T08:33:03Z"
     },
     {
       "name": "nfc-based-teacher-tracker",
@@ -140,9 +140,9 @@
       "Rust": 1
     },
     "by_commit": {
+      "Rust": 71,
       "Java": 64,
       "JavaScript": 64,
-      "Rust": 63,
       "HTML": 6,
       "C++": 4,
       "Python": 4
@@ -151,7 +151,7 @@
   "history": {
     "start_label": "Dec 2025",
     "end_label": "Dec 2026",
-    "total": 284,
+    "total": 296,
     "peak": 77,
     "weeks": [
       {
@@ -364,7 +364,7 @@
       },
       {
         "week_start": "2026-12-06",
-        "count": 40
+        "count": 52
       }
     ]
   }
