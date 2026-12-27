@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/profile-stats.yml
       - scripts/profile_stats.py
+      - scripts/project_cards.py
       - scripts/stats-landscape.svg
       - scripts/capture_snapshot.mjs
       - diorama/**
@@ -47,11 +48,13 @@ jobs:
         run: node scripts/capture_snapshot.mjs --dist diorama/dist --out /tmp/snapshot.json
       - name: Compose hybrid SVG card
         run: python3 scripts/profile_stats.py --stats-in assets/stats.json --snapshot-in /tmp/snapshot.json --out assets/grimoire-meadow.svg
+      - name: Render project cards
+        run: python3 scripts/project_cards.py --stats-in assets/stats.json --out-dir assets/cards
       - name: Verify Python tests
         run: python3 -m unittest discover -s tests -v
       - name: Publish changed stats
         run: |
-          git add -- assets/stats.json assets/grimoire-meadow.svg
+          git add -- assets/stats.json assets/grimoire-meadow.svg assets/cards
           if git diff --cached --quiet; then
             exit 0
           fi
