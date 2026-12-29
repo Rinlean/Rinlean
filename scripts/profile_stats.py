@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import re
+import time
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from html import escape
@@ -9,10 +10,26 @@ from math import ceil, isfinite, log1p
 from pathlib import Path
 from random import Random
 from string import Template
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
+
+
+RETRYABLE_HTTP_STATUSES = {500, 502, 503, 504}
+
+
+def _urlopen_with_retry(request, timeout=30, retries=3, base_delay=2.0):
+    for attempt in range(retries):
+        try:
+            return urlopen(request, timeout=timeout)
+        except HTTPError as exc:
+            if exc.code not in RETRYABLE_HTTP_STATUSES or attempt == retries - 1:
+                raise
+        except URLError:
+            if attempt == retries - 1:
+                raise
+        time.sleep(base_delay * (2**attempt))
 
 
 def github(path, **params):
@@ -21,15 +38,18 @@ def github(path, **params):
     if token:
         headers["Authorization"] = f"Bearer {token}"
     request = Request(f"https://api.github.com/{path}?{urlencode(params)}", headers=headers)
-    with urlopen(request, timeout=30) as response:
+    with _urlopen_with_retry(request, timeout=30) as response:
         return json.load(response), response.headers.get("Link", "")
 
 
-def search_count(kind, query):
-    result, _ = github(f"search/{kind}", q=query, per_page=1)
-    if result["incomplete_results"]:
-        raise ValueError(f"GitHub returned incomplete {kind} search results")
-    return result["total_count"]
+def search_count(kind, query, retries=4, base_delay=2.0):
+    for attempt in range(retries):
+        result, _ = github(f"search/{kind}", q=query, per_page=1)
+        if not result.get("incomplete_results"):
+            return result["total_count"]
+        if attempt < retries - 1:
+            time.sleep(base_delay * (2**attempt))
+    raise ValueError(f"GitHub returned incomplete {kind} search results after {retries} attempts")
 
 
 def repo_commit_count(repo, username="Rinlean"):
@@ -780,7 +800,7 @@ def contribution_history_data(username: str = "Rinlean") -> dict:
         f"https://github.com/users/{username}/contributions",
         headers={"User-Agent": f"{username}-profile-stats"},
     )
-    with urlopen(request, timeout=30) as response:
+    with _urlopen_with_retry(request, timeout=30) as response:
         calendar = response.read().decode("utf-8")
 
     dates = dict(
@@ -1021,6 +1041,29 @@ def parse_args(argv=None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def _normalize_stats_for_diff(payload: dict) -> dict:
+    username = str(payload.get("username") or "").lower()
+    profile_repo = f"{username}/{username}" if username else ""
+    normalized = json.loads(json.dumps(payload))
+    normalized.pop("generated_at", None)
+    repos = normalized.get("repos")
+    if isinstance(repos, list):
+        for repo in repos:
+            if isinstance(repo, dict):
+                full_name = str(repo.get("full_name") or "").lower()
+                name = str(repo.get("name") or "").lower()
+                if profile_repo and (full_name == profile_repo or name == username):
+                    repo["pushed_at"] = ""
+        repos.sort(key=lambda item: item.get("name", ""))
+        repos.sort(key=lambda item: item.get("pushed_at", ""), reverse=True)
+        repos.sort(key=lambda item: bool(item.get("fork", False)))
+    return normalized
+
+
+def stats_payload_changed(previous: dict, current: dict) -> bool:
+    return _normalize_stats_for_diff(previous) != _normalize_stats_for_diff(current)
+
+
 def main(argv=None):
     args = parse_args(argv)
     repo_root = Path(__file__).resolve().parents[1]
@@ -1035,8 +1078,17 @@ def main(argv=None):
         stats_out = str(repo_root / "assets" / "stats.json")
     if stats_out is not None:
         stats_path = Path(stats_out)
-        stats_path.parent.mkdir(parents=True, exist_ok=True)
-        stats_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+        should_write = True
+        if stats_path.exists():
+            try:
+                existing = json.loads(stats_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                existing = None
+            if isinstance(existing, dict) and not stats_payload_changed(existing, payload):
+                should_write = False
+        if should_write:
+            stats_path.parent.mkdir(parents=True, exist_ok=True)
+            stats_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     totals = payload["totals"]
     summary = (

@@ -298,6 +298,115 @@ class ProfileStatsTests(unittest.TestCase):
             ElementTree.fromstring(svg)
             self.assertIn("42", svg)
 
+    def test_search_count_retries_on_incomplete_results(self):
+        responses = [
+            ({"incomplete_results": True, "total_count": 0}, ""),
+            ({"incomplete_results": True, "total_count": 0}, ""),
+            ({"incomplete_results": False, "total_count": 401}, ""),
+        ]
+        with (
+            mock.patch.object(profile_stats, "github", side_effect=responses) as gh_mock,
+            mock.patch.object(profile_stats.time, "sleep") as sleep_mock,
+        ):
+            self.assertEqual(profile_stats.search_count("commits", "author:Rinlean is:public"), 401)
+            self.assertEqual(gh_mock.call_count, 3)
+            self.assertEqual(sleep_mock.call_count, 2)
+
+        with (
+            mock.patch.object(
+                profile_stats,
+                "github",
+                return_value=({"incomplete_results": True, "total_count": 0}, ""),
+            ),
+            mock.patch.object(profile_stats.time, "sleep"),
+        ):
+            with self.assertRaises(ValueError):
+                profile_stats.search_count("commits", "author:Rinlean is:public", retries=2)
+
+    def test_stats_payload_changed_ignores_generated_at_and_profile_repo_pushed_at(self):
+        base = {
+            "schema_version": 1,
+            "username": "Rinlean",
+            "generated_at": "2026-12-27T05:58:42Z",
+            "totals": {"repos": 2, "commits": 399, "pulls": 52, "stars": 3},
+            "repos": [
+                {
+                    "name": "SeedScope",
+                    "full_name": "Rinlean/SeedScope",
+                    "stars": 1,
+                    "commits": 20,
+                    "fork": False,
+                    "pushed_at": "2026-12-27T04:00:00Z",
+                },
+                {
+                    "name": "Rinlean",
+                    "full_name": "Rinlean/Rinlean",
+                    "stars": 0,
+                    "commits": 38,
+                    "fork": False,
+                    "pushed_at": "2026-12-27T01:37:52Z",
+                },
+            ],
+            "languages": {"by_repo": {"Python": 2}, "by_commit": {"Python": 58}},
+            "history": {"start_label": "Dec 2025", "end_label": "Dec 2026", "total": 100, "peak": 10, "weeks": []},
+        }
+        bot_only_bump = {
+            **base,
+            "generated_at": "2026-12-28T06:55:11Z",
+            "repos": [
+                {**base["repos"][1], "pushed_at": "2026-12-28T06:55:40Z"},
+                base["repos"][0],
+            ],
+        }
+        self.assertFalse(profile_stats.stats_payload_changed(base, bot_only_bump))
+
+        real_change = {
+            **bot_only_bump,
+            "totals": {**base["totals"], "commits": 400},
+        }
+        self.assertTrue(profile_stats.stats_payload_changed(base, real_change))
+
+        other_repo_push = {
+            **base,
+            "repos": [
+                {**base["repos"][0], "pushed_at": "2026-12-28T07:00:00Z"},
+                base["repos"][1],
+            ],
+        }
+        self.assertTrue(profile_stats.stats_payload_changed(base, other_repo_push))
+
+    def test_main_fetch_only_preserves_existing_file_on_noop_refresh(self):
+        existing = {
+            "schema_version": 1,
+            "username": "Rinlean",
+            "generated_at": "2026-12-27T05:58:42Z",
+            "totals": {"repos": 1, "commits": 38, "pulls": 5, "stars": 0},
+            "repos": [
+                {
+                    "name": "Rinlean",
+                    "full_name": "Rinlean/Rinlean",
+                    "stars": 0,
+                    "commits": 38,
+                    "fork": False,
+                    "pushed_at": "2026-12-27T01:37:52Z",
+                }
+            ],
+            "languages": {"by_repo": {"Python": 1}, "by_commit": {"Python": 38}},
+            "history": {"start_label": "Dec 2025", "end_label": "Dec 2026", "total": 38, "peak": 5, "weeks": []},
+        }
+        fetched = {
+            **existing,
+            "generated_at": "2026-12-28T06:55:11Z",
+            "repos": [{**existing["repos"][0], "pushed_at": "2026-12-28T06:55:40Z"}],
+        }
+        with tempfile.TemporaryDirectory() as tmpdir:
+            stats_path = Path(tmpdir) / "stats.json"
+            original_text = json.dumps(existing, indent=2) + "\n"
+            stats_path.write_text(original_text, encoding="utf-8", newline="\n")
+            with mock.patch.object(profile_stats, "fetch_stats_payload", return_value=fetched):
+                profile_stats.main(["--fetch-only", "--stats-out", str(stats_path)])
+            self.assertEqual(stats_path.read_text(encoding="utf-8"), original_text)
+
 
 if __name__ == "__main__":
     unittest.main()
