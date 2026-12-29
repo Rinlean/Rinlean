@@ -107,6 +107,7 @@ export async function buildMeadowScene(
   scene.updateMatrixWorld(true);
 
   function update(t = 0, reducedMotion = false) {
+    grimoires.update?.(t, reducedMotion);
     landmarks.update?.(t, reducedMotion);
     flora.update?.(t, reducedMotion);
     ambiance.update?.(t, reducedMotion);

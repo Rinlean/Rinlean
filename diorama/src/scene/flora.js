@@ -90,16 +90,28 @@ function makeStamenGeometry() {
   return geom;
 }
 
+function pushColoredTri(positions, normals, colors, a, b, c, ca, cb, cc) {
+  pushTri(positions, normals, a, b, c);
+  colors.push(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2], cc[0], cc[1], cc[2]);
+}
+
 function makeGrassTuftGeometry() {
   const positions = [];
   const normals = [];
+  const colors = [];
+
+  // 5 graceful arching meadow blades with darker grounded base -> lighter moonlit tip
   const blades = [
-    { angle: 0.0, lean: 0.055, height: 0.16, width: 0.016 },
-    { angle: 1.25, lean: 0.062, height: 0.135, width: 0.015 },
-    { angle: 2.55, lean: 0.052, height: 0.15, width: 0.016 },
-    { angle: 3.85, lean: 0.066, height: 0.125, width: 0.014 },
-    { angle: 5.10, lean: 0.048, height: 0.145, width: 0.015 },
+    { angle: 0.05, lean: 0.062, height: 0.155, width: 0.017, r0: 0.011 },
+    { angle: 1.28, lean: 0.070, height: 0.130, width: 0.016, r0: 0.012 },
+    { angle: 2.54, lean: 0.058, height: 0.150, width: 0.017, r0: 0.010 },
+    { angle: 3.82, lean: 0.072, height: 0.122, width: 0.015, r0: 0.013 },
+    { angle: 5.08, lean: 0.055, height: 0.142, width: 0.016, r0: 0.011 },
   ];
+
+  const cBase = [0.68, 0.74, 0.72];
+  const cMid = [0.92, 0.96, 0.92];
+  const cTip = [1.14, 1.18, 1.08];
 
   for (const b of blades) {
     const cos = Math.cos(b.angle);
@@ -107,20 +119,27 @@ function makeGrassTuftGeometry() {
     const px = -sin * b.width;
     const pz = cos * b.width;
 
-    const bL = [cos * 0.01 + px, 0, sin * 0.01 + pz];
-    const bR = [cos * 0.01 - px, 0, sin * 0.01 - pz];
-    const mL = [cos * (b.lean * 0.48) + px * 0.55, b.height * 0.55, sin * (b.lean * 0.48) + pz * 0.55];
-    const mR = [cos * (b.lean * 0.48) - px * 0.55, b.height * 0.55, sin * (b.lean * 0.48) - pz * 0.55];
-    const tip = [cos * b.lean, b.height, sin * b.lean];
+    const bL = [cos * b.r0 + px, 0, sin * b.r0 + pz];
+    const bR = [cos * b.r0 - px, 0, sin * b.r0 - pz];
+    const mR1 = b.r0 + b.lean * 0.34;
+    const mL = [cos * mR1 + px * 0.62, b.height * 0.46, sin * mR1 + pz * 0.62];
+    const mR = [cos * mR1 - px * 0.62, b.height * 0.46, sin * mR1 - pz * 0.62];
+    const uR1 = b.r0 + b.lean * 0.72;
+    const uL = [cos * uR1 + px * 0.28, b.height * 0.80, sin * uR1 + pz * 0.28];
+    const uR = [cos * uR1 - px * 0.28, b.height * 0.80, sin * uR1 - pz * 0.28];
+    const tip = [cos * (b.r0 + b.lean), b.height, sin * (b.r0 + b.lean)];
 
-    pushTri(positions, normals, bL, bR, mR);
-    pushTri(positions, normals, bL, mR, mL);
-    pushTri(positions, normals, mL, mR, tip);
+    pushColoredTri(positions, normals, colors, bL, bR, mR, cBase, cBase, cMid);
+    pushColoredTri(positions, normals, colors, bL, mR, mL, cBase, cMid, cMid);
+    pushColoredTri(positions, normals, colors, mL, mR, uR, cMid, cMid, cTip);
+    pushColoredTri(positions, normals, colors, mL, uR, uL, cMid, cTip, cTip);
+    pushColoredTri(positions, normals, colors, uL, uR, tip, cTip, cTip, cTip);
   }
 
   const geom = new THREE.BufferGeometry();
   geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geom.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   return geom;
 }
 
@@ -225,6 +244,7 @@ export function buildFlora(look, layout) {
   if (tufts.length > 0) {
     const tuftGeom = makeGrassTuftGeometry();
     const darkTufts = [];
+    const midTufts = [];
     const lightTufts = [];
     for (let i = 0; i < tufts.length; i++) {
       const t = tufts[i];
@@ -236,14 +256,17 @@ export function buildFlora(look, layout) {
         yaw: t.yaw,
         phase: (i * 0.91) % (Math.PI * 2),
       };
-      if (i % 2 === 0) darkTufts.push(rec);
-      else lightTufts.push(rec);
+      if (t.tone === 'dark' || (!t.tone && i % 3 === 0)) darkTufts.push(rec);
+      else if (t.tone === 'light' || (!t.tone && i % 3 === 2)) lightTufts.push(rec);
+      else midTufts.push(rec);
     }
 
-    const darkTuftMat = look.toon(0x3f5d54, { outline: false, side: THREE.DoubleSide });
-    const lightTuftMat = look.toon(0x587b69, { outline: false, side: THREE.DoubleSide });
+    const darkTuftMat = look.toon(0x3e5d53, { outline: false, side: THREE.DoubleSide, vertexColors: true });
+    const midTuftMat = look.toon(0x527664, { outline: false, side: THREE.DoubleSide, vertexColors: true });
+    const lightTuftMat = look.toon(0x698f76, { outline: false, side: THREE.DoubleSide, vertexColors: true });
 
     populateInstanced(tuftGeom, darkTuftMat, darkTufts, 'grass-tufts-dark');
+    populateInstanced(tuftGeom, midTuftMat, midTufts, 'grass-tufts-mid');
     populateInstanced(tuftGeom, lightTuftMat, lightTufts, 'grass-tufts-light');
   }
 

@@ -39,6 +39,7 @@ function getLanguageColor(language) {
 function getRepoData(entry, username) {
   const repo = entry?.repo;
   if (repo && typeof repo === 'object') {
+    const commits = Number.isFinite(Number(repo.commits)) ? Math.max(0, Number(repo.commits)) : 0;
     return {
       name: repo.name || entry.id || 'Repository',
       description:
@@ -47,6 +48,8 @@ function getRepoData(entry, username) {
           : 'Public repository',
       language: repo.language || null,
       stars: Number.isFinite(Number(repo.stars)) ? Number(repo.stars) : 0,
+      commits,
+      pushedAt: typeof repo.pushed_at === 'string' ? repo.pushed_at : '',
       url: safeHttpUrl(repo.url) || `https://github.com/${encodeURIComponent(username)}`,
       homepage: safeHttpUrl(repo.homepage),
     };
@@ -56,9 +59,16 @@ function getRepoData(entry, username) {
     description: 'Public repository',
     language: null,
     stars: 0,
+    commits: 0,
+    pushedAt: '',
     url: `https://github.com/${encodeURIComponent(username)}`,
     homepage: null,
   };
+}
+
+function formatCommits(count) {
+  const n = Math.max(0, Number(count) || 0);
+  return `${n.toLocaleString()} ${n === 1 ? 'commit' : 'commits'}`;
 }
 
 function createEl(tag, className, text) {
@@ -87,6 +97,7 @@ export function createInspector({
   grimoires,
   stats,
   onResetView,
+  onFocusBook,
   rootEl,
 }) {
   const bookEntries = Array.isArray(grimoires?.bookEntries) ? grimoires.bookEntries : [];
@@ -123,12 +134,21 @@ export function createInspector({
   profileLink.target = '_blank';
   profileLink.rel = 'noopener noreferrer';
   titleRow.append(titleEl, profileLink);
-  const hintEl = createEl('p', 'hud-hint', 'Drag to orbit · Click a grimoire');
+  const hintEl = createEl('p', 'hud-hint', 'Drag to orbit · Click a grimoire or browse the list');
   headerEl.append(titleRow, hintEl);
 
-  // 2. Top-right minimal toolbar & collapsible Stats drawer
+  // 2. Top-right minimal toolbar & collapsible Grimoires / Stats drawers
   const toolbarEl = createEl('div', 'hud-toolbar');
   const toolbarRow = createEl('div', 'toolbar-row');
+
+  const grimoiresBtn = createEl('button', 'hud-btn');
+  grimoiresBtn.type = 'button';
+  grimoiresBtn.setAttribute('aria-expanded', 'false');
+  grimoiresBtn.setAttribute('aria-controls', 'meadow-grimoires-panel');
+  grimoiresBtn.title = 'Browse repositories (G)';
+  grimoiresBtn.append(`Grimoires · ${bookEntries.length}`);
+  const grimoiresKbd = createEl('kbd', 'hud-kbd', 'G');
+  grimoiresBtn.appendChild(grimoiresKbd);
 
   const resetBtn = createEl('button', 'hud-btn');
   resetBtn.type = 'button';
@@ -143,7 +163,121 @@ export function createInspector({
   statsBtn.setAttribute('aria-expanded', 'false');
   statsBtn.setAttribute('aria-controls', 'meadow-stats-panel');
 
-  toolbarRow.append(resetBtn, statsBtn);
+  toolbarRow.append(grimoiresBtn, resetBtn, statsBtn);
+
+  // Collapsible Grimoires selector drawer
+  const grimoiresPanel = createEl('section', 'grimoires-panel');
+  grimoiresPanel.id = 'meadow-grimoires-panel';
+  grimoiresPanel.setAttribute('aria-label', 'Repository selector');
+  grimoiresPanel.hidden = true;
+
+  const grimoiresHeader = createEl('div', 'grimoires-header');
+  const grimoiresTitle = createEl('span', 'grimoires-title', 'Grimoires');
+  const sortGroup = createEl('div', 'grimoire-sort-group');
+  const sortCommitsBtn = createEl('button', 'grimoire-sort-btn is-active', 'Commits');
+  sortCommitsBtn.type = 'button';
+  sortCommitsBtn.setAttribute('aria-pressed', 'true');
+  const sortRecentBtn = createEl('button', 'grimoire-sort-btn', 'Recent');
+  sortRecentBtn.type = 'button';
+  sortRecentBtn.setAttribute('aria-pressed', 'false');
+  sortGroup.append(sortCommitsBtn, sortRecentBtn);
+  grimoiresHeader.append(grimoiresTitle, sortGroup);
+
+  const grimoireListEl = createEl('ul', 'grimoire-list');
+  grimoiresPanel.append(grimoiresHeader, grimoireListEl);
+
+  let sortMode = 'commits';
+  const drawerRowButtons = new Map();
+
+  function setDrawerHover(idx) {
+    if (hoveredIndex === idx) return;
+    if (hoveredIndex !== -1) {
+      bookEntries[hoveredIndex]?.setHover?.(false);
+    }
+    hoveredIndex = idx;
+    if (hoveredIndex !== -1) {
+      bookEntries[hoveredIndex]?.setHover?.(true);
+    }
+  }
+
+  function renderGrimoireList() {
+    grimoireListEl.textContent = '';
+    drawerRowButtons.clear();
+
+    const indexed = bookEntries.map((entry, idx) => ({
+      idx,
+      data: getRepoData(entry, username),
+    }));
+
+    indexed.sort((a, b) => {
+      if (sortMode === 'recent') {
+        const cmp = (b.data.pushedAt || '').localeCompare(a.data.pushedAt || '');
+        if (cmp !== 0) return cmp;
+      }
+      return (b.data.commits - a.data.commits) || a.data.name.localeCompare(b.data.name);
+    });
+
+    for (const { idx, data } of indexed) {
+      const li = createEl('li', 'grimoire-item');
+      const rowBtn = createEl('button', 'grimoire-row');
+      rowBtn.type = 'button';
+      rowBtn.dataset.bookIndex = String(idx);
+      if (idx === selectedIndex) {
+        rowBtn.classList.add('is-selected');
+        rowBtn.setAttribute('aria-current', 'true');
+      }
+
+      const left = createEl('span', 'grimoire-row-left');
+      const dot = createEl('span', 'lang-dot');
+      dot.style.backgroundColor = getLanguageColor(data.language);
+      dot.setAttribute('aria-hidden', 'true');
+      const nameSpan = createEl('span', 'grimoire-row-name', data.name);
+      left.append(dot, nameSpan);
+
+      const right = createEl('span', 'grimoire-row-meta');
+      const commitsSpan = createEl('span', 'grimoire-row-commits', `${data.commits.toLocaleString()}c`);
+      commitsSpan.title = formatCommits(data.commits);
+      right.appendChild(commitsSpan);
+      if (data.stars > 0) {
+        const starSpan = createEl('span', 'grimoire-row-stars', `★${data.stars}`);
+        right.appendChild(starSpan);
+      }
+
+      rowBtn.append(left, right);
+      rowBtn.addEventListener('pointerenter', () => setDrawerHover(idx));
+      rowBtn.addEventListener('pointerleave', () => {
+        if (hoveredIndex === idx) setDrawerHover(-1);
+      });
+      rowBtn.addEventListener('focus', () => setDrawerHover(idx));
+      rowBtn.addEventListener('blur', () => {
+        if (hoveredIndex === idx) setDrawerHover(-1);
+      });
+      rowBtn.addEventListener('click', () => {
+        selectIndex(idx);
+      });
+
+      drawerRowButtons.set(idx, rowBtn);
+      li.appendChild(rowBtn);
+      grimoireListEl.appendChild(li);
+    }
+  }
+
+  function syncDrawerSelection() {
+    for (const [idx, btn] of drawerRowButtons.entries()) {
+      const active = idx === selectedIndex;
+      btn.classList.toggle('is-selected', active);
+      if (active) {
+        btn.setAttribute('aria-current', 'true');
+        if (!grimoiresPanel.hidden) {
+          btn.scrollIntoView({ block: 'nearest' });
+        }
+      } else {
+        btn.removeAttribute('aria-current');
+      }
+    }
+  }
+
+  renderGrimoireList();
 
   const statsPanel = createEl('section', 'stats-panel');
   statsPanel.id = 'meadow-stats-panel';
@@ -185,7 +319,7 @@ export function createInspector({
     statsPanel.appendChild(langSection);
   }
 
-  toolbarEl.append(toolbarRow, statsPanel);
+  toolbarEl.append(toolbarRow, grimoiresPanel, statsPanel);
 
   // 3. Accessible screen-reader / Tab-cyclable list of grimoires
   const srBookNav = createEl('nav', 'sr-only');
@@ -231,8 +365,9 @@ export function createInspector({
   const langLabel = createEl('span');
   langBadge.append(langDot, langLabel);
 
+  const commitsEl = createEl('span', 'repo-commits');
   const starsEl = createEl('span', 'repo-stars');
-  repoMeta.append(langBadge, starsEl);
+  repoMeta.append(langBadge, commitsEl, starsEl);
 
   const descEl = createEl('p', 'repo-description');
 
@@ -326,6 +461,7 @@ export function createInspector({
       langBadge.hidden = true;
     }
 
+    commitsEl.textContent = formatCommits(data.commits);
     starsEl.textContent = `★ ${data.stars.toLocaleString()}`;
     descEl.textContent = data.description;
     githubLink.href = data.url;
@@ -359,6 +495,8 @@ export function createInspector({
     selectedIndex = normalized;
     bookEntries[selectedIndex]?.setSelected?.(true);
     renderCard(selectedIndex);
+    syncDrawerSelection();
+    onFocusBook?.(bookEntries[selectedIndex]);
   }
 
   function clearSelection() {
@@ -367,6 +505,8 @@ export function createInspector({
       selectedIndex = -1;
     }
     cardEl.hidden = true;
+    syncDrawerSelection();
+    onFocusBook?.(null);
   }
 
   function stepSelection(delta) {
@@ -420,7 +560,8 @@ export function createInspector({
       }
       canvas.style.cursor = 'pointer';
       const data = getRepoData(bookEntries[hitIdx], username);
-      updateTooltip(e.clientX, e.clientY, data.name);
+      const label = data.commits > 0 ? `${data.name} · ${formatCommits(data.commits)}` : data.name;
+      updateTooltip(e.clientX, e.clientY, label);
     } else {
       clearHover();
     }
@@ -465,14 +606,55 @@ export function createInspector({
     clearHover();
   }
 
+  function setGrimoiresOpen(open) {
+    grimoiresPanel.hidden = !open;
+    grimoiresBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      statsPanel.hidden = true;
+      statsBtn.setAttribute('aria-expanded', 'false');
+      syncDrawerSelection();
+    }
+  }
+
+  function setStatsOpen(open) {
+    statsPanel.hidden = !open;
+    statsBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      grimoiresPanel.hidden = true;
+      grimoiresBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function onGrimoiresToggle() {
+    setGrimoiresOpen(grimoiresPanel.hidden);
+  }
+
+  function onSortCommits() {
+    if (sortMode === 'commits') return;
+    sortMode = 'commits';
+    sortCommitsBtn.classList.add('is-active');
+    sortCommitsBtn.setAttribute('aria-pressed', 'true');
+    sortRecentBtn.classList.remove('is-active');
+    sortRecentBtn.setAttribute('aria-pressed', 'false');
+    renderGrimoireList();
+  }
+
+  function onSortRecent() {
+    if (sortMode === 'recent') return;
+    sortMode = 'recent';
+    sortRecentBtn.classList.add('is-active');
+    sortRecentBtn.setAttribute('aria-pressed', 'true');
+    sortCommitsBtn.classList.remove('is-active');
+    sortCommitsBtn.setAttribute('aria-pressed', 'false');
+    renderGrimoireList();
+  }
+
   function onResetClick() {
     onResetView?.();
   }
 
   function onStatsToggle() {
-    const nextOpen = statsPanel.hidden;
-    statsPanel.hidden = !nextOpen;
-    statsBtn.setAttribute('aria-expanded', String(nextOpen));
+    setStatsOpen(statsPanel.hidden);
   }
 
   function onCloseClick() {
@@ -504,11 +686,19 @@ export function createInspector({
       if (selectedIndex !== -1) {
         e.preventDefault();
         clearSelection();
+      } else if (!grimoiresPanel.hidden) {
+        e.preventDefault();
+        setGrimoiresOpen(false);
       } else if (!statsPanel.hidden) {
         e.preventDefault();
-        statsPanel.hidden = true;
-        statsBtn.setAttribute('aria-expanded', 'false');
+        setStatsOpen(false);
       }
+      return;
+    }
+
+    if (e.key === 'g' || e.key === 'G') {
+      e.preventDefault();
+      onGrimoiresToggle();
       return;
     }
 
@@ -546,6 +736,9 @@ export function createInspector({
   canvas.addEventListener('pointercancel', onPointerCancel);
   controls?.addEventListener?.('start', clearHover);
 
+  grimoiresBtn.addEventListener('click', onGrimoiresToggle);
+  sortCommitsBtn.addEventListener('click', onSortCommits);
+  sortRecentBtn.addEventListener('click', onSortRecent);
   resetBtn.addEventListener('click', onResetClick);
   statsBtn.addEventListener('click', onStatsToggle);
   closeBtn.addEventListener('click', onCloseClick);
@@ -565,6 +758,9 @@ export function createInspector({
     canvas.removeEventListener('pointercancel', onPointerCancel);
     controls?.removeEventListener?.('start', clearHover);
 
+    grimoiresBtn.removeEventListener('click', onGrimoiresToggle);
+    sortCommitsBtn.removeEventListener('click', onSortCommits);
+    sortRecentBtn.removeEventListener('click', onSortRecent);
     resetBtn.removeEventListener('click', onResetClick);
     statsBtn.removeEventListener('click', onStatsToggle);
     closeBtn.removeEventListener('click', onCloseClick);

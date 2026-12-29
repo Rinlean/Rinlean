@@ -14,22 +14,38 @@ export const TREE_SITE = Object.freeze([0.85, 0.86]);
 export const SAPLING_SITE = Object.freeze([0.15, 0.91]);
 export const SAPLING_COMMIT_THRESHOLD = 4500;
 
+export const SHELF_SITE = Object.freeze({
+  u: 0.56,
+  v: 0.59,
+  yaw: 0.56, // ~32 deg: faces hero camera (azimuth 38 deg) & stepping-stone trail entrance
+  width: 2.96,
+  innerWidth: 2.46,
+  depth: 0.72,
+  height: 2.02,
+  shelves: Object.freeze([
+    Object.freeze({ index: 0, y: 0.22, minX: -1.16, maxX: 1.16 }), // bottom full shelf (clearance 0.62)
+    Object.freeze({ index: 1, y: 0.90, minX: -1.16, maxX: 1.16 }), // middle eye-level full shelf (clearance 0.62)
+    Object.freeze({ index: 2, y: 1.56, minX: -1.16, maxX: 0.44 }), // top broken shelf (intact left/center)
+  ]),
+});
+
+// Overflow floor stack sites beside the shelf (1:1 same book scale as shelf books)
 export const GRIMOIRE_SITES = Object.freeze([
-  Object.freeze([0.60, 0.42, 0.60, 14, 0]),
-  Object.freeze([0.75, 0.61, 0.47, 14, 3]),
-  Object.freeze([0.78, 0.24, 0.39, 12, 1]),
-  Object.freeze([0.28, 0.73, 0.40, 12, 4]),
-  Object.freeze([0.50, 0.75, 0.41, 12, 2]),
-  Object.freeze([0.43, 0.44, 0.38, 12, 5]),
+  Object.freeze([0.78, 0.45, 1.0, 14, 0]),
+  Object.freeze([0.36, 0.52, 1.0, 14, 3]),
+  Object.freeze([0.74, 0.28, 1.0, 12, 1]),
+  Object.freeze([0.30, 0.72, 1.0, 12, 4]),
+  Object.freeze([0.52, 0.80, 1.0, 12, 2]),
+  Object.freeze([0.44, 0.36, 1.0, 12, 5]),
 ]);
 
 export const LANTERN_SITES = Object.freeze([
-  Object.freeze([0.57, 0.32, 20]),
-  Object.freeze([0.34, 0.17, 50]),
-  Object.freeze([0.19, 0.08, 95]),
-  Object.freeze([0.21, 0.56, 145]),
-  Object.freeze([0.46, 0.26, 210]),
-  Object.freeze([0.74, 0.75, 290]),
+  Object.freeze([0.41, 0.39, 20]),
+  Object.freeze([0.35, 0.21, 50]),
+  Object.freeze([0.16, 0.12, 95]),
+  Object.freeze([0.25, 0.52, 145]),
+  Object.freeze([0.56, 0.34, 210]),
+  Object.freeze([0.76, 0.72, 290]),
 ]);
 
 export const RIM_SHRUB_SITES = Object.freeze([
@@ -41,11 +57,12 @@ export const RIM_SHRUB_SITES = Object.freeze([
   Object.freeze([0.95, 0.60, 0.82, 8500]),
 ]);
 
+// Main stepping-stone trail curves gracefully from front-left directly to the library shelf front step
 export const TRAIL = Object.freeze([
-  Object.freeze([0.28, 0.0]),
-  Object.freeze([0.06, 0.42]),
-  Object.freeze([0.50, 0.03]),
-  Object.freeze([0.63, 0.37]),
+  Object.freeze([0.24, 0.0]),
+  Object.freeze([0.10, 0.36]),
+  Object.freeze([0.52, 0.26]),
+  Object.freeze([0.59, 0.535]),
 ]);
 
 export const RUIN_TRAIL = Object.freeze([
@@ -140,85 +157,331 @@ function bezierPoints(curve, steps) {
   return points;
 }
 
+function computeBookSizeFactor(repo, maxCommits) {
+  if (!repo || typeof repo !== 'object') return 0.35;
+  const commits = Math.max(0, Number(repo.commits) || 0);
+  const absT = Math.min(1, Math.log1p(commits) / Math.log1p(250));
+  const relT = maxCommits > 0 ? Math.log1p(commits) / Math.log1p(maxCommits) : 0.35;
+  return Math.max(0, Math.min(1, 0.45 * absT + 0.55 * relT));
+}
+
+function computeBookDimensions(sizeT, thicknessScale = 1.0) {
+  // Unified 1:1 physical book dimensions shared by both upright shelf books and flat floor stacks:
+  // - length: upright height on shelf / long spine width when lying flat
+  // - depth: front-to-back page depth
+  // - thickness: spine thickness on shelf / vertical height when lying flat
+  return {
+    length: 0.42 + 0.18 * sizeT,
+    depth: 0.38 + 0.12 * sizeT,
+    thickness: (0.11 + 0.115 * sizeT) * thicknessScale,
+  };
+}
+
 function buildGrimoireStacksAndBooks(repoCount, repoList) {
+  const maxCapacity = 76;
+  const totalBooks = Math.min(Math.max(0, repoCount), maxCapacity);
+  if (totalBooks <= 0) {
+    return { stacks: [], books: [], shelf: null };
+  }
+
+  let maxCommits = 0;
+  for (let i = 0; i < Math.min(totalBooks, repoList.length); i++) {
+    const c = Math.max(0, Number(repoList[i]?.commits) || 0);
+    if (c > maxCommits) maxCommits = c;
+  }
+
+  // Sort by commits descending so major tomes take prime eye-level shelf spots
+  const items = [];
+  for (let i = 0; i < totalBooks; i++) {
+    const repo = i < repoList.length ? repoList[i] : null;
+    const commits = repo ? Math.max(0, Number(repo.commits) || 0) : -1;
+    items.push({
+      originalIndex: i,
+      repo,
+      commits,
+      sizeT: computeBookSizeFactor(repo, maxCommits),
+    });
+  }
+  items.sort((a, b) => (b.commits - a.commits) || (a.originalIndex - b.originalIndex));
+
+  const shelfCenter = uvToWorld(SHELF_SITE.u, SHELF_SITE.v, 0);
+  const cosY = Math.cos(SHELF_SITE.yaw);
+  const sinY = Math.sin(SHELF_SITE.yaw);
+
+  // Shelf world-space AABB footprint in (u, v) for flower/tuft/butterfly clearance
+  const halfSpanX = (Math.abs(cosY) * (SHELF_SITE.width * 0.56) + Math.abs(sinY) * (SHELF_SITE.depth * 0.68)) / SLAB.width + 0.025;
+  const halfSpanZ = (Math.abs(sinY) * (SHELF_SITE.width * 0.56) + Math.abs(cosY) * (SHELF_SITE.depth * 0.68)) / SLAB.depth + 0.025;
+  const shelfFootprint = {
+    uMin: SHELF_SITE.u - halfSpanX,
+    uMax: SHELF_SITE.u + halfSpanX,
+    vMin: SHELF_SITE.v - halfSpanZ,
+    vMax: SHELF_SITE.v + halfSpanZ,
+  };
+
+  // Place books onto the 3 shelves (middle eye-level shelf first, then bottom, then broken top shelf)
+  const thicknessScale = totalBooks > 24 ? Math.max(0.76, 1 - (totalBooks - 24) * 0.013) : 1.0;
+  const gap = totalBooks > 22 ? 0.015 : 0.024;
+  const shelfOrder = [SHELF_SITE.shelves[1], SHELF_SITE.shelves[0], SHELF_SITE.shelves[2]];
+
+  const shelfRows = new Map(SHELF_SITE.shelves.map((s) => [s.index, []]));
+  const overflowItems = [];
+  const targetPerRow = totalBooks <= 14 ? Math.ceil(totalBooks / 2) : Infinity;
+
+  let rowCursor = 0;
+  const rowUsedX = new Map(SHELF_SITE.shelves.map((s) => [s.index, 0]));
+
+  for (const item of items) {
+    const dims = computeBookDimensions(item.sizeT, thicknessScale);
+    let placed = false;
+
+    for (let pass = 0; pass < shelfOrder.length; pass++) {
+      const shelfDef = shelfOrder[(rowCursor + pass) % shelfOrder.length];
+      const row = shelfRows.get(shelfDef.index);
+      const span = shelfDef.maxX - shelfDef.minX;
+      const used = rowUsedX.get(shelfDef.index);
+      const nextUsed = used + (row.length > 0 ? gap : 0) + dims.thickness;
+
+      if (nextUsed <= span && (row.length < targetPerRow || pass === shelfOrder.length - 1)) {
+        row.push({ item, dims });
+        rowUsedX.set(shelfDef.index, nextUsed);
+        if (totalBooks <= 14) {
+          rowCursor = (rowCursor + 1) % 2;
+        }
+        placed = true;
+        break;
+      }
+    }
+
+    if (!placed) {
+      overflowItems.push(item);
+    }
+  }
+
   const stacks = [];
   const books = [];
-  let remaining = repoCount;
   let globalBookIndex = 0;
 
-  for (let stackIndex = 0; stackIndex < GRIMOIRE_SITES.length; stackIndex++) {
-    if (remaining <= 0) break;
-    const [su, sv, scale, capacity, offset] = GRIMOIRE_SITES[stackIndex];
-    const count = Math.min(capacity, remaining);
-    const rel = scale / 0.60;
-    const bookWidth = 1.16 * rel;
-    const bookHeight = 0.115 * rel;
-    const bookDepth = 0.84 * rel;
-    const stackCenter = uvToWorld(su, sv, 0);
+  // Build upright shelf books (stackIndex = 0 represents the library shelf)
+  let shelfBookCount = 0;
+  const rowEndX = {};
+  for (const shelfDef of SHELF_SITE.shelves) {
+    const row = shelfRows.get(shelfDef.index);
+    if (!row || row.length === 0) {
+      rowEndX[shelfDef.index] = null;
+      continue;
+    }
 
-    const halfU = (bookWidth * 0.62) / SLAB.width + 0.022;
-    const halfV = (bookDepth * 0.55) / SLAB.depth + 0.018;
-    const footprint = {
-      uMin: su - halfU,
-      uMax: su + halfU,
-      vMin: sv - halfV,
-      vMax: sv + halfV,
-    };
+    const totalRowW = rowUsedX.get(shelfDef.index);
+    const span = shelfDef.maxX - shelfDef.minX;
+    const freeSpace = Math.max(0, span - totalRowW);
+    const startOffset = shelfDef.index === 2
+      ? 0.05
+      : Math.min(0.18, Math.max(0.03, freeSpace * 0.16));
+    let cursorX = shelfDef.minX + startOffset;
 
-    stacks.push({
-      stackIndex,
-      u: su,
-      v: sv,
-      x: stackCenter.x,
-      z: stackCenter.z,
-      scale,
-      capacity,
-      count,
-      offset,
-      bookWidth,
-      bookHeight,
-      bookDepth,
-      footprint,
-    });
+    // When a shelf has breathing room, split into 2 casual lived-in clusters with a small gap
+    const splitAfter = row.length >= 4 && freeSpace > 0.36 ? Math.floor(row.length * 0.55) : -1;
+    const clusterGap = splitAfter >= 0 ? Math.min(0.22, freeSpace * 0.24) : 0;
 
-    for (let slotIndex = 0; slotIndex < count; slotIndex++) {
-      const shiftVal = BOOK_SHIFTS[(slotIndex + offset) % BOOK_SHIFTS.length];
-      const dx = shiftVal * 0.014 * scale;
-      const dz = (((slotIndex * 19 + offset * 7) % 5) - 2) * 0.012 * scale;
-      const x = stackCenter.x + dx;
-      const z = stackCenter.z + dz;
-      const y = slotIndex * bookHeight;
-      const { u, v } = worldToUv(x, z);
-      const yaw = (((slotIndex * 37 + offset * 17) % 13) - 6) * 0.025;
-      const colorIndex = (slotIndex + offset) % 6;
-      const repo = globalBookIndex < repoList.length ? repoList[globalBookIndex] : null;
+    for (let i = 0; i < row.length; i++) {
+      const { item, dims } = row[i];
+      const localX = cursorX + dims.thickness * 0.5;
+      // Lived-in front-to-back depth stagger + subtle yaw variety so spines aren't ruler-straight
+      const localZ = 0.05 + (((i * 23 + shelfDef.index * 13) % 7) - 3) * 0.015 + (dims.depth - 0.44) * 0.38;
+      const localY = shelfDef.y;
+      const bookYawJitter = (((i * 19 + shelfDef.index * 7) % 5) - 2) * 0.022;
+
+      // Casual leaning end-books on cluster ends or open shelf ends
+      const isClusterEnd = i === splitAfter && clusterGap > 0.10;
+      const isLooseEnd = i === row.length - 1 && (shelfDef.maxX - (cursorX + dims.thickness)) > 0.16 && row.length >= 2;
+      const leanZ = isLooseEnd ? -0.16 : (isClusterEnd ? -0.12 : 0);
+
+      const worldX = shelfCenter.x + localX * cosY + localZ * sinY;
+      const worldZ = shelfCenter.z - localX * sinY + localZ * cosY;
+      const { u, v } = worldToUv(worldX, worldZ);
+
+      const repo = item.repo;
+      const colorIndex = (globalBookIndex + shelfDef.index * 2) % 6;
       const id = repo?.name ? `book-${globalBookIndex}-${repo.name}` : `book-${globalBookIndex}`;
 
       books.push({
         id,
-        stackIndex,
-        slotIndex,
+        placement: 'shelf',
+        shelfIndex: shelfDef.index,
+        stackIndex: 0,
+        slotIndex: shelfBookCount,
+        isTopOfStack: false,
         u,
         v,
-        x,
-        y,
-        z,
-        yaw,
-        scale,
+        x: worldX,
+        y: localY,
+        z: worldZ,
+        yaw: SHELF_SITE.yaw + bookYawJitter,
+        leanZ,
+        scale: 1,
+        sizeT: item.sizeT,
         colorIndex,
-        bookWidth,
-        bookHeight,
-        bookDepth,
+        bookWidth: dims.thickness,
+        bookHeight: dims.length,
+        bookDepth: dims.depth,
         repo,
       });
 
+      cursorX += dims.thickness + gap + (i === splitAfter ? clusterGap : 0);
+      shelfBookCount += 1;
       globalBookIndex += 1;
     }
-
-    remaining -= capacity;
+    rowEndX[shelfDef.index] = cursorX - gap;
   }
 
-  return { stacks, books };
+  const shelf = {
+    u: SHELF_SITE.u,
+    v: SHELF_SITE.v,
+    x: shelfCenter.x,
+    z: shelfCenter.z,
+    yaw: SHELF_SITE.yaw,
+    width: SHELF_SITE.width,
+    innerWidth: SHELF_SITE.innerWidth,
+    depth: SHELF_SITE.depth,
+    height: SHELF_SITE.height,
+    shelves: SHELF_SITE.shelves,
+    count: shelfBookCount,
+    fillRatio: Math.min(1, totalBooks / 36),
+    rowEndX,
+    footprint: shelfFootprint,
+  };
+
+  stacks.push({
+    kind: 'shelf',
+    stackIndex: 0,
+    u: SHELF_SITE.u,
+    v: SHELF_SITE.v,
+    x: shelfCenter.x,
+    z: shelfCenter.z,
+    scale: 1,
+    capacity: 38,
+    count: shelfBookCount,
+    offset: 0,
+    bookWidth: SHELF_SITE.width,
+    bookHeight: SHELF_SITE.height,
+    bookDepth: SHELF_SITE.depth,
+    totalHeight: SHELF_SITE.height,
+    footprint: shelfFootprint,
+  });
+
+  // Overflow floor stacks beside the shelf using the EXACT SAME 1:1 book dimensions!
+  if (overflowItems.length > 0) {
+    const activeFloorStacks = Math.min(
+      GRIMOIRE_SITES.length,
+      Math.max(1, Math.ceil(overflowItems.length / 7))
+    );
+    const buckets = Array.from({ length: activeFloorStacks }, () => []);
+    let cursor = 0;
+    for (const item of overflowItems) {
+      let placed = false;
+      for (let tries = 0; tries < activeFloorStacks; tries++) {
+        const idx = (cursor + tries) % activeFloorStacks;
+        if (buckets[idx].length < GRIMOIRE_SITES[idx][3]) {
+          buckets[idx].push(item);
+          cursor = (idx + 1) % activeFloorStacks;
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) break;
+    }
+
+    for (let fi = 0; fi < activeFloorStacks; fi++) {
+      const bucket = buckets[fi];
+      if (!bucket || bucket.length === 0) continue;
+
+      const [su, sv, scale, capacity, offset] = GRIMOIRE_SITES[fi];
+      const stackIndex = fi + 1;
+      const count = bucket.length;
+      const stackCenter = uvToWorld(su, sv, 0);
+
+      let maxBookWidth = 0;
+      let maxBookDepth = 0;
+      let totalStackHeight = 0;
+
+      for (let slotIndex = 0; slotIndex < count; slotIndex++) {
+        const item = bucket[slotIndex];
+        const dims = computeBookDimensions(item.sizeT, thicknessScale);
+        // Flat book uses the exact same physical dimensions rotated onto its side!
+        const bookWidth = dims.length;
+        const bookHeight = dims.thickness;
+        const bookDepth = dims.depth;
+
+        if (bookWidth > maxBookWidth) maxBookWidth = bookWidth;
+        if (bookDepth > maxBookDepth) maxBookDepth = bookDepth;
+
+        const shiftVal = BOOK_SHIFTS[(slotIndex + offset) % BOOK_SHIFTS.length];
+        const dx = shiftVal * 0.008;
+        const dz = (((slotIndex * 19 + offset * 7) % 5) - 2) * 0.008;
+        const x = stackCenter.x + dx;
+        const z = stackCenter.z + dz;
+        const y = totalStackHeight;
+        totalStackHeight += bookHeight;
+
+        const { u, v } = worldToUv(x, z);
+        const yaw = SHELF_SITE.yaw * 0.5 + (((slotIndex * 37 + offset * 17) % 13) - 6) * 0.035;
+        const colorIndex = (slotIndex + offset) % 6;
+        const repo = item.repo;
+        const id = repo?.name ? `book-${globalBookIndex}-${repo.name}` : `book-${globalBookIndex}`;
+
+        books.push({
+          id,
+          placement: 'stack',
+          stackIndex,
+          slotIndex,
+          isTopOfStack: slotIndex === count - 1,
+          u,
+          v,
+          x,
+          y,
+          z,
+          yaw,
+          leanZ: 0,
+          scale,
+          sizeT: item.sizeT,
+          colorIndex,
+          bookWidth,
+          bookHeight,
+          bookDepth,
+          repo,
+        });
+
+        globalBookIndex += 1;
+      }
+
+      const halfU = (maxBookWidth * 0.65) / SLAB.width + 0.022;
+      const halfV = (maxBookDepth * 0.65) / SLAB.depth + 0.020;
+      stacks.push({
+        kind: 'stack',
+        stackIndex,
+        u: su,
+        v: sv,
+        x: stackCenter.x,
+        z: stackCenter.z,
+        scale,
+        capacity,
+        count,
+        offset,
+        bookWidth: maxBookWidth,
+        bookHeight: totalStackHeight / count,
+        bookDepth: maxBookDepth,
+        totalHeight: totalStackHeight,
+        footprint: {
+          uMin: su - halfU,
+          uMax: su + halfU,
+          vMin: sv - halfV,
+          vMax: sv + halfV,
+        },
+      });
+    }
+  }
+
+  return { stacks, books, shelf };
 }
 
 function buildPathStones(trail, count, totalSlots, reverse, branch) {
@@ -656,7 +919,7 @@ export function computeMeadowLayout(stats) {
   };
   const repoList = Array.isArray(stats?.repos) ? stats.repos : [];
 
-  const { stacks, books } = buildGrimoireStacksAndBooks(totals.repos, repoList);
+  const { stacks, books, shelf } = buildGrimoireStacksAndBooks(totals.repos, repoList);
 
   const mainTrail = bezierPoints(TRAIL, 36);
   const branchTrail = bezierPoints(RUIN_TRAIL, 20);
@@ -697,6 +960,7 @@ export function computeMeadowLayout(stats) {
 
   return {
     totals,
+    shelf,
     stacks,
     books,
     mainTrail,

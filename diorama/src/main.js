@@ -121,14 +121,29 @@ async function init() {
       grimoires: meadow.grimoires,
       stats,
       onResetView: () => cameraRig.resetView(),
+      onFocusBook: (entry) => {
+        if (!entry) {
+          cameraRig.clearFocus();
+          return;
+        }
+        cameraRig.focusPoint({
+          x: entry.baseX ?? entry.group.position.x,
+          y: (entry.baseY ?? entry.group.position.y) + (entry.bookHeight ?? 0.12) * 0.5,
+          z: entry.baseZ ?? entry.group.position.z,
+        });
+      },
       rootEl: hudEl,
     });
 
     const startMs = performance.now();
+    let lastFrameMs = startMs;
     const renderFrame = (nowMs) => {
-      cameraRig.controls.update();
+      const dt = Math.max(0, Math.min(0.1, (nowMs - lastFrameMs) * 0.001));
+      lastFrameMs = nowMs;
+      const isStatic = reducedMotion || frozenTime !== null;
+      cameraRig.update(dt, isStatic);
       const t = frozenTime !== null ? frozenTime : (nowMs - startMs) * 0.001;
-      meadow.update(t, reducedMotion || frozenTime !== null);
+      meadow.update(t, isStatic);
       look.render(meadow.scene, cameraRig.camera);
       rafId = window.requestAnimationFrame(renderFrame);
     };
@@ -207,8 +222,12 @@ async function init() {
           Number(index) >= 0
         ) {
           const idx = ((Math.trunc(Number(index)) % entries.length) + entries.length) % entries.length;
-          entries[idx].setSelected(true);
+          entries[idx].setSelected(true, { immediate: true });
         }
+      }
+      if (frozenTime !== null) {
+        meadow.update(frozenTime, true);
+        cameraRig.update(0, true);
       }
       look.render(meadow.scene, cameraRig.camera);
     },

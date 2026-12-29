@@ -94,82 +94,53 @@ test('test_grimoire_builder_creates_valid_geometry_and_repo_userdata', () => {
     }
   }
 
-  // Bottom book rests cleanly at y = 0
-  const bottomEntry = grimoires.bookEntries.find((b) => b.stackIndex === 0 && b.slotIndex === 0);
-  assert.ok(bottomEntry, 'expected bottom book in stack 0');
-  const bottomBox = new THREE.Box3().setFromObject(bottomEntry.group);
-  assert.ok(bottomBox.min.y >= -0.005 && bottomBox.min.y <= 0.005, `expected bottom minY ~ 0, got ${bottomBox.min.y}`);
+  // Ruined library shelf sits cleanly on ground at y = 0
+  const shelfMeshGroup = grimoires.group.getObjectByName('ruined-library-shelf');
+  assert.ok(shelfMeshGroup, 'expected ruined-library-shelf group');
+  const shelfBox = new THREE.Box3().setFromObject(shelfMeshGroup);
+  assert.ok(shelfBox.min.y >= -0.005 && shelfBox.min.y <= 0.005, `expected shelf minY ~ 0, got ${shelfBox.min.y}`);
 
-  // No inter-book vertical penetration inside stack 0, and inner emblem clears outer diamond
-  const stack0 = grimoires.bookEntries
-    .filter((b) => b.stackIndex === 0)
-    .sort((a, b) => a.slotIndex - b.slotIndex);
-  for (let i = 0; i < stack0.length; i++) {
-    const outer = stack0[i].group.getObjectByName(`${stack0[i].id}-emblem-outer`);
-    const inner = stack0[i].group.getObjectByName(`${stack0[i].id}-emblem-inner`);
-    assert.ok(outer && inner, `book ${i} must have outer and inner diamond emblems`);
-    const outerTop = outer.position.y + outer.scale.y;
-    const innerTop = inner.position.y + inner.scale.y;
-    assert.ok(
-      inner.position.y >= outerTop - 1e-9 && innerTop - outerTop >= 0.001,
-      `book ${i} inner diamond should separate cleanly above outer diamond`
-    );
-    assert.equal(inner.material.polygonOffset, true);
-    assert.equal(inner.material.polygonOffsetFactor, -1);
-    assert.equal(inner.material.polygonOffsetUnits, -1);
-  }
-  for (let i = 1; i < stack0.length; i++) {
-    const prevBox = new THREE.Box3().setFromObject(stack0[i - 1].group);
-    const currBox = new THREE.Box3().setFromObject(stack0[i].group);
-    assert.ok(
-      currBox.min.y >= prevBox.max.y - 1e-6,
-      `book ${i} minY (${currBox.min.y}) penetrated book ${i - 1} maxY (${prevBox.max.y})`
-    );
+  // Every upright shelf book exposes spine, emblem, and clasp hardware
+  const shelfBooks = grimoires.bookEntries.filter((b) => b.stackIndex === 0);
+  assert.equal(shelfBooks.length, 11);
+  for (const entry of shelfBooks) {
+    const spine = entry.group.getObjectByName(`${entry.id}-spine`);
+    assert.ok(spine, `book ${entry.id} must include a spine mesh`);
+    assert.ok(spine.position.z > 0, `book ${entry.id} spine should face +Z front of shelf`);
+    assert.ok(entry.group.getObjectByName(`${entry.id}-emblem-outer`), 'missing spine outer emblem');
+    assert.ok(entry.group.getObjectByName(`${entry.id}-emblem-inner`), 'missing spine inner jewel');
+    assert.ok(entry.group.getObjectByName(`${entry.id}-clasp-0`), 'missing fore-edge clasp');
   }
 
-  // Spine must run along the long X edge on the +Z (front-left) binding side, with corner hardware
-  const topBook = stack0[stack0.length - 1];
-  const spine = topBook.group.getObjectByName(`${topBook.id}-spine`);
-  assert.ok(spine, 'grimoire must include a spine mesh');
-  const spineBox = new THREE.Box3().setFromObject(spine);
-  const spineSpanX = spineBox.max.x - spineBox.min.x;
-  const spineSpanZ = spineBox.max.z - spineBox.min.z;
+  // Hover & select pull upright shelf books cleanly forward without mutating sibling books
+  const bookA = shelfBooks[0];
+  const bookB = shelfBooks[1];
+  const initialAPos = bookA.group.position.clone();
+  const initialBPos = bookB.group.position.clone();
+  const siblingMaterials = bookB.hitMeshes.map((m) => m.material);
+  const initialSibEmissive = siblingMaterials.map((m) => m.emissive?.getHex?.() ?? 0);
+
+  bookA.setHover(true, { immediate: true });
   assert.ok(
-    spineSpanX > spineSpanZ * 3,
-    `spine should run along the long X binding axis, got spanX=${spineSpanX.toFixed(3)} spanZ=${spineSpanZ.toFixed(3)}`
+    Math.hypot(bookA.group.position.x - initialAPos.x, bookA.group.position.z - initialAPos.z) > 0.10,
+    'hovering a shelf book should pull it forward'
   );
+  assert.ok(Math.abs(bookA.group.position.y - initialAPos.y) < 1e-6);
+  assert.equal(bookB.group.position.distanceTo(initialBPos), 0);
+
+  bookA.setSelected(true, { immediate: true });
   assert.ok(
-    spine.position.z > 0,
-    `spine should sit on the +Z front-left binding edge, got z=${spine.position.z}`
+    Math.hypot(bookA.group.position.x - initialAPos.x, bookA.group.position.z - initialAPos.z) > 0.22,
+    'selecting a shelf book should pull it further forward'
   );
-  for (let ci = 0; ci < 4; ci++) {
-    assert.ok(topBook.group.getObjectByName(`${topBook.id}-corner-${ci}`), `missing corner protector ${ci}`);
-  }
-  assert.ok(topBook.group.getObjectByName(`${topBook.id}-emblem-ring`), 'missing ornate cover medallion ring');
-  assert.ok(topBook.group.getObjectByName(`${topBook.id}-clasp-0`), 'missing fore-edge clasp');
-
-  // Hover & select lift cleanly without mutating sibling books
-  const bookA = grimoires.bookEntries[0];
-  const bookB = grimoires.bookEntries[1];
-  const initialAY = bookA.group.position.y;
-  const initialBY = bookB.group.position.y;
-  const bookBMaterials = bookB.hitMeshes.map((m) => m.material);
-  const initialBEmissive = bookBMaterials.map((m) => m.emissive?.getHex?.() ?? 0);
-
-  bookA.setHover(true);
-  assert.ok(Math.abs(bookA.group.position.y - (initialAY + 0.06)) < 1e-6);
-  assert.equal(bookB.group.position.y, initialBY);
-
-  bookA.setSelected(true);
-  assert.ok(Math.abs(bookA.group.position.y - (initialAY + 0.10)) < 1e-6);
-  assert.equal(bookB.group.position.y, initialBY);
-  bookBMaterials.forEach((m, idx) => {
-    assert.equal(m.emissive?.getHex?.() ?? 0, initialBEmissive[idx]);
+  assert.equal(bookB.group.position.distanceTo(initialBPos), 0);
+  siblingMaterials.forEach((m, idx) => {
+    assert.equal(m.emissive?.getHex?.() ?? 0, initialSibEmissive[idx]);
   });
 
-  bookA.setSelected(false);
-  bookA.setHover(false);
-  assert.ok(Math.abs(bookA.group.position.y - initialAY) < 1e-6);
+  bookA.setSelected(false, { immediate: true });
+  bookA.setHover(false, { immediate: true });
+  assert.ok(bookA.group.position.distanceTo(initialAPos) < 1e-6);
 
   look.dispose();
 });

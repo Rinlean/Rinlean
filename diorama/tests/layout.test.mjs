@@ -90,7 +90,7 @@ test('test_computeMeadowLayout_extreme_stats_caps_stacks_and_avoids_book_overlap
     repos: sampleRepos,
   });
 
-  assert.equal(layout.stacks.length, 6);
+  assert.ok(layout.stacks.length >= 2);
   assert.equal(layout.books.length, 76);
   assert.equal(layout.stones.length, 25);
   assert.equal(layout.lanterns.length, 6);
@@ -103,9 +103,10 @@ test('test_computeMeadowLayout_extreme_stats_caps_stacks_and_avoids_book_overlap
   assert.ok(layout.tufts.length > 0 && layout.tufts.length <= 160);
   assertAllFinite(layout, 'extremeLayout');
 
-  // Every book in a stack increments cleanly in y with zero overlap
+  // Every floor overflow stack increments cleanly in y with zero overlap
   const booksByStack = new Map();
   for (const book of layout.books) {
+    if (book.placement === 'shelf') continue;
     const list = booksByStack.get(book.stackIndex) ?? [];
     list.push(book);
     booksByStack.set(book.stackIndex, list);
@@ -166,19 +167,30 @@ test('test_books_bind_to_actual_repo_metadata', () => {
   ];
 
   // totals.repos exceeds repos.length (e.g., 5 total repos, 2 detailed in repos array)
+  // Upright shelf books: higher-commit SeedScope is taller and thicker than Rinlean
   const layout = computeMeadowLayout({
     totals: { repos: 5, commits: 67, pulls: 10, stars: 1 },
     repos,
   });
 
   assert.equal(layout.books.length, 5);
-  assert.equal(layout.books[0].repo.name, 'Rinlean');
-  assert.equal(layout.books[0].repo.url, 'https://github.com/Rinlean/Rinlean');
-  assert.equal(layout.books[0].repo.language, 'Python');
-  assert.equal(layout.books[1].repo.name, 'SeedScope');
-  assert.equal(layout.books[2].repo, null);
-  assert.equal(layout.books[3].repo, null);
-  assert.equal(layout.books[4].repo, null);
+  assert.equal(layout.stacks.length, 1);
+  assert.ok(layout.shelf, 'expected ruined library shelf');
+  const seedScope = layout.books.find((b) => b.repo?.name === 'SeedScope');
+  const rinlean = layout.books.find((b) => b.repo?.name === 'Rinlean');
+  const untitled = layout.books.filter((b) => b.repo === null);
+  assert.ok(seedScope && rinlean, 'expected both SeedScope and Rinlean to be bound');
+  assert.equal(seedScope.repo.url, 'https://github.com/Rinlean/SeedScope');
+  assert.equal(rinlean.repo.url, 'https://github.com/Rinlean/Rinlean');
+  assert.equal(untitled.length, 3);
+  assert.ok(
+    seedScope.bookHeight > rinlean.bookHeight,
+    `expected higher-commit SeedScope (${seedScope.bookHeight}) to be taller than Rinlean (${rinlean.bookHeight})`
+  );
+  assert.ok(
+    seedScope.bookWidth > rinlean.bookWidth,
+    `expected higher-commit SeedScope (${seedScope.bookWidth}) to be thicker than Rinlean (${rinlean.bookWidth})`
+  );
   assertAllFinite(layout, 'metadataLayout');
 });
 

@@ -1,5 +1,139 @@
 import * as THREE from 'three';
-import { SLAB, uvToWorld } from './layout.js';
+import { SLAB, RUIN_SITE, TREE_SITE } from './layout.js';
+
+function createMulberry32(seed) {
+  let state = seed >>> 0;
+  return function next() {
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function normalizeTopDeckUVs(geom, width, depth) {
+  const pos = geom.attributes.position;
+  if (!pos) return;
+  const uvs = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    uvs[i * 2 + 0] = Math.max(0, Math.min(1, x / width + 0.5));
+    uvs[i * 2 + 1] = Math.max(0, Math.min(1, 0.5 - z / depth));
+  }
+  geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+}
+
+/**
+ * Draws a closed organic multi-lobed cel-shaded contour shape on the 2D turf canvas.
+ */
+function traceOrganicContour(ctx, cx, cy, rx, ry, rot, lobes, phase, wobble) {
+  const steps = 48;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.beginPath();
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    const mod =
+      1 +
+      wobble * Math.sin(a * lobes + phase) +
+      wobble * 0.45 * Math.cos(a * (lobes + 2) - phase * 1.3);
+    const x = Math.cos(a) * rx * mod;
+    const y = Math.sin(a) * ry * mod;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.restore();
+}
+
+/**
+ * Generates a deterministic crisp cel-shaded meadow turf texture (1024x1024)
+ * matching the diorama's stroked-toon aesthetic: clean stepped organic contour zones
+ * (no airbrush/watercolor noise, no geometric circle disc) and sparse anime grass marks.
+ * Returns null in headless Node tests.
+ */
+function makeMeadowTurfTexture() {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const rng = createMulberry32(2026);
+  const toCanvas = (u, v) => [u * size, (1 - v) * size];
+
+  // 1. Clean flat base meadow cel color
+  ctx.fillStyle = '#4a685c';
+  ctx.fillRect(0, 0, size, size);
+
+  // 2. Crisp stepped moss-shadow contours tucked around the ruins & oak tree
+  ctx.fillStyle = '#425e54';
+  const [ruinX, ruinY] = toCanvas(RUIN_SITE[0] + 0.05, RUIN_SITE[1] + 0.02);
+  traceOrganicContour(ctx, ruinX, ruinY, size * 0.22, size * 0.20, 0.35, 3, 0.8, 0.14);
+  ctx.fill();
+
+  const [treeX, treeY] = toCanvas(TREE_SITE[0] - 0.02, TREE_SITE[1] - 0.03);
+  traceOrganicContour(ctx, treeX, treeY, size * 0.23, size * 0.19, -0.45, 3, 2.1, 0.13);
+  ctx.fill();
+
+  // Subtle corner contour accents so the slab corners feel grounded
+  const [flX, flY] = toCanvas(0.08, 0.10);
+  traceOrganicContour(ctx, flX, flY, size * 0.16, size * 0.13, 0.5, 3, 1.4, 0.12);
+  ctx.fill();
+
+  // 3. Organic stepped cel-shaded moonlit clearing (replaces the old geometric circle)
+  ctx.fillStyle = '#537364';
+  const [clearX, clearY] = toCanvas(0.64, 0.46);
+  traceOrganicContour(ctx, clearX, clearY, size * 0.27, size * 0.21, -0.32, 3, 0.4, 0.15);
+  ctx.fill();
+
+  const [midX, midY] = toCanvas(0.36, 0.36);
+  traceOrganicContour(ctx, midX, midY, size * 0.16, size * 0.12, 0.42, 3, 2.6, 0.14);
+  ctx.fill();
+
+  // Inner cel highlight band inside the clearing
+  ctx.fillStyle = '#5b7d6c';
+  const [hiX, hiY] = toCanvas(0.67, 0.44);
+  traceOrganicContour(ctx, hiX, hiY, size * 0.15, size * 0.11, -0.25, 3, 1.7, 0.13);
+  ctx.fill();
+
+  // 4. Sparse, crisp stylized anime grass marks (clean 2-3 blade V-clusters, flat cel tones)
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const markCount = 68;
+  for (let i = 0; i < markCount; i++) {
+    const u = 0.06 + 0.88 * rng();
+    const v = 0.06 + 0.88 * rng();
+    const [mx, my] = toCanvas(u, v);
+    const s = 6.5 + rng() * 5.5;
+    const isLight = rng() > 0.45;
+    ctx.strokeStyle = isLight ? '#618573' : '#3d584f';
+    ctx.lineWidth = 2.1;
+
+    // 2 or 3 crisp curved cel grass blades fanning from a shared root
+    const blades = rng() > 0.4 ? 3 : 2;
+    for (let b = 0; b < blades; b++) {
+      const spread = blades === 3 ? (b - 1) * 0.65 : (b === 0 ? -0.45 : 0.45);
+      const h = s * (b === 1 && blades === 3 ? 1.15 : 0.88);
+      ctx.beginPath();
+      ctx.moveTo(mx, my);
+      ctx.quadraticCurveTo(mx + spread * s * 0.55, my - h * 0.55, mx + spread * s, my - h);
+      ctx.stroke();
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 function createRoundedRectShape(width, depth, radius) {
   const hw = width * 0.5;
@@ -142,7 +276,12 @@ export function buildTerrain(look, layout) {
   slabGroup.add(rimMesh);
 
   const topGeom = makeExtrudedSlabTier(SLAB.width, SLAB.depth, topDeckH, 0.18, 0.015, 0.004);
-  const topMat = look.toon(0x4a685c, { outline: false });
+  normalizeTopDeckUVs(topGeom, SLAB.width, SLAB.depth);
+  const turfTexture = makeMeadowTurfTexture();
+  const topMat = look.toon(turfTexture ? 0xffffff : 0x4a685c, {
+    outline: false,
+    ...(turfTexture ? { map: turfTexture } : {}),
+  });
   const topMesh = new THREE.Mesh(topGeom, topMat);
   topMesh.position.y = -topDeckH; // -0.015 .. 0.000
   topMesh.receiveShadow = true;
@@ -151,22 +290,7 @@ export function buildTerrain(look, layout) {
 
   group.add(slabGroup);
 
-  // 2. Soft moonlit ground pool mesh (outline disabled via look.flat)
-  const moonCenter = uvToWorld(0.71, 0.48, 0.004);
-  const poolGeom = new THREE.CircleGeometry(1, 32);
-  poolGeom.rotateX(-Math.PI / 2);
-  const poolMat = look.flat(0x7c97cf, {
-    transparent: true,
-    opacity: 0.14,
-    depthWrite: false,
-  });
-  const poolMesh = new THREE.Mesh(poolGeom, poolMat);
-  poolMesh.position.set(moonCenter.x, moonCenter.y, moonCenter.z);
-  poolMesh.scale.set(1.75, 1, 1.65);
-  poolMesh.name = 'moonlit-ground-pool';
-  group.add(poolMesh);
-
-  // 3. Winding sandy dirt main trail + optional ruin branch ribbon (outline off)
+  // 2. Winding sandy dirt main trail + optional ruin branch ribbon (outline off)
   const trailsGroup = new THREE.Group();
   trailsGroup.name = 'meadow-trails';
 

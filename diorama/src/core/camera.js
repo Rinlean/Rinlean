@@ -75,7 +75,10 @@ export function createCameraRig(canvas, { width, height, interactive = true, sna
     200
   );
 
-  const targetVec = new THREE.Vector3(...preset.target);
+  const defaultTarget = new THREE.Vector3(...preset.target);
+  const targetVec = defaultTarget.clone();
+  let focusTarget = null;
+  let focusActive = false;
 
   const controls = new OrbitControls(camera, canvas);
   controls.enabled = Boolean(interactive);
@@ -89,7 +92,15 @@ export function createCameraRig(canvas, { width, height, interactive = true, sna
   controls.autoRotate = false;
   controls.target.copy(targetVec);
 
+  const onControlStart = () => {
+    focusActive = false;
+  };
+  controls.addEventListener('start', onControlStart);
+
   function setSpherical(azimuthDeg, elevationDeg, distance) {
+    focusActive = false;
+    focusTarget = null;
+    targetVec.copy(defaultTarget);
     const az = azimuthDeg * DEG2RAD;
     const el = elevationDeg * DEG2RAD;
     const cosEl = Math.cos(el);
@@ -101,6 +112,37 @@ export function createCameraRig(canvas, { width, height, interactive = true, sna
     camera.lookAt(targetVec);
     camera.updateMatrixWorld();
     controls.target.copy(targetVec);
+    controls.update();
+  }
+
+  function focusPoint(worldPos, blend = 0.38) {
+    if (!interactive || !worldPos) return;
+    const pt = toVector3(worldPos);
+    focusTarget = defaultTarget.clone().lerp(pt, blend);
+    focusActive = true;
+  }
+
+  function clearFocus() {
+    if (!interactive) return;
+    focusTarget = defaultTarget.clone();
+    focusActive = true;
+  }
+
+  function update(dt = 0.016, reducedMotion = false) {
+    if (focusActive && focusTarget) {
+      if (reducedMotion) {
+        controls.target.copy(focusTarget);
+        focusActive = false;
+      } else {
+        const clampedDt = Math.max(0, Math.min(0.1, Number(dt) || 0.016));
+        const alpha = 1 - Math.exp(-6.5 * clampedDt);
+        controls.target.lerp(focusTarget, alpha);
+        if (controls.target.distanceToSquared(focusTarget) < 1e-5) {
+          controls.target.copy(focusTarget);
+          focusActive = false;
+        }
+      }
+    }
     controls.update();
   }
 
@@ -128,6 +170,7 @@ export function createCameraRig(canvas, { width, height, interactive = true, sna
   }
 
   function dispose() {
+    controls.removeEventListener('start', onControlStart);
     controls.dispose();
   }
 
@@ -137,6 +180,9 @@ export function createCameraRig(canvas, { width, height, interactive = true, sna
     camera,
     controls,
     resetView,
+    focusPoint,
+    clearFocus,
+    update,
     resize,
     setSpherical,
     projectToViewport,
