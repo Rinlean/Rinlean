@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "username": "Rinlean",
-  "generated_at": "2026-12-28T06:55:11Z",
+  "generated_at": "2026-12-29T01:43:29Z",
   "totals": {
-    "repos": 10,
-    "commits": 399,
+    "repos": 11,
+    "commits": 401,
     "pulls": 52,
     "stars": 3
   },
@@ -17,9 +17,9 @@
       "description": "",
       "language": "JavaScript",
       "stars": 0,
-      "commits": 38,
+      "commits": 39,
       "fork": false,
-      "pushed_at": "2026-12-27T05:59:09Z"
+      "pushed_at": "2026-12-29T01:43:17Z"
     },
     {
       "name": "SeedScope",
@@ -31,7 +31,19 @@
       "stars": 2,
       "commits": 156,
       "fork": false,
-      "pushed_at": "2026-12-26T01:59:53Z"
+      "pushed_at": "2026-12-28T12:42:03Z"
+    },
+    {
+      "name": "sheetfit",
+      "full_name": "Rinlean/sheetfit",
+      "url": "https://github.com/Rinlean/sheetfit",
+      "homepage": "",
+      "description": "Local-first photo collage and print-sheet editor with optional two-way Immich integration",
+      "language": "TypeScript",
+      "stars": 0,
+      "commits": 2,
+      "fork": false,
+      "pushed_at": "2026-12-28T10:44:18Z"
     },
     {
       "name": "nfc-based-teacher-tracker",
@@ -137,22 +149,24 @@
       "C++": 1,
       "HTML": 1,
       "Python": 1,
-      "Rust": 1
+      "Rust": 1,
+      "TypeScript": 1
     },
     "by_commit": {
       "Rust": 156,
-      "JavaScript": 66,
+      "JavaScript": 67,
       "Java": 64,
       "HTML": 6,
       "C++": 4,
-      "Python": 4
+      "Python": 4,
+      "TypeScript": 2
     }
   },
   "history": {
     "start_label": "Dec 2025",
     "end_label": "Dec 2026",
-    "total": 400,
-    "peak": 79,
+    "total": 559,
+    "peak": 143,
     "weeks": [
       {
         "week_start": "2025-12-28",
@@ -300,15 +314,15 @@
       },
       {
         "week_start": "2026-09-06",
-        "count": 11
+        "count": 15
       },
       {
         "week_start": "2026-09-13",
-        "count": 19
+        "count": 27
       },
       {
         "week_start": "2026-09-20",
-        "count": 4
+        "count": 5
       },
       {
         "week_start": "2026-09-27",
@@ -344,27 +358,27 @@
       },
       {
         "week_start": "2026-11-22",
-        "count": 35
+        "count": 42
       },
       {
         "week_start": "2026-11-29",
-        "count": 77
+        "count": 99
       },
       {
         "week_start": "2026-12-06",
-        "count": 54
+        "count": 83
       },
       {
         "week_start": "2026-12-13",
-        "count": 22
+        "count": 42
       },
       {
         "week_start": "2026-12-20",
-        "count": 79
+        "count": 143
       },
       {
         "week_start": "2026-12-27",
-        "count": 1
+        "count": 5
       }
     ]
   }
