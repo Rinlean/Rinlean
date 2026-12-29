@@ -100,7 +100,7 @@ test('test_grimoire_builder_creates_valid_geometry_and_repo_userdata', () => {
   const shelfBox = new THREE.Box3().setFromObject(shelfMeshGroup);
   assert.ok(shelfBox.min.y >= -0.005 && shelfBox.min.y <= 0.005, `expected shelf minY ~ 0, got ${shelfBox.min.y}`);
 
-  // Every upright shelf book exposes spine, emblem, and clasp hardware
+  // Every upright shelf book exposes spine, emblem, clasps, and ornate front & back grimoire covers
   const shelfBooks = grimoires.bookEntries.filter((b) => b.stackIndex === 0);
   assert.equal(shelfBooks.length, 11);
   for (const entry of shelfBooks) {
@@ -109,7 +109,13 @@ test('test_grimoire_builder_creates_valid_geometry_and_repo_userdata', () => {
     assert.ok(spine.position.z > 0, `book ${entry.id} spine should face +Z front of shelf`);
     assert.ok(entry.group.getObjectByName(`${entry.id}-emblem-outer`), 'missing spine outer emblem');
     assert.ok(entry.group.getObjectByName(`${entry.id}-emblem-inner`), 'missing spine inner jewel');
-    assert.ok(entry.group.getObjectByName(`${entry.id}-clasp-0`), 'missing fore-edge clasp');
+    assert.ok(entry.group.getObjectByName(`${entry.id}-clasp-0`), 'missing fore-edge clasp 0');
+    assert.ok(entry.group.getObjectByName(`${entry.id}-clasp-1`), 'missing fore-edge clasp 1');
+    assert.ok(entry.group.getObjectByName(`${entry.id}-front-cover-panel`), 'missing ornate front cover panel');
+    assert.ok(entry.group.getObjectByName(`${entry.id}-front-emblem-ring`), 'missing ornate front cover medallion');
+    assert.ok(entry.group.getObjectByName(`${entry.id}-front-corner-0`), 'missing ornate front corner bracket');
+    assert.ok(entry.group.getObjectByName(`${entry.id}-back-cover-panel`), 'missing ornate back cover panel');
+    assert.ok(entry.group.getObjectByName(`${entry.id}-back-emblem-ring`), 'missing ornate back cover medallion');
   }
 
   // Hover & select pull upright shelf books cleanly forward without mutating sibling books

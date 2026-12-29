@@ -12,9 +12,9 @@ export const HERO_CAMERA = Object.freeze({
 export const SNAPSHOT_CAMERA = Object.freeze({
   fov: 26,
   azimuthDeg: 38,
-  elevationDeg: 27.5,
-  distance: 17.6,
-  target: Object.freeze([0.15, -0.40, 0]),
+  elevationDeg: 21.5,
+  distance: 15.0,
+  target: Object.freeze([0.10, -0.36, 0]),
 });
 
 const DEG2RAD = Math.PI / 180;
@@ -50,9 +50,9 @@ export function projectWorldToViewport(worldVec3, camera, vpWidth, vpHeight) {
 }
 
 export function getFittedHeroDistance(aspect) {
-  // Base 21.0 ensures the frontmost square-slab corner (1, 0, -0.55) clears the bottom edge
-  // of both 760x296 snapshot and 16:9 desktop frames while leaving room for tree/ruin.
-  const baseDistance = Math.max(HERO_CAMERA.distance, 21.0);
+  // Base 19.4 keeps the frontmost square-slab corner (1, 0, -0.55) cleanly inside
+  // 16:9 and 16:10 desktop frames while bringing the meadow and library shelf closer.
+  const baseDistance = Math.max(HERO_CAMERA.distance, 19.4);
   if (!Number.isFinite(aspect) || aspect <= 0 || aspect >= 1.6) {
     return baseDistance;
   }

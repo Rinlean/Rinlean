@@ -87,20 +87,20 @@ function makeMeadowTurfTexture() {
   traceOrganicContour(ctx, flX, flY, size * 0.16, size * 0.13, 0.5, 3, 1.4, 0.12);
   ctx.fill();
 
-  // 3. Organic stepped cel-shaded moonlit clearing (replaces the old geometric circle)
+  // 3. Organic stepped cel-shaded moonlit clearing (centered around the library shelf & front meadow)
   ctx.fillStyle = '#537364';
-  const [clearX, clearY] = toCanvas(0.64, 0.46);
-  traceOrganicContour(ctx, clearX, clearY, size * 0.27, size * 0.21, -0.32, 3, 0.4, 0.15);
+  const [clearX, clearY] = toCanvas(0.58, 0.45);
+  traceOrganicContour(ctx, clearX, clearY, size * 0.28, size * 0.22, -0.30, 3, 0.4, 0.15);
   ctx.fill();
 
-  const [midX, midY] = toCanvas(0.36, 0.36);
+  const [midX, midY] = toCanvas(0.35, 0.34);
   traceOrganicContour(ctx, midX, midY, size * 0.16, size * 0.12, 0.42, 3, 2.6, 0.14);
   ctx.fill();
 
   // Inner cel highlight band inside the clearing
   ctx.fillStyle = '#5b7d6c';
-  const [hiX, hiY] = toCanvas(0.67, 0.44);
-  traceOrganicContour(ctx, hiX, hiY, size * 0.15, size * 0.11, -0.25, 3, 1.7, 0.13);
+  const [hiX, hiY] = toCanvas(0.60, 0.43);
+  traceOrganicContour(ctx, hiX, hiY, size * 0.16, size * 0.12, -0.24, 3, 1.7, 0.13);
   ctx.fill();
 
   // 4. Sparse, crisp stylized anime grass marks (clean 2-3 blade V-clusters, flat cel tones)
@@ -173,7 +173,12 @@ function makeExtrudedSlabTier(width, depth, height, cornerRadius, bevelSize, bev
   return geom;
 }
 
-function makeTrailRibbonGeometry(points, halfWidth, yOffset) {
+function makeTrailRibbonGeometry(
+  points,
+  halfWidth,
+  yOffset,
+  { seed = 1, roundStart = true, roundEnd = true } = {}
+) {
   if (!points || points.length < 2) return null;
 
   const positions = [];
@@ -181,23 +186,40 @@ function makeTrailRibbonGeometry(points, halfWidth, yOffset) {
   const uvs = [];
   const indices = [];
 
-  for (let i = 0; i < points.length; i++) {
+  const n = points.length;
+  const capSamples = Math.min(4, Math.floor((n - 1) / 3));
+
+  for (let i = 0; i < n; i++) {
     const prev = points[Math.max(0, i - 1)];
-    const next = points[Math.min(points.length - 1, i + 1)];
+    const next = points[Math.min(n - 1, i + 1)];
     const tx = next.x - prev.x;
     const tz = next.z - prev.z;
     const len = Math.max(1e-6, Math.hypot(tx, tz));
     const nx = -tz / len;
     const nz = tx / len;
 
-    // Gentle end-cap taper on first and last point for clean rounded look
-    const t = i / (points.length - 1);
-    const taper = i === 0 || i === points.length - 1 ? 0.55 : 1.0;
-    const hw = halfWidth * taper;
+    const t = i / (n - 1);
+
+    // Smooth elliptical end-cap taper over several samples (no harsh pointy arrow tip!)
+    let capFactor = 1.0;
+    if (roundStart && i < capSamples) {
+      const f = i / capSamples; // 0..1
+      capFactor = Math.min(capFactor, 0.38 + 0.62 * Math.sqrt(Math.max(0, 1 - (1 - f) * (1 - f))));
+    }
+    if (roundEnd && i > n - 1 - capSamples) {
+      const f = (n - 1 - i) / capSamples; // 0..1
+      capFactor = Math.min(capFactor, 0.36 + 0.64 * Math.sqrt(Math.max(0, 1 - (1 - f) * (1 - f))));
+    }
+
+    // Subtle organic asymmetric edge wear so the footpath feels naturally trodden into meadow turf
+    const leftWobble = 1.0 + 0.13 * Math.sin(t * 11.5 + seed * 1.7) + 0.06 * Math.cos(t * 19.0 + seed);
+    const rightWobble = 1.0 + 0.13 * Math.cos(t * 10.2 + seed * 2.3) + 0.06 * Math.sin(t * 17.5 - seed);
+    const hwL = halfWidth * capFactor * leftWobble;
+    const hwR = halfWidth * capFactor * rightWobble;
 
     const p = points[i];
-    positions.push(p.x - nx * hw, yOffset, p.z - nz * hw);
-    positions.push(p.x + nx * hw, yOffset, p.z + nz * hw);
+    positions.push(p.x - nx * hwL, yOffset, p.z - nz * hwL);
+    positions.push(p.x + nx * hwR, yOffset, p.z + nz * hwR);
     normals.push(0, 1, 0, 0, 1, 0);
     uvs.push(0, t, 1, t);
 
@@ -216,17 +238,64 @@ function makeTrailRibbonGeometry(points, halfWidth, yOffset) {
   return geom;
 }
 
-function makeBevelledStoneGeometry() {
-  // Unit-radius bevelled stepping stone profile (scaled per-stone in X/Z/Y)
-  const profile = [
-    new THREE.Vector2(0.0, 0.0),
-    new THREE.Vector2(0.96, 0.0),
-    new THREE.Vector2(1.0, 0.22),
-    new THREE.Vector2(0.95, 0.80),
-    new THREE.Vector2(0.84, 1.0),
-    new THREE.Vector2(0.0, 1.0),
+function makeNaturalFlagstoneGeometry(variant = 0) {
+  // 3 irregular flat-shaded bevelled flagstone silhouettes (pentagonal / hexagonal / asymmetric)
+  // matching the faceted stroked-toon limestone language of ruin.glb & library steps.
+  const contours = [
+    [
+      [-0.86, -0.48],
+      [0.14, -0.92],
+      [0.92, -0.34],
+      [0.78, 0.62],
+      [-0.18, 0.90],
+      [-0.94, 0.36],
+    ],
+    [
+      [-0.78, -0.68],
+      [0.42, -0.86],
+      [0.95, -0.10],
+      [0.64, 0.78],
+      [-0.48, 0.84],
+      [-0.92, 0.08],
+    ],
+    [
+      [-0.90, -0.32],
+      [-0.14, -0.94],
+      [0.74, -0.64],
+      [0.94, 0.24],
+      [0.24, 0.92],
+      [-0.66, 0.68],
+    ],
   ];
-  const geom = new THREE.LatheGeometry(profile, 14);
+  const pts = contours[variant % contours.length];
+  const shape = new THREE.Shape();
+  shape.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) {
+    shape.lineTo(pts[i][0], pts[i][1]);
+  }
+  shape.closePath();
+
+  const extruded = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.74,
+    bevelEnabled: true,
+    bevelSegments: 1,
+    steps: 1,
+    bevelSize: 0.08,
+    bevelThickness: 0.13,
+    curveSegments: 1,
+  });
+  extruded.rotateX(-Math.PI / 2);
+  extruded.computeBoundingBox();
+  const bb = extruded.boundingBox;
+  const sy = 1 / Math.max(1e-6, bb.max.y - bb.min.y);
+  extruded.translate(0, -bb.min.y, 0);
+  extruded.scale(1, sy, 1);
+
+  let geom = extruded;
+  if (extruded.index) {
+    geom = extruded.toNonIndexed();
+    extruded.dispose();
+  }
   geom.computeVertexNormals();
   return geom;
 }
@@ -290,15 +359,15 @@ export function buildTerrain(look, layout) {
 
   group.add(slabGroup);
 
-  // 2. Winding sandy dirt main trail + optional ruin branch ribbon (outline off)
+  // 2. Winding organic worn-earth main trail + optional curved ruin branch ribbon (outline off)
   const trailsGroup = new THREE.Group();
   trailsGroup.name = 'meadow-trails';
 
-  const trailEdgeMat = look.toon(0x385153, { outline: false });
-  const trailDirtMat = look.toon(0xc9b88c, { outline: false });
+  const trailEdgeMat = look.toon(0x3a5454, { outline: false });
+  const trailDirtMat = look.toon(0xc5b48b, { outline: false });
 
-  const mainUnderGeom = makeTrailRibbonGeometry(layout?.mainTrail, 0.22, 0.008);
-  const mainDirtGeom = makeTrailRibbonGeometry(layout?.mainTrail, 0.17, 0.014);
+  const mainUnderGeom = makeTrailRibbonGeometry(layout?.mainTrail, 0.21, 0.008, { seed: 1, roundStart: true, roundEnd: true });
+  const mainDirtGeom = makeTrailRibbonGeometry(layout?.mainTrail, 0.158, 0.014, { seed: 1, roundStart: true, roundEnd: true });
   if (mainUnderGeom && mainDirtGeom) {
     const mainUnder = new THREE.Mesh(mainUnderGeom, trailEdgeMat);
     mainUnder.receiveShadow = true;
@@ -312,8 +381,8 @@ export function buildTerrain(look, layout) {
   }
 
   if (layout?.showBranch && layout?.branchTrail?.length >= 2) {
-    const branchUnderGeom = makeTrailRibbonGeometry(layout.branchTrail, 0.17, 0.007);
-    const branchDirtGeom = makeTrailRibbonGeometry(layout.branchTrail, 0.13, 0.013);
+    const branchUnderGeom = makeTrailRibbonGeometry(layout.branchTrail, 0.165, 0.007, { seed: 4, roundStart: false, roundEnd: true });
+    const branchDirtGeom = makeTrailRibbonGeometry(layout.branchTrail, 0.120, 0.013, { seed: 4, roundStart: false, roundEnd: true });
     if (branchUnderGeom && branchDirtGeom) {
       const branchUnder = new THREE.Mesh(branchUnderGeom, trailEdgeMat);
       branchUnder.receiveShadow = true;
@@ -324,27 +393,71 @@ export function buildTerrain(look, layout) {
       branchDirt.receiveShadow = true;
       branchDirt.name = 'branch-trail-dirt';
       trailsGroup.add(branchDirt);
+
+      // Soft organic worn-earth pad right at the Y-fork so the branch merges smoothly into the main trail
+      const forkPt = layout.branchTrail[0];
+      const forkEdgeGeom = new THREE.CircleGeometry(0.24, 16);
+      forkEdgeGeom.rotateX(-Math.PI / 2);
+      const forkEdge = new THREE.Mesh(forkEdgeGeom, trailEdgeMat);
+      forkEdge.position.set(forkPt.x, 0.0075, forkPt.z);
+      forkEdge.receiveShadow = true;
+      forkEdge.name = 'branch-fork-edge';
+      trailsGroup.add(forkEdge);
+
+      const forkDirtGeom = new THREE.CircleGeometry(0.185, 16);
+      forkDirtGeom.rotateX(-Math.PI / 2);
+      const forkDirt = new THREE.Mesh(forkDirtGeom, trailDirtMat);
+      forkDirt.position.set(forkPt.x, 0.0135, forkPt.z);
+      forkDirt.receiveShadow = true;
+      forkDirt.name = 'branch-fork-dirt';
+      trailsGroup.add(forkDirt);
     }
   }
 
   group.add(trailsGroup);
 
-  // 4. Bevelled warm-limestone stepping stones (#dfd5ba)
+  // 4. Natural flat-shaded faceted stepping flagstones (warm meadow limestone -> weathered ruin stone)
   if (layout?.stones?.length > 0) {
     const stonesGroup = new THREE.Group();
     stonesGroup.name = 'stepping-stones';
-    const stoneGeom = makeBevelledStoneGeometry();
-    const stoneMat = look.toon(0xdfd5ba, { outline: true, stroke: 0.0024 });
+    const stoneGeoms = [
+      makeNaturalFlagstoneGeometry(0),
+      makeNaturalFlagstoneGeometry(1),
+      makeNaturalFlagstoneGeometry(2),
+    ];
+    const stoneMats = [
+      look.toon(0xdfd5ba, { outline: true, stroke: 0.0022 }), // warm meadow sandstone
+      look.toon(0xd0c9b7, { outline: true, stroke: 0.0022 }), // weathered limestone
+      look.toon(0xbec2c4, { outline: true, stroke: 0.0022 }), // cool ruin-transition flagstone
+    ];
 
     for (const stone of layout.stones) {
-      const mesh = new THREE.Mesh(stoneGeom, stoneMat);
+      const geom = stoneGeoms[(stone.shapeIndex ?? stone.index ?? 0) % stoneGeoms.length];
+      const mat = stoneMats[(stone.toneIndex ?? 0) % stoneMats.length];
+      const aspect = Number.isFinite(stone.aspect) ? stone.aspect : 0.80;
+      const mesh = new THREE.Mesh(geom, mat);
       mesh.position.set(stone.x, stone.y, stone.z);
       mesh.rotation.y = stone.yaw;
-      mesh.scale.set(stone.radius, stone.height, stone.radius * 0.78);
+      mesh.scale.set(stone.radius, stone.height, stone.radius * aspect);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.name = stone.id || `stone-${stone.index}`;
       stonesGroup.add(mesh);
+
+      // Small tucked-in companion pebble chips beside select stones so the path feels hand-laid & aged
+      if ((stone.branch === 'ruin' && stone.slot % 2 === 1) || (stone.branch === 'main' && stone.slot % 4 === 2)) {
+        const side = stone.slot % 2 === 0 ? 1 : -1;
+        const chipOffX = Math.cos(stone.yaw) * (stone.radius * 0.92) * side;
+        const chipOffZ = -Math.sin(stone.yaw) * (stone.radius * 0.92) * side;
+        const chip = new THREE.Mesh(stoneGeoms[(stone.slot + 1) % stoneGeoms.length], stoneMats[Math.min(2, (stone.toneIndex ?? 0) + 1)]);
+        chip.position.set(stone.x + chipOffX, stone.y, stone.z + chipOffZ);
+        chip.rotation.y = stone.yaw + 0.9;
+        chip.scale.set(stone.radius * 0.36, stone.height * 0.72, stone.radius * 0.30);
+        chip.castShadow = false;
+        chip.receiveShadow = true;
+        chip.name = `${mesh.name}-chip`;
+        stonesGroup.add(chip);
+      }
     }
     group.add(stonesGroup);
   }

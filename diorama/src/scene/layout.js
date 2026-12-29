@@ -15,36 +15,36 @@ export const SAPLING_SITE = Object.freeze([0.15, 0.91]);
 export const SAPLING_COMMIT_THRESHOLD = 4500;
 
 export const SHELF_SITE = Object.freeze({
-  u: 0.56,
-  v: 0.59,
+  u: 0.54,
+  v: 0.51,
   yaw: 0.56, // ~32 deg: faces hero camera (azimuth 38 deg) & stepping-stone trail entrance
-  width: 2.96,
-  innerWidth: 2.46,
-  depth: 0.72,
-  height: 2.02,
+  width: 1.90,
+  innerWidth: 1.50,
+  depth: 0.46,
+  height: 1.44, // 9 exact ruin.glb 0.16 courses: above lanterns/staff (0.88-0.93), below ruin (1.92) & oak (2.47)
   shelves: Object.freeze([
-    Object.freeze({ index: 0, y: 0.22, minX: -1.16, maxX: 1.16 }), // bottom full shelf (clearance 0.62)
-    Object.freeze({ index: 1, y: 0.90, minX: -1.16, maxX: 1.16 }), // middle eye-level full shelf (clearance 0.62)
-    Object.freeze({ index: 2, y: 1.56, minX: -1.16, maxX: 0.44 }), // top broken shelf (intact left/center)
+    Object.freeze({ index: 0, y: 0.16, minX: -0.71, maxX: 0.71 }), // bottom full shelf (clearance 0.40)
+    Object.freeze({ index: 1, y: 0.60, minX: -0.71, maxX: 0.71 }), // middle eye-level full shelf (clearance 0.40)
+    Object.freeze({ index: 2, y: 1.04, minX: -0.71, maxX: 0.24 }), // top broken shelf (intact left/center)
   ]),
 });
 
 // Overflow floor stack sites beside the shelf (1:1 same book scale as shelf books)
 export const GRIMOIRE_SITES = Object.freeze([
-  Object.freeze([0.78, 0.45, 1.0, 14, 0]),
-  Object.freeze([0.36, 0.52, 1.0, 14, 3]),
-  Object.freeze([0.74, 0.28, 1.0, 12, 1]),
+  Object.freeze([0.76, 0.45, 1.0, 14, 0]),
+  Object.freeze([0.33, 0.50, 1.0, 14, 3]),
+  Object.freeze([0.72, 0.28, 1.0, 12, 1]),
   Object.freeze([0.30, 0.72, 1.0, 12, 4]),
-  Object.freeze([0.52, 0.80, 1.0, 12, 2]),
-  Object.freeze([0.44, 0.36, 1.0, 12, 5]),
+  Object.freeze([0.54, 0.76, 1.0, 12, 2]),
+  Object.freeze([0.82, 0.58, 1.0, 12, 5]),
 ]);
 
 export const LANTERN_SITES = Object.freeze([
-  Object.freeze([0.41, 0.39, 20]),
-  Object.freeze([0.35, 0.21, 50]),
-  Object.freeze([0.16, 0.12, 95]),
-  Object.freeze([0.25, 0.52, 145]),
-  Object.freeze([0.56, 0.34, 210]),
+  Object.freeze([0.41, 0.36, 20]),
+  Object.freeze([0.35, 0.11, 50]),
+  Object.freeze([0.11, 0.13, 95]),
+  Object.freeze([0.27, 0.53, 145]),
+  Object.freeze([0.54, 0.21, 210]),
   Object.freeze([0.76, 0.72, 290]),
 ]);
 
@@ -60,16 +60,17 @@ export const RIM_SHRUB_SITES = Object.freeze([
 // Main stepping-stone trail curves gracefully from front-left directly to the library shelf front step
 export const TRAIL = Object.freeze([
   Object.freeze([0.24, 0.0]),
-  Object.freeze([0.10, 0.36]),
-  Object.freeze([0.52, 0.26]),
-  Object.freeze([0.59, 0.535]),
+  Object.freeze([0.18, 0.25]),
+  Object.freeze([0.46, 0.22]),
+  Object.freeze([0.585, 0.445]),
 ]);
 
+// Gentle curved branch trail forking seamlessly off main TRAIL (t~0.33) to the ruined archway entrance
 export const RUIN_TRAIL = Object.freeze([
-  Object.freeze([0.25, 0.21]),
-  Object.freeze([0.22, 0.33]),
-  Object.freeze([0.19, 0.45]),
-  Object.freeze([0.16, 0.57]),
+  Object.freeze([0.275, 0.176]),
+  Object.freeze([0.295, 0.315]),
+  Object.freeze([0.205, 0.455]),
+  Object.freeze([0.145, 0.565]),
 ]);
 
 export const MAIN_SLOTS = 16;
@@ -166,14 +167,15 @@ function computeBookSizeFactor(repo, maxCommits) {
 }
 
 function computeBookDimensions(sizeT, thicknessScale = 1.0) {
-  // Unified 1:1 physical book dimensions shared by both upright shelf books and flat floor stacks:
-  // - length: upright height on shelf / long spine width when lying flat
-  // - depth: front-to-back page depth
-  // - thickness: spine thickness on shelf / vertical height when lying flat
+  // Unified 1:1 physical book dimensions proportioned against Frieren's staff (0.93),
+  // lampposts (0.88), ruined chapel (1.92), and ancient oak (2.47):
+  // - length: upright height on shelf / long spine width when lying flat (0.23..0.33)
+  // - depth: front-to-back page depth (0.20..0.265)
+  // - thickness: spine thickness on shelf / vertical height when lying flat (0.062..0.118)
   return {
-    length: 0.42 + 0.18 * sizeT,
-    depth: 0.38 + 0.12 * sizeT,
-    thickness: (0.11 + 0.115 * sizeT) * thicknessScale,
+    length: 0.23 + 0.10 * sizeT,
+    depth: 0.20 + 0.065 * sizeT,
+    thickness: (0.062 + 0.056 * sizeT) * thicknessScale,
   };
 }
 
@@ -220,7 +222,7 @@ function buildGrimoireStacksAndBooks(repoCount, repoList) {
 
   // Place books onto the 3 shelves (middle eye-level shelf first, then bottom, then broken top shelf)
   const thicknessScale = totalBooks > 24 ? Math.max(0.76, 1 - (totalBooks - 24) * 0.013) : 1.0;
-  const gap = totalBooks > 22 ? 0.015 : 0.024;
+  const gap = totalBooks > 22 ? 0.009 : 0.014;
   const shelfOrder = [SHELF_SITE.shelves[1], SHELF_SITE.shelves[0], SHELF_SITE.shelves[2]];
 
   const shelfRows = new Map(SHELF_SITE.shelves.map((s) => [s.index, []]));
@@ -275,26 +277,26 @@ function buildGrimoireStacksAndBooks(repoCount, repoList) {
     const span = shelfDef.maxX - shelfDef.minX;
     const freeSpace = Math.max(0, span - totalRowW);
     const startOffset = shelfDef.index === 2
-      ? 0.05
-      : Math.min(0.18, Math.max(0.03, freeSpace * 0.16));
+      ? 0.03
+      : Math.min(0.11, Math.max(0.02, freeSpace * 0.14));
     let cursorX = shelfDef.minX + startOffset;
 
     // When a shelf has breathing room, split into 2 casual lived-in clusters with a small gap
-    const splitAfter = row.length >= 4 && freeSpace > 0.36 ? Math.floor(row.length * 0.55) : -1;
-    const clusterGap = splitAfter >= 0 ? Math.min(0.22, freeSpace * 0.24) : 0;
+    const splitAfter = row.length >= 4 && freeSpace > 0.24 ? Math.floor(row.length * 0.55) : -1;
+    const clusterGap = splitAfter >= 0 ? Math.min(0.15, freeSpace * 0.22) : 0;
 
     for (let i = 0; i < row.length; i++) {
       const { item, dims } = row[i];
       const localX = cursorX + dims.thickness * 0.5;
       // Lived-in front-to-back depth stagger + subtle yaw variety so spines aren't ruler-straight
-      const localZ = 0.05 + (((i * 23 + shelfDef.index * 13) % 7) - 3) * 0.015 + (dims.depth - 0.44) * 0.38;
+      const localZ = 0.03 + (((i * 23 + shelfDef.index * 13) % 7) - 3) * 0.009 + (dims.depth - 0.23) * 0.36;
       const localY = shelfDef.y;
       const bookYawJitter = (((i * 19 + shelfDef.index * 7) % 5) - 2) * 0.022;
 
       // Casual leaning end-books on cluster ends or open shelf ends
-      const isClusterEnd = i === splitAfter && clusterGap > 0.10;
-      const isLooseEnd = i === row.length - 1 && (shelfDef.maxX - (cursorX + dims.thickness)) > 0.16 && row.length >= 2;
-      const leanZ = isLooseEnd ? -0.16 : (isClusterEnd ? -0.12 : 0);
+      const isClusterEnd = i === splitAfter && clusterGap > 0.07;
+      const isLooseEnd = i === row.length - 1 && (shelfDef.maxX - (cursorX + dims.thickness)) > 0.11 && row.length >= 2;
+      const leanZ = isLooseEnd ? -0.15 : (isClusterEnd ? -0.11 : 0);
 
       const worldX = shelfCenter.x + localX * cosY + localZ * sinY;
       const worldZ = shelfCenter.z - localX * sinY + localZ * cosY;
@@ -494,15 +496,19 @@ function buildPathStones(trail, count, totalSlots, reverse, branch) {
     lengths.push(lengths[lengths.length - 1] + Math.hypot(dx, dz));
   }
   const totalLength = lengths[lengths.length - 1];
-  const startPad = reverse ? 0.22 : 0.30;
-  const endPad = 0.22;
+  const startPad = reverse ? 0.24 : 0.38;
+  const endPad = reverse ? 0.24 : 0.20;
   const usable = Math.max(0.30, totalLength - startPad - endPad);
   const step = usable / Math.max(1, totalSlots - 1);
 
   const stones = [];
   for (let slot = 0; slot < count; slot++) {
-    let dist = reverse ? totalLength - startPad - slot * step : startPad + slot * step;
-    dist = Math.max(0, Math.min(totalLength, dist));
+    // Subtle deterministic stride variation so stones feel hand-laid rather than machine-spaced
+    const strideJitter = ((((slot * 17 + (reverse ? 3 : 11)) % 5) - 2) * 0.016);
+    let dist = reverse
+      ? totalLength - startPad - slot * step + strideJitter
+      : startPad + slot * step + strideJitter;
+    dist = Math.max(0.08, Math.min(totalLength - 0.08, dist));
 
     let segIndex = lengths.findIndex((len) => len >= dist);
     if (segIndex <= 0) segIndex = 1;
@@ -518,14 +524,21 @@ function buildPathStones(trail, count, totalSlots, reverse, branch) {
     const segLen = Math.max(1e-6, Math.hypot(segDx, segDz));
     const nx = -segDz / segLen;
     const nz = segDx / segLen;
+    const tangentYaw = Math.atan2(segDx, segDz);
     const side = slot % 2 ? 1 : -1;
-    const lateral = side * 0.045;
+    const lateral = side * (0.042 + ((slot * 13) % 3) * 0.014);
 
     const x = a.x + segDx * t + nx * lateral;
     const z = a.z + segDz * t + nz * lateral;
     const { u, v } = worldToUv(x, z);
-    const radius = (reverse ? 0.125 : 0.105) - 0.011 * (slot % 3);
-    const height = 0.032 + (slot % 2) * 0.006;
+    const radius = (reverse ? 0.128 : 0.112) + ((((slot * 7) % 5) - 2) * 0.011);
+    const aspect = 0.76 + (((slot * 11 + (reverse ? 0 : 2)) % 4) * 0.085);
+    const height = 0.028 + (slot % 3) * 0.005;
+    const progress = dist / Math.max(1e-6, totalLength);
+    // Ruin branch stones shift subtly cooler/weathered toward the ruin archway flagstones
+    const toneIndex = branch === 'ruin'
+      ? (progress > 0.55 ? 2 : (slot % 2 === 0 ? 1 : 2))
+      : ((slot * 3) % 5 === 0 ? 1 : 0);
 
     stones.push({
       branch,
@@ -533,11 +546,14 @@ function buildPathStones(trail, count, totalSlots, reverse, branch) {
       u,
       v,
       x,
-      y: 0.015,
+      y: 0.014,
       z,
       radius,
+      aspect,
       height,
-      yaw: (((slot * 29) % 7) - 3) * 0.18,
+      shapeIndex: (slot * 5 + (reverse ? 1 : 2)) % 3,
+      toneIndex,
+      yaw: tangentYaw + ((((slot * 29) % 7) - 3) * 0.14),
     });
   }
   return stones;
