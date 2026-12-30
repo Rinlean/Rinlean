@@ -9,6 +9,8 @@ on:
       - scripts/project_cards.py
       - scripts/stats-landscape.svg
       - scripts/capture_snapshot.mjs
+      - scripts/render_banner.py
+      - assets/banner/**
       - diorama/**
   schedule:
     - cron: '23 0 * * *'
@@ -31,6 +33,8 @@ jobs:
       should_deploy: ${{ steps.fetch.outputs.should_run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Render daily animated banner
+        run: python3 scripts/render_banner.py --assets-dir assets/banner --out assets/frieren-banner.svg
       - name: Fetch public GitHub stats
         id: fetch
         env:
@@ -42,14 +46,40 @@ jobs:
           else
             stats_changed=false
           fi
+          if [ -n "$(git status --porcelain -- assets/frieren-banner.svg)" ]; then
+            banner_changed=true
+          else
+            banner_changed=false
+          fi
           if [ "${{ github.event_name }}" != "schedule" ] || [ "${stats_changed}" = "true" ]; then
             should_run=true
           else
             should_run=false
           fi
           echo "stats_changed=${stats_changed}" >> "${GITHUB_OUTPUT}"
+          echo "banner_changed=${banner_changed}" >> "${GITHUB_OUTPUT}"
           echo "should_run=${should_run}" >> "${GITHUB_OUTPUT}"
-          echo "stats_changed=${stats_changed} should_run=${should_run}"
+          echo "stats_changed=${stats_changed} banner_changed=${banner_changed} should_run=${should_run}"
+      - name: Publish banner-only daily update
+        if: steps.fetch.outputs.should_run == 'false' && steps.fetch.outputs.banner_changed == 'true'
+        run: |
+          git add -- assets/frieren-banner.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "chore(banner): advance Frieren for day of year"
+          branch="${GITHUB_REF_NAME:-main}"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${branch}"; then
+              exit 0
+            fi
+            if [ "${attempt}" -lt 3 ]; then
+              echo "git push failed (attempt ${attempt}/3); rebasing onto origin/${branch} and retrying..."
+              git pull --rebase origin "${branch}"
+            fi
+          done
+          echo "git push failed after 3 attempts" >&2
+          exit 1
       - uses: actions/setup-node@v7
         if: steps.fetch.outputs.should_run == 'true'
         with:
@@ -80,7 +110,7 @@ jobs:
       - name: Publish changed stats
         if: steps.fetch.outputs.should_run == 'true'
         run: |
-          git add -- assets/stats.json assets/grimoire-meadow.svg assets/cards
+          git add -- assets/stats.json assets/grimoire-meadow.svg assets/cards assets/frieren-banner.svg
           if git diff --cached --quiet; then
             exit 0
           fi

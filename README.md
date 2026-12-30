@@ -1,4 +1,4 @@
-![Frieren kneels beside a blue flower in the ruins of a stone archway.](./assets/frieren.png)
+![Frieren strolls across a painted valley with her suitcase, advancing from left to right with the day of the year.](./assets/frieren-banner.svg)
 
 <div align="center">
 
