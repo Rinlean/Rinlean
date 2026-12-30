@@ -70,6 +70,7 @@ def build_banner_svg(assets_dir: Path, target_date: date) -> str:
         f"Frieren strolling across a valley with her suitcase "
         f"({target_date.isoformat()}, day {doy} of {diy}, {season_name})"
     )
+    date_text = f"{target_date.strftime('%b')} {target_date.day}, {target_date.year} · Day {doy}/{diy}"
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VIEW_W} {VIEW_H}" width="{VIEW_W}" height="{VIEW_H}" role="img" aria-label="{label}">
   <defs>
@@ -99,6 +100,17 @@ def build_banner_svg(assets_dir: Path, target_date: date) -> str:
       .mist {{ animation: mist-drift 28s ease-in-out infinite; }}
       .petal {{ animation: drift 13s linear infinite; }}
       .petal-2 {{ animation: drift2 17s linear infinite; }}
+      .fg-sway {{
+        transform-origin: 600px {VIEW_H}px;
+        animation: flora-sway 7.5s ease-in-out infinite;
+      }}
+      .date-stamp {{
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 13.5px;
+        letter-spacing: 0.04em;
+        fill: #4A5568;
+        fill-opacity: 0.78;
+      }}
       @keyframes walk-cycle {{
         from {{ transform: translateX(0px); }}
         to {{ transform: translateX(-{SLOT_W * FRAME_COUNT}px); }}
@@ -135,8 +147,13 @@ def build_banner_svg(assets_dir: Path, target_date: date) -> str:
         80% {{ opacity: 0.75; }}
         100% {{ transform: translate(-320px, 120px) rotate(-145deg); opacity: 0; }}
       }}
+      @keyframes flora-sway {{
+        0%, 100% {{ transform: skewX(0deg) translateX(0px); }}
+        33% {{ transform: skewX(0.65deg) translateX(1.8px); }}
+        66% {{ transform: skewX(-0.55deg) translateX(-1.5px); }}
+      }}
       @media (prefers-reduced-motion: reduce) {{
-        .walk-strip, .walk-bob, .shadow-pulse, .cloud-a, .cloud-b, .mist, .petal, .petal-2 {{
+        .walk-strip, .walk-bob, .shadow-pulse, .cloud-a, .cloud-b, .mist, .petal, .petal-2, .fg-sway {{
           animation: none;
         }}
       }}
@@ -172,10 +189,15 @@ def build_banner_svg(assets_dir: Path, target_date: date) -> str:
     </g>
   </g>
 
-  <!-- 6. Foreground wildflower and grass strip (1.0x parallax shift over the year) -->
-  <image href="data:image/webp;base64,{fg_b64}" x="{fg_x}" y="{FG_Y}" width="{FG_W}" height="{FG_H}" opacity="0.96" />
+  <!-- 6. Foreground wildflower and grass strip (daily 1.0x parallax + gentle wind sway) -->
+  <g class="fg-sway">
+    <image href="data:image/webp;base64,{fg_b64}" x="{fg_x}" y="{FG_Y}" width="{FG_W}" height="{FG_H}" opacity="0.96" />
+  </g>
 
-  <!-- 7. Minimal year-progress hairline -->
+  <!-- 7. Subtle date stamp in the top-right sky -->
+  <text class="date-stamp" x="{VIEW_W - 24}" y="30" text-anchor="end">{date_text}</text>
+
+  <!-- 8. Minimal year-progress hairline -->
   <rect x="0" y="396" width="{VIEW_W}" height="4" fill="#F5F5F7" fill-opacity="0.28" />
   <rect x="0" y="396" width="{bar_w}" height="4" fill="#7498D6" fill-opacity="0.88" />
 </svg>

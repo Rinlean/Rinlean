@@ -48,6 +48,9 @@ class TestRenderBanner(unittest.TestCase):
         self.assertIn("translate(1058, ", svg_end)
         self.assertIn('x="0" y="244"', svg_start)
         self.assertIn('x="-120" y="244"', svg_end)
+        self.assertIn("flora-sway 7.5s ease-in-out infinite", svg_start)
+        self.assertIn("Jan 1, 2026 · Day 1/365", svg_start)
+        self.assertIn("Dec 31, 2026 · Day 365/365", svg_end)
 
 
 if __name__ == "__main__":
