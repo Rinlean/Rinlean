@@ -1,25 +1,25 @@
 {
   "schema_version": 1,
   "username": "Rinlean",
-  "generated_at": "2026-12-30T06:48:14Z",
+  "generated_at": "2026-12-30T16:09:45Z",
   "totals": {
     "repos": 12,
-    "commits": 432,
+    "commits": 435,
     "pulls": 52,
     "stars": 3
   },
   "repos": [
     {
-      "name": "flybrain-tekken",
-      "full_name": "Rinlean/flybrain-tekken",
-      "url": "https://github.com/Rinlean/flybrain-tekken",
+      "name": "Rinlean",
+      "full_name": "Rinlean/Rinlean",
+      "url": "https://github.com/Rinlean/Rinlean",
       "homepage": "",
-      "description": "Experimental Drosophila connectome LIF simulation playing Tekken 8 via virtual gamepad",
-      "language": "Rust",
+      "description": "",
+      "language": "JavaScript",
       "stars": 0,
-      "commits": 23,
+      "commits": 42,
       "fork": false,
-      "pushed_at": "2026-12-30T03:13:56Z"
+      "pushed_at": "2026-12-30T16:09:30Z"
     },
     {
       "name": "sheetfit",
@@ -29,21 +29,21 @@
       "description": "Local-first photo collage and print-sheet editor with optional two-way Immich integration",
       "language": "TypeScript",
       "stars": 0,
-      "commits": 7,
+      "commits": 9,
       "fork": false,
-      "pushed_at": "2026-12-30T01:17:19Z"
+      "pushed_at": "2026-12-30T09:33:17Z"
     },
     {
-      "name": "Rinlean",
-      "full_name": "Rinlean/Rinlean",
-      "url": "https://github.com/Rinlean/Rinlean",
+      "name": "flybrain-tekken",
+      "full_name": "Rinlean/flybrain-tekken",
+      "url": "https://github.com/Rinlean/flybrain-tekken",
       "homepage": "",
-      "description": "",
-      "language": "JavaScript",
+      "description": "Experimental Drosophila connectome LIF simulation playing Tekken 8 via virtual gamepad",
+      "language": "Rust",
       "stars": 0,
-      "commits": 41,
+      "commits": 24,
       "fork": false,
-      "pushed_at": "2026-12-29T14:52:24Z"
+      "pushed_at": "2026-12-30T09:09:53Z"
     },
     {
       "name": "SeedScope",
@@ -165,10 +165,10 @@
       "TypeScript": 1
     },
     "by_commit": {
-      "Rust": 179,
-      "JavaScript": 69,
+      "Rust": 180,
+      "JavaScript": 70,
       "Java": 64,
-      "TypeScript": 7,
+      "TypeScript": 9,
       "HTML": 6,
       "C++": 4,
       "Python": 4
@@ -177,7 +177,7 @@
   "history": {
     "start_label": "Dec 2025",
     "end_label": "Dec 2026",
-    "total": 590,
+    "total": 593,
     "peak": 143,
     "weeks": [
       {
@@ -390,7 +390,7 @@
       },
       {
         "week_start": "2026-12-27",
-        "count": 36
+        "count": 39
       }
     ]
   }
