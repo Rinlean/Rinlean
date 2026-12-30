@@ -1,14 +1,38 @@
 {
   "schema_version": 1,
   "username": "Rinlean",
-  "generated_at": "2026-12-29T14:51:38Z",
+  "generated_at": "2026-12-30T06:48:14Z",
   "totals": {
-    "repos": 11,
-    "commits": 406,
+    "repos": 12,
+    "commits": 432,
     "pulls": 52,
     "stars": 3
   },
   "repos": [
+    {
+      "name": "flybrain-tekken",
+      "full_name": "Rinlean/flybrain-tekken",
+      "url": "https://github.com/Rinlean/flybrain-tekken",
+      "homepage": "",
+      "description": "Experimental Drosophila connectome LIF simulation playing Tekken 8 via virtual gamepad",
+      "language": "Rust",
+      "stars": 0,
+      "commits": 23,
+      "fork": false,
+      "pushed_at": "2026-12-30T03:13:56Z"
+    },
+    {
+      "name": "sheetfit",
+      "full_name": "Rinlean/sheetfit",
+      "url": "https://github.com/Rinlean/sheetfit",
+      "homepage": "",
+      "description": "Local-first photo collage and print-sheet editor with optional two-way Immich integration",
+      "language": "TypeScript",
+      "stars": 0,
+      "commits": 7,
+      "fork": false,
+      "pushed_at": "2026-12-30T01:17:19Z"
+    },
     {
       "name": "Rinlean",
       "full_name": "Rinlean/Rinlean",
@@ -19,19 +43,7 @@
       "stars": 0,
       "commits": 41,
       "fork": false,
-      "pushed_at": "2026-12-29T14:51:20Z"
-    },
-    {
-      "name": "sheetfit",
-      "full_name": "Rinlean/sheetfit",
-      "url": "https://github.com/Rinlean/sheetfit",
-      "homepage": "",
-      "description": "Local-first photo collage and print-sheet editor with optional two-way Immich integration",
-      "language": "TypeScript",
-      "stars": 0,
-      "commits": 4,
-      "fork": false,
-      "pushed_at": "2026-12-29T13:45:25Z"
+      "pushed_at": "2026-12-29T14:52:24Z"
     },
     {
       "name": "SeedScope",
@@ -146,26 +158,26 @@
     "by_repo": {
       "JavaScript": 4,
       "Java": 2,
+      "Rust": 2,
       "C++": 1,
       "HTML": 1,
       "Python": 1,
-      "Rust": 1,
       "TypeScript": 1
     },
     "by_commit": {
-      "Rust": 156,
+      "Rust": 179,
       "JavaScript": 69,
       "Java": 64,
+      "TypeScript": 7,
       "HTML": 6,
       "C++": 4,
-      "Python": 4,
-      "TypeScript": 4
+      "Python": 4
     }
   },
   "history": {
     "start_label": "Dec 2025",
     "end_label": "Dec 2026",
-    "total": 563,
+    "total": 590,
     "peak": 143,
     "weeks": [
       {
@@ -378,7 +390,7 @@
       },
       {
         "week_start": "2026-12-27",
-        "count": 9
+        "count": 36
       }
     ]
   }
