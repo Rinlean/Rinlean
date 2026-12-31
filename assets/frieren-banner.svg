@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="Frieren strolling across a valley with her suitcase (2026-12-30, day 364 of 365, Winter)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="Frieren strolling across a valley with her suitcase (2026-12-31, day 365 of 365, Winter)">
   <defs>
     <clipPath id="sprite-window">
       <rect x="0" y="0" width="106" height="194" />
@@ -106,7 +106,7 @@
   </g>
 
   <!-- 5. Frieren strolling right with suitcase (positioned by day of year) -->
-  <g transform="translate(1055, 190)">
+  <g transform="translate(1058, 190)">
     <ellipse class="shadow-pulse" cx="53" cy="192" rx="34" ry="7" fill="url(#shadow-grad)" />
     <g class="walk-bob">
       <g clip-path="url(#sprite-window)">
@@ -121,9 +121,9 @@
   </g>
 
   <!-- 7. Subtle date stamp in the top-right sky -->
-  <text class="date-stamp" x="1176" y="30" text-anchor="end">Dec 30, 2026 · Day 364/365</text>
+  <text class="date-stamp" x="1176" y="30" text-anchor="end">Dec 31, 2026 · Day 365/365</text>
 
   <!-- 8. Minimal year-progress hairline -->
   <rect x="0" y="396" width="1200" height="4" fill="#F5F5F7" fill-opacity="0.28" />
-  <rect x="0" y="396" width="1197" height="4" fill="#7498D6" fill-opacity="0.88" />
+  <rect x="0" y="396" width="1200" height="4" fill="#7498D6" fill-opacity="0.88" />
 </svg>
