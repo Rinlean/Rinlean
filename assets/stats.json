@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "username": "Rinlean",
-  "generated_at": "2027-01-02T06:44:27Z",
+  "generated_at": "2027-01-02T08:30:33Z",
   "totals": {
     "repos": 12,
-    "commits": 441,
+    "commits": 455,
     "pulls": 52,
     "stars": 3
   },
@@ -17,10 +17,22 @@
       "description": "",
       "language": "JavaScript",
       "stars": 0,
-      "commits": 47,
+      "commits": 49,
       "fork": false,
-      "pushed_at": "2027-01-02T06:01:55Z",
-      "bot_commits": 64
+      "pushed_at": "2027-01-02T08:30:15Z",
+      "bot_commits": 65
+    },
+    {
+      "name": "flybrain-tekken",
+      "full_name": "Rinlean/flybrain-tekken",
+      "url": "https://github.com/Rinlean/flybrain-tekken",
+      "homepage": "",
+      "description": "Experimental Drosophila connectome LIF simulation playing Tekken 8 via virtual gamepad",
+      "language": "Rust",
+      "stars": 0,
+      "commits": 36,
+      "fork": false,
+      "pushed_at": "2027-01-02T08:23:51Z"
     },
     {
       "name": "sheetfit",
@@ -33,18 +45,6 @@
       "commits": 9,
       "fork": false,
       "pushed_at": "2026-12-30T09:33:17Z"
-    },
-    {
-      "name": "flybrain-tekken",
-      "full_name": "Rinlean/flybrain-tekken",
-      "url": "https://github.com/Rinlean/flybrain-tekken",
-      "homepage": "",
-      "description": "Experimental Drosophila connectome LIF simulation playing Tekken 8 via virtual gamepad",
-      "language": "Rust",
-      "stars": 0,
-      "commits": 24,
-      "fork": false,
-      "pushed_at": "2026-12-30T09:09:53Z"
     },
     {
       "name": "SeedScope",
@@ -166,8 +166,8 @@
       "TypeScript": 1
     },
     "by_commit": {
-      "Rust": 180,
-      "JavaScript": 75,
+      "Rust": 192,
+      "JavaScript": 77,
       "Java": 64,
       "TypeScript": 9,
       "HTML": 6,
@@ -178,7 +178,7 @@
   "history": {
     "start_label": "Dec 2025",
     "end_label": "Jan 2027",
-    "total": 599,
+    "total": 613,
     "peak": 143,
     "weeks": [
       {
@@ -391,7 +391,7 @@
       },
       {
         "week_start": "2026-12-27",
-        "count": 45
+        "count": 59
       }
     ]
   }
