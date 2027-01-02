@@ -21,7 +21,8 @@ Hey, I'm Rin. I tinker with both the hardware and software side of things I buil
 | Project | Focus | What it is | Links |
 | --- | --- | --- | --- |
 | **Teacher Tracker** | Embedded / IoT | Dual-ESP32 NFC faculty check-in directory (`Si512` + `RC522`) with UDP auto-discovery, hardware reset, cooldown logic, and a SQLite web directory. | [Repo](https://github.com/Rinlean/nfc-based-teacher-tracker) |
-| **Kitmouse** | Hardware / CAD | Modular parametric exoskeleton for ATK A9 Plus & Mini+ (MJF PA12-HP & FDM, from 5.55 g) with versioned releases and a 3D viewer. | [Repo](https://github.com/Rinlean/kitmouse) · [3D viewer ↗](https://rinlean.github.io/kitmouse/) |
+| **Budget Quest** | Backend / Team | Team budgeting app with spending quests — built most of the backend. | [Repo](https://github.com/akksune/budget_quest) |
+| **Kitmouse** | Hardware / CAD | Modular parametric exoskeleton for ATK A9 Plus & Mini+ (MJF PA12-HP & FDM, from 5.55 g), currently in private development. | Private repo |
 
 <div align="center">
 
@@ -41,7 +42,6 @@ Hey, I'm Rin. I tinker with both the hardware and software side of things I buil
 - [Memory Workshop](https://github.com/Rinlean/os-lru-showcase) · Interactive 3D LRU page replacement simulator. ([Live demo ↗](https://rinlean.github.io/os-lru-showcase/))
 - [Bongo Cat for the GK-18](https://github.com/Rinlean/bongo-cat-gk18) · Browser-based arcade controller overlay for the Guilekeys GK18 hitbox. ([Live demo ↗](https://rinlean.github.io/bongo-cat-gk18/))
 - [fast-rs](https://github.com/Furina-star/fast-rs/pull/2) · Helped build the core HTTP runtime for a team Rust web framework.
-- [Budget Quest](https://github.com/akksune/budget_quest) · Team budgeting app with spending quests — built most of the backend.
 
 </details>
 
