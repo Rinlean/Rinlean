@@ -618,6 +618,8 @@ test('test_living_profile_oak_growth_tiers_staff_contact_and_click_target', asyn
 
     assert.equal(Boolean(built.scene.getObjectByName('oak-climbing-vine')), tc.vine);
     assert.equal(Boolean(built.scene.getObjectByName('oak-moon-blossoms')), tc.blossoms);
+    const twinkles = built.scene.getObjectByName('oak-clickable-twinkles');
+    assert.ok(twinkles && twinkles.visible === true && twinkles.children.length >= 6, 'expected live clickable oak twinkles');
     const crownFireflies = built.scene.getObjectByName('oak-crown-fireflies');
     assert.equal(Boolean(crownFireflies), tc.fireflies);
     if (crownFireflies) {
@@ -682,6 +684,8 @@ test('test_living_profile_oak_growth_tiers_staff_contact_and_click_target', asyn
   );
   const snapCrown = snapBuilt.scene.getObjectByName('oak-crown-fireflies');
   assert.ok(snapCrown && snapCrown.visible === false);
+  const snapTwinkles = snapBuilt.scene.getObjectByName('oak-clickable-twinkles');
+  assert.ok(snapTwinkles && snapTwinkles.visible === false);
   const anchors = snapBuilt.extractSnapshotAnchors(makeHeroCamera(760, 296), 760, 296);
   assert.ok(
     anchors.fireflies.some((f) => f.id.startsWith('oak-crown-firefly-')),

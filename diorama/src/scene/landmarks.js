@@ -660,6 +660,102 @@ function makeOakLeafGeometry() {
   return geom;
 }
 
+function makeFourPointStarGeometry() {
+  // Crisp 3D 4-point star sparkle (two crossed slender diamond spindles + central glint)
+  const positions = [];
+  const pushTri = (a, b, c) => {
+    positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+  };
+  const addSpindle = (tipA, tipB, r1, r2) => {
+    const ring = [
+      [r1[0], r1[1], r1[2]],
+      [r2[0], r2[1], r2[2]],
+      [-r1[0], -r1[1], -r1[2]],
+      [-r2[0], -r2[1], -r2[2]],
+    ];
+    for (let i = 0; i < 4; i++) {
+      const p0 = ring[i];
+      const p1 = ring[(i + 1) % 4];
+      pushTri(tipA, p0, p1);
+      pushTri(tipB, p1, p0);
+    }
+  };
+  // Tall vertical flare + wide horizontal flare + gentle Z flare so it sparkles from every orbit angle
+  addSpindle([0, 1.0, 0], [0, -1.0, 0], [0.16, 0, 0], [0, 0, 0.16]);
+  addSpindle([0.82, 0, 0], [-0.82, 0, 0], [0, 0.15, 0], [0, 0, 0.15]);
+  addSpindle([0, 0, 0.68], [0, 0, -0.68], [0.14, 0, 0], [0, 0.14, 0]);
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geom.computeVertexNormals();
+  return geom;
+}
+
+function buildOakClickableTwinkles(look, oakScale, { snapshotMode = false } = {}) {
+  const group = new THREE.Group();
+  group.name = 'oak-clickable-twinkles';
+  // Only shown in interactive 3D explorer to gently cue that the oak is clickable
+  group.visible = !snapshotMode;
+
+  const starGeom = makeFourPointStarGeometry();
+  const haloGeom = new THREE.SphereGeometry(0.11, 8, 8);
+
+  // Staggered constellation framing the oak canopy & lower trunk (distinct from Tier 5 crown fireflies)
+  const specs = [
+    // [x, y, z, scale, phase, speed, isMoonSilver]
+    [0.98, 1.48, 0.62, 0.095, 0.2, 2.3, false],
+    [-0.92, 1.62, 0.56, 0.088, 1.4, 2.7, true],
+    [0.44, 2.38, 0.42, 0.090, 2.6, 2.1, false],
+    [-0.52, 2.28, -0.48, 0.082, 3.8, 2.5, true],
+    [1.04, 1.92, -0.38, 0.086, 4.9, 2.4, false],
+    [-0.86, 1.18, -0.52, 0.078, 5.7, 2.8, true],
+    [0.54, 0.78, 0.44, 0.076, 0.9, 2.6, false],
+    [-0.48, 0.86, 0.46, 0.072, 3.1, 2.2, true],
+  ];
+
+  const actors = [];
+  specs.forEach(([lx, ly, lz, scale, phase, speed, silver], idx) => {
+    const basePos = new THREE.Vector3(lx * oakScale, ly * oakScale, lz * oakScale);
+    const holder = new THREE.Group();
+    holder.name = `oak-twinkle-${idx}`;
+    holder.position.copy(basePos);
+
+    const starMat = look.flat(silver ? 0xe8f3ff : 0xfff4cc, {
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false,
+    });
+    const starMesh = new THREE.Mesh(starGeom, starMat);
+    starMesh.scale.setScalar(scale * oakScale);
+    holder.add(starMesh);
+
+    const haloMat = look.flat(silver ? 0x9ec4ff : 0xffdf8e, {
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+    });
+    const haloMesh = new THREE.Mesh(haloGeom, haloMat);
+    haloMesh.scale.setScalar((scale / 0.085) * oakScale);
+    holder.add(haloMesh);
+
+    group.add(holder);
+    actors.push({
+      group: holder,
+      starMesh,
+      starMat,
+      haloMesh,
+      haloMat,
+      basePos,
+      baseStarScale: scale * oakScale,
+      baseHaloScale: (scale / 0.085) * oakScale,
+      phase,
+      speed,
+    });
+  });
+
+  return { twinkleGroup: group, twinkleActors: actors };
+}
+
 function buildOakGrowthAccents(look, oak, { snapshotMode = false } = {}) {
   const oakScale = oak?.scale ?? 1.0;
   const accentGroup = new THREE.Group();
@@ -932,6 +1028,9 @@ export async function buildLandmarks(
     treeCompound.add(oakAccents);
   }
 
+  const { twinkleGroup, twinkleActors } = buildOakClickableTwinkles(look, oakScale, { snapshotMode });
+  treeCompound.add(twinkleGroup);
+
   // Frieren's Staff propped gently in front of the oak trunk; both base & bark contact scale
   // proportionally with oakScale so the shaft stays flush against the bark at every tier (0.78x..1.15x).
   const frierenStaff = buildFrierenStaff(look);
@@ -962,7 +1061,9 @@ export async function buildLandmarks(
   });
   let oakHovered = false;
   let oakSelected = false;
+  let oakTwinkleBoost = 1.0;
   const applyOakHighlight = () => {
+    oakTwinkleBoost = oakSelected ? 1.42 : (oakHovered ? 1.28 : 1.0);
     for (const mat of oakMaterials) {
       if (oakSelected) {
         mat.emissive.setHex(0x4b5c34);
@@ -1183,6 +1284,36 @@ export async function buildLandmarks(
       );
       f.halo.scale.setScalar(0.84 + pulse * 0.38);
       f.haloMat.opacity = 0.16 + pulse * 0.26;
+    }
+
+    for (const tw of twinkleActors) {
+      if (reducedMotion || t === 0) {
+        tw.group.position.copy(tw.basePos);
+        tw.starMesh.rotation.y = tw.phase;
+        const staticScale = 0.86 * oakTwinkleBoost;
+        tw.starMesh.scale.setScalar(tw.baseStarScale * staticScale);
+        tw.haloMesh.scale.setScalar(tw.baseHaloScale * staticScale);
+        tw.starMat.opacity = Math.min(1, 0.78 * oakTwinkleBoost);
+        tw.haloMat.opacity = Math.min(0.48, 0.22 * oakTwinkleBoost);
+        continue;
+      }
+
+      // Crisp star twinkle wave (sharp bright gleam tapering down to a soft glint)
+      const wave = 0.5 + 0.5 * Math.sin(t * tw.speed + tw.phase);
+      const gleam = Math.pow(wave, 1.8);
+      const starMul = (0.38 + 0.84 * gleam) * oakTwinkleBoost;
+      const haloMul = (0.55 + 0.75 * gleam) * oakTwinkleBoost;
+
+      tw.group.position.set(
+        tw.basePos.x + Math.sin(t * 0.55 + tw.phase) * 0.045,
+        tw.basePos.y + Math.sin(t * 0.95 + tw.phase * 1.4) * 0.055,
+        tw.basePos.z + Math.cos(t * 0.50 + tw.phase) * 0.045
+      );
+      tw.starMesh.rotation.y = tw.phase + t * 0.7;
+      tw.starMesh.scale.setScalar(tw.baseStarScale * starMul);
+      tw.haloMesh.scale.setScalar(tw.baseHaloScale * haloMul);
+      tw.starMat.opacity = Math.min(1, (0.28 + 0.72 * gleam) * oakTwinkleBoost);
+      tw.haloMat.opacity = Math.min(0.52, (0.08 + 0.28 * gleam) * oakTwinkleBoost);
     }
   }
 
