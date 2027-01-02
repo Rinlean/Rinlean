@@ -55,6 +55,14 @@ def _encode_file(path: Path) -> str:
     return base64.b64encode(path.read_bytes()).decode("ascii")
 
 
+def resolve_layer(assets_dir: Path, year: int, filename: str) -> Path:
+    """Return assets_dir/<year>/<filename> if present, else assets_dir/<filename>."""
+    yearly = assets_dir / str(year) / filename
+    if yearly.is_file():
+        return yearly
+    return assets_dir / filename
+
+
 def build_banner_svg(assets_dir: Path, target_date: date) -> str:
     progress, doy, diy = year_progress(target_date)
     x_pos = round(X_MIN + (X_MAX - X_MIN) * progress)
@@ -62,9 +70,9 @@ def build_banner_svg(assets_dir: Path, target_date: date) -> str:
     bar_w = round(VIEW_W * progress)
     tint_color, tint_opacity, season_name = seasonal_tint(progress)
 
-    bg_b64 = _encode_file(assets_dir / "bg.webp")
-    fg_b64 = _encode_file(assets_dir / "fg.webp")
-    sprite_b64 = _encode_file(assets_dir / "sprite.webp")
+    bg_b64 = _encode_file(resolve_layer(assets_dir, target_date.year, "bg.webp"))
+    fg_b64 = _encode_file(resolve_layer(assets_dir, target_date.year, "fg.webp"))
+    sprite_b64 = _encode_file(resolve_layer(assets_dir, target_date.year, "sprite.webp"))
 
     label = (
         f"Frieren strolling across a valley with her suitcase "

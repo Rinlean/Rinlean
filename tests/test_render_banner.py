@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from datetime import date
@@ -51,6 +52,33 @@ class TestRenderBanner(unittest.TestCase):
         self.assertIn("flora-sway 7.5s ease-in-out infinite", svg_start)
         self.assertIn("Jan 1, 2026 · Day 1/365", svg_start)
         self.assertIn("Dec 31, 2026 · Day 365/365", svg_end)
+
+    def test_resolve_layer_prefers_year_folder_with_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "bg.webp").write_bytes(b"default-bg")
+            (root / "fg.webp").write_bytes(b"default-fg")
+            (root / "sprite.webp").write_bytes(b"default-sprite")
+            year_dir = root / "2027"
+            year_dir.mkdir()
+            (year_dir / "bg.webp").write_bytes(b"2027-bg")
+
+            self.assertEqual(
+                render_banner.resolve_layer(root, 2027, "bg.webp"),
+                year_dir / "bg.webp",
+            )
+            self.assertEqual(
+                render_banner.resolve_layer(root, 2027, "fg.webp"),
+                root / "fg.webp",
+            )
+            self.assertEqual(
+                render_banner.resolve_layer(root, 2027, "sprite.webp"),
+                root / "sprite.webp",
+            )
+            self.assertEqual(
+                render_banner.resolve_layer(root, 2026, "bg.webp"),
+                root / "bg.webp",
+            )
 
 
 if __name__ == "__main__":
