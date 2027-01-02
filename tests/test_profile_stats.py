@@ -407,6 +407,97 @@ class ProfileStatsTests(unittest.TestCase):
                 profile_stats.main(["--fetch-only", "--stats-out", str(stats_path)])
             self.assertEqual(stats_path.read_text(encoding="utf-8"), original_text)
 
+    def test_repo_bot_commit_count_derives_difference_from_total_minus_human(self):
+        with mock.patch.object(
+            profile_stats,
+            "repo_commit_count",
+            side_effect=[106, 43],
+        ) as count_mock:
+            bot_count = profile_stats.repo_bot_commit_count({"full_name": "Rinlean/Rinlean"})
+            self.assertEqual(bot_count, 63)
+            self.assertEqual(count_mock.call_count, 2)
+
+        with mock.patch.object(profile_stats, "repo_commit_count", return_value=40):
+            self.assertEqual(
+                profile_stats.repo_bot_commit_count(
+                    {"full_name": "Rinlean/Rinlean"}, human_commits=43
+                ),
+                0,
+            )
+
+    def test_build_stats_payload_records_bot_commits_without_inflating_totals_or_languages(self):
+        raw_repos = [
+            {
+                "name": "Rinlean",
+                "full_name": "Rinlean/Rinlean",
+                "html_url": "https://github.com/Rinlean/Rinlean",
+                "language": "JavaScript",
+                "stargazers_count": 0,
+                "fork": False,
+                "pushed_at": "2026-12-31T06:48:05Z",
+            },
+            {
+                "name": "SeedScope",
+                "full_name": "Rinlean/SeedScope",
+                "html_url": "https://github.com/Rinlean/SeedScope",
+                "language": "Rust",
+                "stargazers_count": 2,
+                "fork": False,
+                "pushed_at": "2026-12-28T12:42:03Z",
+            },
+        ]
+        payload = profile_stats.build_stats_payload(
+            username="Rinlean",
+            raw_repos=raw_repos,
+            repo_commits={"Rinlean/Rinlean": 43, "Rinlean/SeedScope": 156},
+            indexed_commits=437,
+            pulls=52,
+            history={"start_label": "Dec 2025", "end_label": "Dec 2026", "total": 593, "peak": 143, "weeks": []},
+            generated_at="2027-01-02T00:00:00Z",
+            repo_bot_commits={"Rinlean/Rinlean": 63},
+        )
+        profile = next(r for r in payload["repos"] if r["name"] == "Rinlean")
+        seedscope = next(r for r in payload["repos"] if r["name"] == "SeedScope")
+        self.assertEqual(profile["commits"], 43)
+        self.assertEqual(profile["bot_commits"], 63)
+        self.assertNotIn("bot_commits", seedscope)
+        self.assertEqual(payload["totals"]["commits"], 437)
+        self.assertEqual(payload["languages"]["by_commit"], {"Rust": 156, "JavaScript": 43})
+
+    def test_stats_payload_changed_ignores_same_tier_bot_bump_but_detects_tier_crossing(self):
+        base = {
+            "schema_version": 1,
+            "username": "Rinlean",
+            "generated_at": "2027-01-01T00:23:00Z",
+            "totals": {"repos": 1, "commits": 43, "pulls": 5, "stars": 0},
+            "repos": [
+                {
+                    "name": "Rinlean",
+                    "full_name": "Rinlean/Rinlean",
+                    "stars": 0,
+                    "commits": 43,
+                    "bot_commits": 63,
+                    "fork": False,
+                    "pushed_at": "2027-01-01T00:23:10Z",
+                }
+            ],
+            "languages": {"by_repo": {"JavaScript": 1}, "by_commit": {"JavaScript": 43}},
+            "history": {"start_label": "Dec 2025", "end_label": "Dec 2026", "total": 43, "peak": 5, "weeks": []},
+        }
+        same_tier = {
+            **base,
+            "generated_at": "2027-01-02T00:23:00Z",
+            "repos": [{**base["repos"][0], "bot_commits": 64, "pushed_at": "2027-01-02T00:23:10Z"}],
+        }
+        self.assertFalse(profile_stats.stats_payload_changed(base, same_tier))
+
+        tier_crossed = {
+            **base,
+            "generated_at": "2027-02-15T00:23:00Z",
+            "repos": [{**base["repos"][0], "bot_commits": 107, "pushed_at": "2027-02-15T00:23:10Z"}],
+        }
+        self.assertTrue(profile_stats.stats_payload_changed(base, tier_crossed))
+
 
 if __name__ == "__main__":
     unittest.main()

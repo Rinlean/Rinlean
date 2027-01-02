@@ -54,8 +54,11 @@ def search_count(kind, query, retries=4, base_delay=2.0):
 
 def repo_commit_count(repo, username="Rinlean"):
     # With one commit per page, the last page number is the total.
+    params = {"per_page": 1}
+    if username:
+        params["author"] = username
     try:
-        commits, links = github(f"repos/{repo['full_name']}/commits", author=username, per_page=1)
+        commits, links = github(f"repos/{repo['full_name']}/commits", **params)
     except HTTPError as exc:
         if exc.code == 409:
             return 0
@@ -70,6 +73,27 @@ def repo_commit_count(repo, username="Rinlean"):
     if 'rel="next"' in links:
         raise ValueError(f"Missing final commits page for {repo['full_name']}")
     return len(commits)
+
+
+def repo_bot_commit_count(repo, username="Rinlean", human_commits=None):
+    # GitHub's commits API `author=` filter does not match `github-actions[bot]`,
+    # so automated daily journal commits are derived from total minus human commits.
+    total = repo_commit_count(repo, username=None)
+    if human_commits is None:
+        human_commits = repo_commit_count(repo, username=username)
+    return max(0, total - int(human_commits))
+
+
+OAK_TIER_THRESHOLDS = (0, 15, 50, 150, 400, 900)
+
+
+def _oak_tier_index(total_commits: int) -> int:
+    total = max(0, int(total_commits))
+    tier = 0
+    for idx, threshold in enumerate(OAK_TIER_THRESHOLDS):
+        if total >= threshold:
+            tier = idx
+    return tier
 
 
 def iso(u, v):
@@ -889,6 +913,7 @@ def build_stats_payload(
     pulls: int,
     history: dict,
     generated_at: str | None = None,
+    repo_bot_commits: dict[str, int] | None = None,
 ) -> dict:
     if generated_at is None:
         generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -910,6 +935,13 @@ def build_stats_payload(
         else:
             commits = 0
 
+        bot_commits = None
+        if repo_bot_commits is not None:
+            if full_name in repo_bot_commits:
+                bot_commits = max(0, int(repo_bot_commits[full_name] or 0))
+            elif name in repo_bot_commits:
+                bot_commits = max(0, int(repo_bot_commits[name] or 0))
+
         language = repo.get("language")
         stars = int(repo.get("stargazers_count", repo.get("stars", 0)) or 0)
         if language:
@@ -917,20 +949,21 @@ def build_stats_payload(
             if commits > 0:
                 commit_languages[language] += commits
 
-        normalized_repos.append(
-            {
-                "name": name,
-                "full_name": full_name,
-                "url": repo.get("html_url") or repo.get("url") or f"https://github.com/{full_name}",
-                "homepage": repo.get("homepage") or "",
-                "description": repo.get("description") or "",
-                "language": language,
-                "stars": stars,
-                "commits": commits,
-                "fork": bool(repo.get("fork", False)),
-                "pushed_at": repo.get("pushed_at") or "",
-            }
-        )
+        entry = {
+            "name": name,
+            "full_name": full_name,
+            "url": repo.get("html_url") or repo.get("url") or f"https://github.com/{full_name}",
+            "homepage": repo.get("homepage") or "",
+            "description": repo.get("description") or "",
+            "language": language,
+            "stars": stars,
+            "commits": commits,
+            "fork": bool(repo.get("fork", False)),
+            "pushed_at": repo.get("pushed_at") or "",
+        }
+        if bot_commits is not None:
+            entry["bot_commits"] = bot_commits
+        normalized_repos.append(entry)
 
     normalized_repos.sort(key=lambda item: item["name"])
     normalized_repos.sort(key=lambda item: item["pushed_at"], reverse=True)
@@ -969,8 +1002,15 @@ def fetch_stats_payload(username: str = "Rinlean") -> dict:
         page += 1
 
     repo_commits = {}
+    repo_bot_commits = {}
+    profile_full_name = f"{username}/{username}".lower()
     for repo in repos:
-        repo_commits[repo["full_name"]] = repo_commit_count(repo, username=username)
+        human = repo_commit_count(repo, username=username)
+        repo_commits[repo["full_name"]] = human
+        if repo["full_name"].lower() == profile_full_name:
+            repo_bot_commits[repo["full_name"]] = repo_bot_commit_count(
+                repo, username=username, human_commits=human
+            )
 
     indexed_commits = search_count("commits", f"author:{username} is:public")
     pulls = search_count("issues", f"author:{username} is:pr is:public")
@@ -982,6 +1022,7 @@ def fetch_stats_payload(username: str = "Rinlean") -> dict:
         indexed_commits=indexed_commits,
         pulls=pulls,
         history=history,
+        repo_bot_commits=repo_bot_commits,
     )
 
 
@@ -1054,6 +1095,10 @@ def _normalize_stats_for_diff(payload: dict) -> dict:
                 name = str(repo.get("name") or "").lower()
                 if profile_repo and (full_name == profile_repo or name == username):
                     repo["pushed_at"] = ""
+                    if "bot_commits" in repo:
+                        human = int(repo.get("commits") or 0)
+                        bot = max(0, int(repo.pop("bot_commits") or 0))
+                        repo["_oak_tier"] = _oak_tier_index(human + bot)
         repos.sort(key=lambda item: item.get("name", ""))
         repos.sort(key=lambda item: item.get("pushed_at", ""), reverse=True)
         repos.sort(key=lambda item: bool(item.get("fork", False)))
