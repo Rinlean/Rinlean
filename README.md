@@ -18,6 +18,11 @@ Hey, I'm Rin. I tinker with both the hardware and software side of things I buil
 
 ## Projects
 
+| Project | Focus | What it is | Links |
+| --- | --- | --- | --- |
+| **Teacher Tracker** | Embedded / IoT | Dual-ESP32 NFC faculty check-in directory (`Si512` + `RC522`) with UDP auto-discovery, hardware reset, cooldown logic, and a SQLite web directory. | [Repo](https://github.com/Rinlean/nfc-based-teacher-tracker) |
+| **Kitmouse** | Hardware / CAD | Modular parametric exoskeleton for ATK A9 Plus & Mini+ (MJF PA12-HP & FDM, from 5.55 g) with versioned releases and a 3D viewer. | [Repo](https://github.com/Rinlean/kitmouse) · [3D viewer ↗](https://rinlean.github.io/kitmouse/) |
+
 <div align="center">
 
 <a href="https://github.com/Rinlean/SeedScope">
@@ -31,12 +36,12 @@ Hey, I'm Rin. I tinker with both the hardware and software side of things I buil
 <details>
 <summary>Archive &amp; earlier builds</summary>
 
+- [GK18 P5General Firmware](https://github.com/Rinlean/gk18-p5general-firmware) · Archived public repo for custom GP2040-CE firmware on the Guilekeys GK18 with Besavior P5General PS5 dongle support (newer build kept private pending vendor update).
+- [flybrain-tekken](https://github.com/Rinlean/flybrain-tekken) · Experimental *Drosophila* connectome spiking neural network (LIF) in Rust driving a virtual Xbox controller.
 - [Memory Workshop](https://github.com/Rinlean/os-lru-showcase) · Interactive 3D LRU page replacement simulator. ([Live demo ↗](https://rinlean.github.io/os-lru-showcase/))
 - [Bongo Cat for the GK-18](https://github.com/Rinlean/bongo-cat-gk18) · Browser-based arcade controller overlay for the Guilekeys GK18 hitbox. ([Live demo ↗](https://rinlean.github.io/bongo-cat-gk18/))
-- [Teacher Tracker](https://github.com/Rinlean/nfc-based-teacher-tracker) · CS thesis, an ESP32 and NFC faculty check-in directory.
-- [GK18 P5General Firmware](https://github.com/Rinlean/gk18-p5general-firmware) · Archived custom GP2040-CE firmware for the Guilekeys GK18 with Besavior P5General PS5 dongle support.
 - [fast-rs](https://github.com/Furina-star/fast-rs/pull/2) · Helped build the core HTTP runtime for a team Rust web framework.
-- [Budget Quest](https://github.com/akksune/budget_quest) · Team budgeting app with spending quests.
+- [Budget Quest](https://github.com/akksune/budget_quest) · Team budgeting app with spending quests — built most of the backend.
 
 </details>
 
