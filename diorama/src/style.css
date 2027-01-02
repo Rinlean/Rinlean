@@ -671,12 +671,15 @@ body.snapshot-mode #load-error {
 @media (max-width: 640px) {
   #hud {
     padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 
   .hud-header {
-    top: 12px;
-    left: 12px;
-    max-width: calc(100vw - 170px);
+    position: static;
+    max-width: 100%;
   }
 
   .hud-title {
@@ -688,8 +691,19 @@ body.snapshot-mode #load-error {
   }
 
   .hud-toolbar {
-    top: 12px;
-    right: 12px;
+    position: static;
+    align-items: flex-start;
+    max-width: 100%;
+  }
+
+  .toolbar-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hud-btn {
+    padding: 5px 10px;
+    font-size: 0.76rem;
   }
 
   .hud-kbd {
