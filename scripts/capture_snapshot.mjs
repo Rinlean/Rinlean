@@ -410,7 +410,19 @@ async function captureQaScreenshots(browser, baseUrl, qaDir, rawPngDataUri) {
     await desktopPage.screenshot({ path: path.join(qaDir, 'desktop-selected.png') });
 
     await desktopPage.evaluate(() => {
+      window.__MEADOW_CONTROL__.selectOak?.();
+    });
+    await waitTwoFrames(desktopPage);
+    await desktopPage.screenshot({ path: path.join(qaDir, 'desktop-oak.png') });
+
+    await desktopPage.evaluate(() => {
       window.__MEADOW_CONTROL__.selectBook(-1);
+      window.__MEADOW_CONTROL__.setCamera(32, 18, 10.5);
+    });
+    await waitTwoFrames(desktopPage);
+    await desktopPage.screenshot({ path: path.join(qaDir, 'desktop-shelf-closeup.png') });
+
+    await desktopPage.evaluate(() => {
       window.__MEADOW_CONTROL__.setCamera(218, 28, 20);
     });
     await waitTwoFrames(desktopPage);

@@ -430,14 +430,14 @@ function buildRuinedLibraryShelf(look, shelf, chiseledStoneGeom, boxUnitGeom) {
   // -------------------------------------------------------------------------
   // 1. Grounded Stepped Plinth Footing + Entrance Flagstones (y = 0 .. 0.12)
   // -------------------------------------------------------------------------
-  addMonolith('shelf-plinth-main', 1.96, 0.12, 0.48, 0, 0, -0.01, { baseHex: 0xb0b8cc, seed: 1 });
-  // Weathered front entrance threshold flagstones (flush at y = 0, matching ruin-house-debris)
-  addStone('shelf-step-left', 0.54, 0.052, 0.22, -0.44, 0, 0.31, capLitMat, { rotY: 0.02, cast: false });
-  addStone('shelf-step-mid', 0.58, 0.056, 0.24, 0.10, 0, 0.32, capHighMat, { rotY: -0.03, cast: false });
+  addMonolith('shelf-plinth-main', 1.96, 0.12, 0.46, 0, 0, -0.01, { baseHex: 0xb0b8cc, seed: 1 });
+  // Weathered front entrance threshold flagstones (flush at y = 0, cleanly clear of plinth maxZ=0.22 and each other)
+  addStone('shelf-step-left', 0.48, 0.052, 0.20, -0.47, 0, 0.35, capLitMat, { rotY: 0.02, cast: false });
+  addStone('shelf-step-mid', 0.50, 0.056, 0.21, 0.08, 0, 0.36, capHighMat, { rotY: -0.03, cast: false });
   if (!isWornState) {
-    addStone('shelf-step-right', 0.38, 0.048, 0.20, 0.58, 0, 0.30, capMidMat, { rotY: 0.05, cast: false });
+    addStone('shelf-step-right', 0.34, 0.048, 0.18, 0.56, 0, 0.35, capMidMat, { rotY: 0.05, cast: false });
   } else {
-    addStone('shelf-step-right-broken', 0.24, 0.044, 0.16, 0.56, 0, 0.31, capMidMat, { rotY: 0.14, cast: false });
+    addStone('shelf-step-right-broken', 0.22, 0.044, 0.15, 0.53, 0, 0.35, capMidMat, { rotY: 0.10, cast: false });
   }
 
   // -------------------------------------------------------------------------
@@ -447,88 +447,92 @@ function buildRuinedLibraryShelf(look, shelf, chiseledStoneGeom, boxUnitGeom) {
   const rightPierH = isWornState ? 3.5 * courseH : 4.5 * courseH; // 0.56 (top y=0.68) or 0.72 (top y=0.84)
 
   // Left intact stone pier + stepped pilaster cheek (exact ruin.glb cool-limestone luminance)
+  // Pier spans X in [-0.95, -0.73], Z in [-0.23, +0.21]
   addMonolith('shelf-pier-left', 0.22, leftPierH, 0.44, -0.84, 0.12, -0.01, { baseHex: 0xb1b8cb, seed: 2 });
   // Subtle chamfered vertical pilaster trim along outer front edge of left pier (echoes ruin.glb piers)
-  addStone('shelf-pilaster-l', 0.055, leftPierH * 0.92, 0.045, -0.94, 0.12, 0.19, ashlarLitMat, { chiseled: false, cast: false });
+  addStone('shelf-pilaster-l', 0.050, leftPierH * 0.92, 0.036, -0.945, 0.12, 0.195, ashlarLitMat, { chiseled: false, cast: false });
 
-  // Right broken stone pier
+  // Right broken stone pier (spans X in [+0.73, +0.95], Z in [-0.23, +0.21])
   addMonolith('shelf-pier-right', 0.22, rightPierH, 0.44, 0.84, 0.12, -0.01, { baseHex: 0xb1b8cb, seed: 3 });
 
-  // Stepped solid stone back wall (continuous monolithic tiers so back view has clean ruin.glb silhouette!)
+  // Stepped solid stone back wall flush with pier rear face (Z in [-0.23, -0.11]) and strictly between piers (X in [-0.73, +0.73])
   // Tier 1: lower full-width wall (y = 0.12 .. 0.60)
-  addMonolith('shelf-back-tier-0', 1.50, 0.48, 0.14, 0.0, 0.12, -0.17, { baseHex: 0xb2b9cc, seed: 4 });
+  addMonolith('shelf-back-tier-0', 1.46, 0.48, 0.12, 0.0, 0.12, -0.17, { baseHex: 0xb2b9cc, seed: 4 });
   // Tier 2: middle wall stepping down on the broken right (y = 0.60 .. 0.92)
-  const tier1W = isWornState ? 1.18 : 1.44;
-  const tier1X = -0.75 + tier1W * 0.5;
-  addMonolith('shelf-back-tier-1', tier1W, 0.32, 0.14, tier1X, 0.60, -0.17, { baseHex: 0xb6bdd0, seed: 5 });
-  // Tier 3: upper-left wall (y = 0.92 .. 1.24)
-  const tier2W = isWornState ? 0.84 : 1.12;
-  const tier2X = -0.75 + tier2W * 0.5;
-  addMonolith('shelf-back-tier-2', tier2W, isWornState ? 0.24 : 0.32, 0.14, tier2X, 0.92, -0.17, { baseHex: 0xbac1d4, seed: 6 });
+  const tier1W = isWornState ? 1.16 : 1.42;
+  const tier1X = -0.73 + tier1W * 0.5;
+  addMonolith('shelf-back-tier-1', tier1W, 0.32, 0.12, tier1X, 0.60, -0.17, { baseHex: 0xb6bdd0, seed: 5 });
+  // Tier 3: upper-left wall (y = 0.92 .. 1.16 / 1.24)
+  const tier2W = isWornState ? 0.82 : 1.10;
+  const tier2X = -0.73 + tier2W * 0.5;
+  addMonolith('shelf-back-tier-2', tier2W, isWornState ? 0.24 : 0.32, 0.12, tier2X, 0.92, -0.17, { baseHex: 0xbac1d4, seed: 6 });
 
-  // Subtle recessed mid-grey horizontal & running-bond mortar seams on the back wall & piers
-  // (matches ruin.glb's exact soft grey mortar lines at 0.16 course height without black OutlineEffect boxes!)
-  const addMortarLines = (prefix, x0, x1, y, z, d, seed) => {
+  // Subtle recessed mid-grey horizontal & running-bond mortar seams placed strictly flush on each wall face
+  // (back face z = -0.231, interior face z = -0.109 — zero floating sticks behind piers or inside book bays!)
+  const addSurfaceMortar = (prefix, x0, x1, y, zFace, seed) => {
     const span = x1 - x0;
     if (span < 0.18) return;
-    addStone(`${prefix}-h`, span, 0.010, d, (x0 + x1) * 0.5, y - 0.005, z, mortarJointMat, { chiseled: false, cast: false });
+    addStone(`${prefix}-h`, span, 0.009, 0.004, (x0 + x1) * 0.5, y - 0.0045, zFace, mortarJointMat, { chiseled: false, cast: false });
     const count = Math.max(1, Math.round(span / 0.34));
     const step = span / count;
     const offset = (seed % 2) * (step * 0.45);
     for (let i = 1; i < count; i++) {
       const vx = x0 + i * step - offset * 0.5;
       if (vx > x0 + 0.08 && vx < x1 - 0.08) {
-        addStone(`${prefix}-v-${i}`, 0.010, courseH - 0.010, d, vx, y + 0.005, z, mortarJointMat, { chiseled: false, cast: false });
+        addStone(`${prefix}-v-${i}`, 0.009, courseH - 0.010, 0.004, vx, y + 0.005, zFace, mortarJointMat, { chiseled: false, cast: false });
       }
     }
   };
-  addMortarLines('mortar-c1', -0.94, 0.94, 0.28, -0.17, 0.152, 1);
-  addMortarLines('mortar-c2', -0.94, 0.94, 0.44, -0.17, 0.152, 2);
-  addMortarLines('mortar-c3', -0.94, -0.75 + tier1W, 0.60, -0.17, 0.152, 3);
-  addMortarLines('mortar-c4', -0.94, -0.75 + tier1W, 0.76, -0.17, 0.152, 4);
-  addMortarLines('mortar-c5', -0.94, -0.75 + tier2W, 0.92, -0.17, 0.152, 5);
-  addMortarLines('mortar-c6', -0.94, -0.75 + tier2W, 1.08, -0.17, 0.152, 6);
-  // Subtle horizontal mortar seams wrapping the front/outer sides of both stone piers
+  const backRows = [
+    ['c1', -0.73, 0.73, 0.28, 1],
+    ['c2', -0.73, 0.73, 0.44, 2],
+    ['c3', -0.73, -0.73 + tier1W, 0.60, 3],
+    ['c4', -0.73, -0.73 + tier1W, 0.76, 4],
+    ['c5', -0.73, -0.73 + tier2W, 0.92, 5],
+    ['c6', -0.73, -0.73 + tier2W, 1.08, 6],
+  ];
+  for (const [tag, x0, x1, y, seed] of backRows) {
+    addSurfaceMortar(`mortar-rear-${tag}`, x0, x1, y, -0.232, seed);
+    addSurfaceMortar(`mortar-bay-${tag}`, x0, x1, y, -0.108, seed);
+  }
+  // Subtle horizontal mortar seams wrapping the piers cleanly
   for (let c = 1; c < Math.floor(leftPierH / courseH); c++) {
-    addStone(`mortar-pl-${c}`, 0.228, 0.009, 0.448, -0.84, 0.12 + c * courseH - 0.004, -0.01, mortarJointMat, { chiseled: false, cast: false });
+    addStone(`mortar-pl-${c}`, 0.224, 0.008, 0.444, -0.84, 0.12 + c * courseH - 0.004, -0.01, mortarJointMat, { chiseled: false, cast: false });
   }
   for (let c = 1; c < Math.floor(rightPierH / courseH); c++) {
-    addStone(`mortar-pr-${c}`, 0.228, 0.009, 0.448, 0.84, 0.12 + c * courseH - 0.004, -0.01, mortarJointMat, { chiseled: false, cast: false });
+    addStone(`mortar-pr-${c}`, 0.224, 0.008, 0.444, 0.84, 0.12 + c * courseH - 0.004, -0.01, mortarJointMat, { chiseled: false, cast: false });
   }
 
-  // Subtle recessed Gothic arched niche molding on intact upper-left back wall (echoes ruin.glb's Gothic arch!)
-  addStone('shelf-niche-jamb-l', 0.045, 0.48, 0.026, -0.60, 0.60, -0.095, trimDeepMat, { chiseled: false, cast: false });
-  addStone('shelf-niche-jamb-r', 0.045, 0.48, 0.026, -0.18, 0.60, -0.095, trimDeepMat, { chiseled: false, cast: false });
-  addStone('shelf-niche-arch-l', 0.24, 0.045, 0.026, -0.49, 1.07, -0.095, trimDeepMat, { rotZ: 0.42, chiseled: false, cast: false });
-  addStone('shelf-niche-arch-r', 0.24, 0.045, 0.026, -0.29, 1.07, -0.095, trimDeepMat, { rotZ: -0.42, chiseled: false, cast: false });
+  // Subtle recessed Gothic arched niche molding flush on intact upper-left inside back wall (front face at z = -0.100, clear of all books!)
+  addStone('shelf-niche-jamb-l', 0.042, 0.46, 0.012, -0.58, 0.60, -0.106, trimDeepMat, { chiseled: false, cast: false });
+  addStone('shelf-niche-jamb-r', 0.042, 0.46, 0.012, -0.18, 0.60, -0.106, trimDeepMat, { chiseled: false, cast: false });
+  addStone('shelf-niche-arch-l', 0.22, 0.040, 0.012, -0.48, 1.055, -0.106, trimDeepMat, { rotZ: 0.42, chiseled: false, cast: false });
+  addStone('shelf-niche-arch-r', 0.22, 0.040, 0.012, -0.28, 1.055, -0.106, trimDeepMat, { rotZ: -0.42, chiseled: false, cast: false });
 
-  // Flush, UN-OUTLINED chiseled ashlar relief courses on piers & back wall (front + back)
-  // Gives subtle stone-block texture & catches moonlight WITHOUT noisy black grid lines!
-  const addAshlarRelief = (prefix, x0, x1, y, z, depth, seed, lowMoss = false) => {
+  // Flush, UN-OUTLINED chiseled ashlar relief strictly on the REAR face (z <= -0.232)
+  // Gives subtle cohesive limestone masonry articulation from rear orbit without dark missing-stone holes or clipping into books!
+  const addRearAshlarRelief = (prefix, x0, x1, y, seed, lowMoss = false) => {
     const span = x1 - x0;
     if (span < 0.20) return;
     const count = Math.max(1, Math.round(span / 0.34));
-    const seam = 0.012;
+    const seam = 0.014;
     const bw = (span - seam * (count - 1)) / count;
     for (let i = 0; i < count; i++) {
-      // Only place ~65% of flush stones slightly proud so natural flat limestone wall shows through like ruin.glb
-      if ((seed * 5 + i * 3) % 5 === 0) continue;
       const bx = x0 + bw * 0.5 + i * (bw + seam);
-      const proud = 0.014 + ((seed + i * 7) % 3) * 0.006;
-      const mat = lowMoss && (seed + i) % 3 === 0
+      const proud = 0.006 + ((seed + i * 7) % 3) * 0.003;
+      const mat = lowMoss && (seed + i) % 4 === 0
         ? ashlarMossMat
         : ashlarPalette[(seed * 2 + i * 3) % ashlarPalette.length];
-      addStone(`${prefix}-${i}`, bw, courseH - 0.014, depth + proud, bx, y + 0.005, z, mat, { cast: false });
+      addStone(`${prefix}-${i}`, bw, courseH - 0.014, proud, bx, y + 0.007, -0.231 - proud * 0.45, mat, { cast: false });
     }
   };
 
-  // Back wall ashlar articulation (visible from rear orbit & subtle inside shelf bays)
-  addAshlarRelief('ashlar-b0', -0.72, 0.72, 0.12, -0.175, 0.145, 1, true);
-  addAshlarRelief('ashlar-b1', -0.72, 0.72, 0.28, -0.175, 0.145, 2, true);
-  addAshlarRelief('ashlar-b2', -0.72, 0.72, 0.44, -0.175, 0.145, 3, false);
-  addAshlarRelief('ashlar-b3', -0.72, -0.75 + tier1W - 0.04, 0.60, -0.175, 0.145, 4, false);
-  addAshlarRelief('ashlar-b4', -0.72, -0.75 + tier1W - 0.06, 0.76, -0.175, 0.145, 5, false);
-  addAshlarRelief('ashlar-b5', -0.72, -0.75 + tier2W - 0.04, 0.92, -0.175, 0.145, 6, false);
+  addRearAshlarRelief('ashlar-b0', -0.71, 0.71, 0.12, 1, true);
+  addRearAshlarRelief('ashlar-b1', -0.71, 0.71, 0.28, 2, true);
+  addRearAshlarRelief('ashlar-b2', -0.71, 0.71, 0.44, 3, false);
+  addRearAshlarRelief('ashlar-b3', -0.71, -0.73 + tier1W - 0.02, 0.60, 4, false);
+  addRearAshlarRelief('ashlar-b4', -0.71, -0.73 + tier1W - 0.04, 0.76, 5, false);
+  addRearAshlarRelief('ashlar-b5', -0.71, -0.73 + tier2W - 0.02, 0.92, 6, false);
 
   // Corner quoins wrapping the left & right piers at 0.16 course intervals (un-outlined flush stones)
   const leftQuoinCourses = Math.floor(leftPierH / courseH);
@@ -536,93 +540,94 @@ function buildRuinedLibraryShelf(look, shelf, chiseledStoneGeom, boxUnitGeom) {
     if (c % 2 === 1) continue;
     const cy = 0.12 + c * courseH;
     const mat = c === 0 ? ashlarMossMat : ashlarPalette[c % ashlarPalette.length];
-    addStone(`quoin-l-${c}`, 0.242, courseH - 0.012, 0.24, -0.84, cy + 0.005, 0.09, mat, { cast: false });
+    addStone(`quoin-l-${c}`, 0.234, courseH - 0.012, 0.22, -0.84, cy + 0.006, 0.095, mat, { cast: false });
   }
   const rightQuoinCourses = Math.floor(rightPierH / courseH);
   for (let c = 0; c < rightQuoinCourses; c++) {
     if (c % 2 === 1) continue;
     const cy = 0.12 + c * courseH;
     const mat = c === 0 ? ashlarMossMat : ashlarPalette[(c + 2) % ashlarPalette.length];
-    addStone(`quoin-r-${c}`, 0.242, courseH - 0.012, 0.24, 0.84, cy + 0.005, 0.09, mat, { cast: false });
+    addStone(`quoin-r-${c}`, 0.234, courseH - 0.012, 0.22, 0.84, cy + 0.006, 0.095, mat, { cast: false });
   }
 
-  // Stepped crenelated capstones crowning the ruined silhouette — strictly horizontal & flush
-  // (matching ruin.glb's crisp plumb crenellations with zero gap slivers!)
+  // Stepped crenelated capstones crowning the ruined silhouette — strictly horizontal, flush, and non-overlapping
   const leftTopY = 0.12 + leftPierH;
   const tier2TopY = 0.92 + (isWornState ? 0.24 : 0.32);
-  addStone('shelf-cap-l0', 0.24, 0.14, 0.44, -0.84, leftTopY - 0.015, -0.01, capHighMat);
-  addStone('shelf-cap-l1', 0.34, 0.15, 0.16, -0.55, tier2TopY - 0.015, -0.17, capLitMat);
-  addStone('shelf-cap-l2', 0.28, 0.11, 0.15, -0.23, tier2TopY - 0.015, -0.17, capHighMat);
+  addStone('shelf-cap-l0', 0.23, 0.14, 0.44, -0.84, leftTopY - 0.010, -0.01, capHighMat);
+  addStone('shelf-cap-l1', 0.32, 0.15, 0.14, -0.55, tier2TopY - 0.010, -0.17, capLitMat);
+  addStone('shelf-cap-l2', 0.28, 0.11, 0.14, -0.23, tier2TopY - 0.010, -0.17, capHighMat);
   if (!isWornState) {
-    addStone('shelf-cap-l3', 0.24, 0.10, 0.15, 0.06, tier2TopY - 0.015, -0.17, capLitMat);
-    addStone('shelf-cap-mid', 0.26, 0.13, 0.15, 0.44, 0.905, -0.17, capMidMat);
+    addStone('shelf-cap-l3', 0.24, 0.10, 0.14, 0.06, tier2TopY - 0.010, -0.17, capLitMat);
+    addStone('shelf-cap-mid', 0.26, 0.13, 0.14, 0.44, 0.910, -0.17, capMidMat);
   } else {
-    addStone('shelf-cap-step-a', 0.28, 0.13, 0.15, 0.20, 0.905, -0.17, capLitMat);
-    addStone('shelf-cap-step-b', 0.24, 0.12, 0.15, 0.54, 0.585, -0.17, capMidMat);
+    addStone('shelf-cap-step-a', 0.28, 0.13, 0.14, 0.20, 0.910, -0.17, capLitMat);
+    addStone('shelf-cap-step-b', 0.24, 0.12, 0.14, 0.54, 0.590, -0.17, capMidMat);
   }
-  // Stepped broken cap crowning the right crumbled pier
+  // Stepped broken cap crowning the right crumbled pier (cleanly separated in Z with zero overlap)
   const rightTopY = 0.12 + rightPierH;
-  addStone('shelf-cap-r0', 0.23, 0.13, 0.28, 0.84, rightTopY - 0.015, -0.09, capLitMat);
-  addStone('shelf-cap-r1', 0.16, 0.08, 0.18, 0.83, rightTopY - 0.015, 0.12, capMidMat);
+  addStone('shelf-cap-r0', 0.22, 0.13, 0.24, 0.84, rightTopY - 0.010, -0.105, capLitMat);
+  addStone('shelf-cap-r1', 0.16, 0.08, 0.16, 0.83, rightTopY - 0.010, 0.115, capMidMat);
 
   // -------------------------------------------------------------------------
   // 3. Weathered Timber Bookshelves, Stone Corbels & Wrought-Iron Straps
   // -------------------------------------------------------------------------
-  const addTimberShelf = (prefix, width, xCenter, yBase, { brokenRight = false, sagZ = 0 } = {}) => {
-    // Primary weathered oak shelf plank + subtle front lip molding
-    addStone(`${prefix}-plank`, width, 0.042, 0.36, xCenter, yBase, 0.02, woodMidMat, { chiseled: false, rotZ: sagZ });
-    addStone(`${prefix}-lip`, width - 0.02, 0.022, 0.024, xCenter, yBase + 0.008, 0.20, woodLitMat, { chiseled: false, cast: false, rotZ: sagZ });
-    // Recessed underside shadow cleat
-    addStone(`${prefix}-cleat`, width - 0.04, 0.024, 0.08, xCenter, yBase - 0.022, -0.06, woodDarkMat, { chiseled: false, cast: false, rotZ: sagZ });
+  const addTimberShelf = (prefix, width, xCenter, yBase, { brokenRight = false, sagZ = 0, includeCleat = true } = {}) => {
+    // Primary weathered oak shelf plank spanning Z in [-0.11, +0.20] (flush against back wall, zero overlap)
+    addStone(`${prefix}-plank`, width, 0.042, 0.31, xCenter, yBase, 0.045, woodMidMat, { chiseled: false, rotZ: sagZ });
+    addStone(`${prefix}-lip`, width - 0.02, 0.022, 0.020, xCenter, yBase + 0.009, 0.206, woodLitMat, { chiseled: false, cast: false, rotZ: sagZ });
+    if (includeCleat) {
+      addStone(`${prefix}-cleat`, width - 0.06, 0.020, 0.06, xCenter, yBase - 0.020, -0.055, woodDarkMat, { chiseled: false, cast: false, rotZ: sagZ });
+    }
 
     if (brokenRight) {
-      // Splintered snapped end-piece dipping at a realistic fracture angle
-      const breakX = xCenter + width * 0.5 + 0.06;
-      addStone(`${prefix}-splinter-a`, 0.17, 0.036, 0.24, breakX, yBase - 0.035, 0.01, woodDarkMat, { chiseled: false, rotZ: -0.32, rotY: 0.08 });
-      addStone(`${prefix}-splinter-b`, 0.11, 0.028, 0.13, breakX + 0.05, yBase - 0.055, -0.08, woodMidMat, { chiseled: false, rotZ: -0.44, rotY: -0.14 });
+      // Splintered snapped end-piece kept above y = 0.945 so tall books underneath stay completely clear
+      const breakX = xCenter + width * 0.5 + 0.055;
+      addStone(`${prefix}-splinter-a`, 0.14, 0.032, 0.22, breakX, yBase - 0.018, 0.03, woodDarkMat, { chiseled: false, rotZ: -0.22, rotY: 0.06 });
+      addStone(`${prefix}-splinter-b`, 0.09, 0.024, 0.12, breakX + 0.04, yBase - 0.028, -0.04, woodMidMat, { chiseled: false, rotZ: -0.30, rotY: -0.10 });
     }
   };
 
-  // Bottom full shelf (top at y = 0.16)
-  addTimberShelf('shelf-plank-0', 1.48, 0, 0.118);
+  // Bottom full shelf resting directly on plinth (top at y = 0.16)
+  addTimberShelf('shelf-plank-0', 1.46, 0, 0.118, { includeCleat: false });
   // Middle eye-level shelf (top at y = 0.60)
-  addTimberShelf('shelf-plank-1', 1.48, 0, 0.558);
+  addTimberShelf('shelf-plank-1', 1.46, 0, 0.558);
 
-  // Carved stone/timber corbel brackets + wrought-iron corner straps under middle shelf
-  addStone('shelf-corbel-l', 0.075, 0.10, 0.28, -0.71, 0.46, 0.02, woodDarkMat, { chiseled: false });
-  addStone('shelf-corbel-r', 0.075, 0.10, 0.28, 0.71, 0.46, 0.02, woodDarkMat, { chiseled: false });
-  addStone('shelf-iron-strap-l', 0.08, 0.014, 0.035, -0.70, 0.556, 0.18, ironDarkMat, { chiseled: false, cast: false });
-  addStone('shelf-iron-strap-r', 0.08, 0.014, 0.035, 0.70, 0.556, 0.18, ironDarkMat, { chiseled: false, cast: false });
+  // Compact timber corbel brackets tucked cleanly against piers (y in [0.503, 0.558], inner X at ±0.686 -> clears all 0.33-tall books!)
+  addStone('shelf-corbel-l', 0.052, 0.055, 0.24, -0.712, 0.503, 0.04, woodDarkMat, { chiseled: false });
+  addStone('shelf-corbel-r', 0.052, 0.055, 0.24, 0.712, 0.503, 0.04, woodDarkMat, { chiseled: false });
+  // Wrought-iron corner straps flush on the front lip face (zero Z-fighting with plank)
+  addStone('shelf-iron-strap-l', 0.075, 0.026, 0.012, -0.685, 0.566, 0.214, ironDarkMat, { chiseled: false, cast: false });
+  addStone('shelf-iron-strap-r', 0.075, 0.026, 0.012, 0.685, 0.566, 0.214, ironDarkMat, { chiseled: false, cast: false });
 
   // Top broken timber shelf (top at y = 1.04 when intact; shorter & snapped when empty)
   if (topShelfEmpty) {
-    addTimberShelf('shelf-plank-2', 0.78, -0.36, 0.995, { brokenRight: true, sagZ: -0.028 });
-    addStone('shelf-corbel-top-l', 0.07, 0.09, 0.26, -0.71, 0.905, 0.01, woodDarkMat, { chiseled: false });
-    // Fallen weathered timber plank resting naturally on the meadow beside the broken right corner
-    addStone('shelf-fallen-plank', 0.44, 0.034, 0.16, 0.96, 0, 0.34, woodDarkMat, { chiseled: false, rotY: -0.44 });
+    addTimberShelf('shelf-plank-2', 0.76, -0.35, 0.996, { brokenRight: true, sagZ: -0.022 });
+    addStone('shelf-corbel-top-l', 0.052, 0.054, 0.24, -0.712, 0.942, 0.04, woodDarkMat, { chiseled: false });
+    // Fallen weathered timber plank resting cleanly on the meadow past the right rubble (zero overlap!)
+    addStone('shelf-fallen-plank', 0.42, 0.032, 0.14, 1.14, 0, 0.38, woodDarkMat, { chiseled: false, rotY: -0.42 });
   } else {
-    addTimberShelf('shelf-plank-2', 1.02, -0.24, 0.998, { brokenRight: true, sagZ: 0 });
-    addStone('shelf-corbel-top-l', 0.07, 0.09, 0.26, -0.71, 0.908, 0.01, woodDarkMat, { chiseled: false });
+    addTimberShelf('shelf-plank-2', 1.02, -0.22, 0.998, { brokenRight: true, sagZ: 0 });
+    addStone('shelf-corbel-top-l', 0.052, 0.054, 0.24, -0.712, 0.944, 0.04, woodDarkMat, { chiseled: false });
   }
 
   // Fallen weathered rubble shards on EMPTY right-hand shelf spaces (strictly past rowEndX + 0.16)
-  if (typeof rowEndX[0] === 'number' && rowEndX[0] < 0.28) {
-    addStone('shelf-debris-s0-a', 0.14, 0.075, 0.12, 0.52, 0.16, 0.03, capLitMat, { rotY: 0.36 });
-    addStone('shelf-debris-s0-b', 0.09, 0.052, 0.085, 0.38, 0.16, -0.05, capMidMat, { rotY: -0.48 });
+  if (typeof rowEndX[0] === 'number' && rowEndX[0] < 0.24) {
+    addStone('shelf-debris-s0-a', 0.14, 0.075, 0.12, 0.52, 0.16, 0.05, capLitMat, { rotY: 0.36 });
+    addStone('shelf-debris-s0-b', 0.09, 0.052, 0.085, 0.37, 0.16, -0.01, capMidMat, { rotY: -0.48 });
   }
-  if (typeof rowEndX[1] === 'number' && rowEndX[1] < 0.28) {
-    addStone('shelf-debris-s1-a', 0.13, 0.07, 0.11, 0.48, 0.60, -0.02, capHighMat, { rotY: -0.30 });
-    addStone('shelf-debris-s1-b', 0.085, 0.05, 0.08, 0.61, 0.60, 0.06, capMidMat, { rotY: 0.54 });
+  if (typeof rowEndX[1] === 'number' && rowEndX[1] < 0.24) {
+    addStone('shelf-debris-s1-a', 0.13, 0.07, 0.11, 0.48, 0.60, 0.01, capHighMat, { rotY: -0.30 });
+    addStone('shelf-debris-s1-b', 0.085, 0.05, 0.08, 0.60, 0.60, 0.08, capMidMat, { rotY: 0.54 });
   }
 
   // -------------------------------------------------------------------------
-  // 4. Proportional Wrought-Iron Alcove Sconce Lantern (mounted cleanly on front-left pier, clear of all books)
+  // 4. Proportional Wrought-Iron Alcove Sconce Lantern (mounted cleanly on front-left pier, clear of all books & vines)
   // -------------------------------------------------------------------------
-  addStone('shelf-sconce-arm', 0.024, 0.022, 0.13, -0.78, 1.15, 0.24, ironDarkMat, { chiseled: false, cast: false });
-  addStone('shelf-sconce-cap', 0.088, 0.026, 0.088, -0.78, 1.115, 0.28, ironLitMat, { chiseled: false, cast: false });
-  addStone('shelf-sconce-glass', 0.064, 0.082, 0.064, -0.78, 1.035, 0.28, glassMat, { chiseled: false, cast: false });
-  addStone('shelf-sconce-flame', 0.028, 0.042, 0.028, -0.78, 1.05, 0.28, flameMat, { chiseled: false, cast: false });
-  addStone('shelf-sconce-base', 0.082, 0.020, 0.082, -0.78, 1.016, 0.28, ironDarkMat, { chiseled: false, cast: false });
+  addStone('shelf-sconce-arm', 0.024, 0.022, 0.13, -0.77, 1.15, 0.24, ironDarkMat, { chiseled: false, cast: false });
+  addStone('shelf-sconce-cap', 0.088, 0.026, 0.088, -0.77, 1.115, 0.28, ironLitMat, { chiseled: false, cast: false });
+  addStone('shelf-sconce-glass', 0.064, 0.082, 0.064, -0.77, 1.035, 0.28, glassMat, { chiseled: false, cast: false });
+  addStone('shelf-sconce-flame', 0.028, 0.042, 0.028, -0.77, 1.05, 0.28, flameMat, { chiseled: false, cast: false });
+  addStone('shelf-sconce-base', 0.082, 0.020, 0.082, -0.77, 1.016, 0.28, ironDarkMat, { chiseled: false, cast: false });
 
   const alcoveLight = new THREE.PointLight(0xffdca0, 0.58, 3.4, 1.6);
   alcoveLight.name = 'shelf-alcove-light';
@@ -633,12 +638,12 @@ function buildRuinedLibraryShelf(look, shelf, chiseledStoneGeom, boxUnitGeom) {
   // 5. Fallen Ruined Limestone Blocks & Chipped Rubble (matching ruin-house-debris)
   // -------------------------------------------------------------------------
   addStone('shelf-rubble-0', 0.22, 0.12, 0.15, 1.08, 0, 0.08, capLitMat, { rotY: 0.36 });
-  addStone('shelf-rubble-1', 0.18, 0.10, 0.14, 1.02, 0, -0.16, capHighMat, { rotY: -0.52 });
-  addStone('shelf-rubble-2', 0.15, 0.09, 0.12, 1.24, 0, -0.02, capMidMat, { rotY: 0.78 });
-  addStone('shelf-rubble-3', 0.15, 0.09, 0.12, 1.09, 0.116, 0.07, capLitMat, { rotY: -0.24, rotZ: 0.07 });
-  addStone('shelf-rubble-4', 0.14, 0.08, 0.11, -1.04, 0, 0.15, capMidMat, { rotY: 0.62 });
+  addStone('shelf-rubble-1', 0.18, 0.10, 0.14, 1.04, 0, -0.17, capHighMat, { rotY: -0.52 });
+  addStone('shelf-rubble-2', 0.15, 0.09, 0.12, 1.26, 0, -0.02, capMidMat, { rotY: 0.78 });
+  addStone('shelf-rubble-3', 0.15, 0.09, 0.12, 1.09, 0.122, 0.07, capLitMat, { rotY: -0.24, rotZ: 0.06 });
+  addStone('shelf-rubble-4', 0.14, 0.08, 0.11, -1.06, 0, 0.15, capMidMat, { rotY: 0.62 });
   if (isWornState) {
-    addStone('shelf-rubble-worn-0', 0.17, 0.09, 0.13, 0.82, 0, 0.36, capLitMat, { rotY: 0.26 });
+    addStone('shelf-rubble-worn-0', 0.16, 0.09, 0.12, 0.79, 0, 0.37, capLitMat, { rotY: 0.22 });
   }
 
   // Small chipped polygonal rubble stones nestled along base & rubble piles
@@ -823,40 +828,47 @@ function buildRuinedLibraryShelf(look, shelf, chiseledStoneGeom, boxUnitGeom) {
     { rStart: 0.015, rEnd: 0.007, leafCount: 24, leafScale: 0.098, outNormal: [-0.35, 0.25, 0.90], seed: 1, blossoms: true }
   );
 
-  // Vine 2: Graceful hanging tendril cascading down the front-left stone pier face (clear of books)
+  // Vine 2: Graceful hanging tendril cascading down the outer-left stone pier face (strictly clear of sconce lantern & books)
   addOrganicVine(
     'shelf-vine-left-drape',
     [
-      [-0.84, leftTopY + 0.11, 0.19],
-      [-0.80, leftTopY - 0.14, 0.24],
-      [-0.85, leftTopY - 0.38, 0.24],
-      [-0.81, leftTopY - 0.62, 0.23],
+      [-0.92, leftTopY + 0.10, 0.14],
+      [-0.95, leftTopY - 0.16, 0.18],
+      [-0.94, leftTopY - 0.42, 0.20],
+      [-0.92, leftTopY - 0.66, 0.18],
     ],
-    { rStart: 0.010, rEnd: 0.005, leafCount: 12, leafScale: 0.084, outNormal: [0.1, -0.1, 1.0], seed: 3 }
+    { rStart: 0.010, rEnd: 0.005, leafCount: 12, leafScale: 0.078, outNormal: [-0.45, -0.05, 0.89], seed: 3 }
   );
 
-  // Vine 3: Cascading tendril draping over the snapped top shelf edge into the broken upper-right gap
-  addOrganicVine(
-    'shelf-vine-top-break-a',
-    [
-      [isWornState ? -0.12 : 0.16, tier2TopY + 0.05, -0.10],
-      [isWornState ? 0.02 : 0.26, 1.04, 0.07],
-      [isWornState ? 0.08 : 0.31, 0.86, 0.16],
-      [isWornState ? 0.04 : 0.28, 0.67, 0.18],
-    ],
-    { rStart: 0.011, rEnd: 0.005, leafCount: 14, leafScale: 0.082, outNormal: [0.2, 0.0, 0.98], seed: 5, blossoms: true }
-  );
+  // Vine 3: Cascading tendril draping over the empty broken upper-right bay (strictly past rowEndX[1] so it never clips books)
+  const midRowEnd = typeof rowEndX[1] === 'number' ? rowEndX[1] : -0.15;
+  const breakVineX = Math.min(0.46, Math.max(0.24, midRowEnd + 0.20));
+  if (midRowEnd < 0.36) {
+    addOrganicVine(
+      'shelf-vine-top-break-a',
+      [
+        [Math.min(0.08, breakVineX - 0.14), tier2TopY + 0.04, -0.10],
+        [breakVineX - 0.02, 1.00, 0.01],
+        [breakVineX + 0.04, 0.84, 0.08],
+        [breakVineX + 0.01, 0.68, 0.09],
+      ],
+      { rStart: 0.011, rEnd: 0.005, leafCount: 12, leafScale: 0.076, outNormal: [0.2, 0.0, 0.98], seed: 5, blossoms: true }
+    );
+  }
 
-  // Vine 4: Shorter secondary tendril trailing down the stepped broken masonry mid-right
-  addOrganicVine(
-    'shelf-vine-top-break-b',
-    [
-      [0.24, 1.01, -0.10],
-      [0.32, 0.83, -0.07],
-      [0.29, 0.64, -0.06],
-    ],
-    { rStart: 0.009, rEnd: 0.004, leafCount: 9, leafScale: 0.074, outNormal: [0.1, 0.0, 1.0], seed: 7 }
-  );
+  // Vine 4: Shorter secondary tendril trailing down the stepped broken masonry far-right (behind the empty bay)
+  if (midRowEnd < 0.40) {
+    const breakVineBX = Math.min(0.58, Math.max(0.38, breakVineX + 0.16));
+    addOrganicVine(
+      'shelf-vine-top-break-b',
+      [
+        [breakVineBX - 0.06, 0.98, -0.10],
+        [breakVineBX, 0.82, -0.07],
+        [breakVineBX - 0.02, 0.65, -0.06],
+      ],
+      { rStart: 0.009, rEnd: 0.004, leafCount: 9, leafScale: 0.072, outNormal: [0.1, 0.0, 1.0], seed: 7 }
+    );
+  }
 
   // Vine 5: Climbing & spilling vine rooted in the right rubble pile wrapping the broken right pier
   addOrganicVine(
@@ -1088,9 +1100,11 @@ export function buildGrimoires(look, layout) {
     if (isShelfBook) {
       // --- UPRIGHT STANDING GRIMOIRE ON LIBRARY SHELF ---
       // X = spine thickness (w), Y = upright height (h, rooted at 0), Z = depth (d, spine at +Z)
-      const coverReliefH = Math.min(0.0042, w * 0.055);
-      const boardT = Math.max(0.0085, (w - coverReliefH * 2) * 0.19);
-      const pageT = Math.max(0.012, w - (boardT + coverReliefH) * 2);
+      // Scales cleanly down to slim low-commit volumes (w ~ 0.024..0.044) without page/board bleed.
+      const coverReliefH = Math.min(0.0040, w * 0.05);
+      const innerW = Math.max(0.012, w - coverReliefH * 2);
+      const boardT = Math.min(innerW * 0.24, Math.max(0.0045, innerW * 0.19));
+      const pageT = Math.max(0.005, innerW - boardT * 2);
 
       // Left / Front bevelled leather cover (facing -X) with full ornate grimoire metalwork & crest
       const frontCoverGroup = new THREE.Group();
@@ -1133,13 +1147,13 @@ export function buildGrimoires(look, layout) {
       // Subtle parchment page score line along the visible top & fore-edge of the page block
       const pageScore = new THREE.Mesh(boxUnitGeom, pageLineMat);
       pageScore.name = `${book.id}-page-score`;
-      pageScore.scale.set(Math.max(0.0025, pageT * 0.14), pageH + 0.003, pageD + 0.003);
+      pageScore.scale.set(Math.max(0.002, pageT * 0.14), pageH + 0.003, pageD + 0.003);
       pageScore.position.set(0, h * 0.038, pageOffsetZ);
       registerMesh(pageScore, { cast: false, receive: true });
 
       // Rounded vertical leather spine facing +Z (front of shelf, toward camera)
-      const spineW = w - coverReliefH * 1.4;
-      const spineDepth = Math.min(d * 0.24, spineW * 0.72);
+      const spineW = Math.max(0.014, w - coverReliefH * 1.4);
+      const spineDepth = Math.min(d * 0.24, Math.max(0.018, spineW * 0.72));
       const spineZ = d * 0.5 - spineDepth * 0.22;
       const spineMesh = new THREE.Mesh(verticalSpineGeom, coverMat);
       spineMesh.name = `${book.id}-spine`;
@@ -1152,7 +1166,7 @@ export function buildGrimoires(look, layout) {
       for (let bi = 0; bi < hubFrac.length; bi++) {
         const band = new THREE.Mesh(verticalSpineGeom, giltMat);
         band.name = `${book.id}-spine-band-${bi}`;
-        band.scale.set(spineW * 1.05, Math.max(0.007, h * 0.032), spineDepth * 1.18);
+        band.scale.set(spineW * 1.05, Math.max(0.006, h * 0.030), spineDepth * 1.18);
         band.position.set(0, h * hubFrac[bi], spineZ + spineDepth * 0.03);
         registerMesh(band, { cast: false, receive: true });
       }
@@ -1161,19 +1175,19 @@ export function buildGrimoires(look, layout) {
       const spineEmblemY = h * 0.58;
       const spineCrest = new THREE.Mesh(boxUnitGeom, insetMat);
       spineCrest.name = `${book.id}-spine-panel`;
-      spineCrest.scale.set(spineW * 0.56, h * 0.14, 0.008);
+      spineCrest.scale.set(spineW * 0.58, h * 0.14, 0.008);
       spineCrest.position.set(0, spineEmblemY - h * 0.07, spineZ + spineDepth * 0.45);
       registerMesh(spineCrest, { cast: false, receive: true });
 
       const spineOuter = new THREE.Mesh(boxUnitGeom, giltMat);
       spineOuter.name = `${book.id}-emblem-outer`;
-      spineOuter.scale.set(Math.min(spineW * 0.44, 0.038), Math.min(h * 0.09, 0.026), 0.007);
+      spineOuter.scale.set(Math.min(spineW * 0.46, 0.038), Math.min(h * 0.09, 0.026), 0.007);
       spineOuter.position.set(0, spineEmblemY - Math.min(h * 0.045, 0.013), spineZ + spineDepth * 0.49);
       registerMesh(spineOuter, { cast: false, receive: true });
 
       const spineInner = new THREE.Mesh(boxUnitGeom, emblemMat);
       spineInner.name = `${book.id}-emblem-inner`;
-      spineInner.scale.set(Math.min(spineW * 0.24, 0.022), Math.min(h * 0.05, 0.015), 0.007);
+      spineInner.scale.set(Math.min(spineW * 0.26, 0.022), Math.min(h * 0.05, 0.015), 0.007);
       spineInner.position.set(0, spineEmblemY - Math.min(h * 0.025, 0.0075), spineZ + spineDepth * 0.53);
       registerMesh(spineInner, { cast: false, receive: true });
 
@@ -1181,7 +1195,7 @@ export function buildGrimoires(look, layout) {
       for (const [ci, yf] of [[0, 0.28], [1, 0.72]]) {
         const clasp = new THREE.Mesh(boxUnitGeom, brassMat);
         clasp.name = `${book.id}-clasp-${ci}`;
-        clasp.scale.set(spineW * 0.76, h * 0.065, 0.014);
+        clasp.scale.set(spineW * 0.76, h * 0.065, 0.012);
         clasp.position.set(0, h * yf - h * 0.032, -d * 0.49);
         registerMesh(clasp, { cast: false, receive: true });
       }
@@ -1193,7 +1207,7 @@ export function buildGrimoires(look, layout) {
           : ribbonMats[bookIdx % ribbonMats.length];
         const ribbon = new THREE.Mesh(boxUnitGeom, ribbonMat);
         ribbon.name = `${book.id}-ribbon`;
-        ribbon.scale.set(Math.min(spineW * 0.34, 0.022), h * 0.16, 0.008);
+        ribbon.scale.set(Math.min(spineW * 0.34, 0.022), h * 0.16, 0.007);
         ribbon.position.set(0, h * 0.86, spineZ + spineDepth * 0.48);
         ribbon.rotation.x = 0.08;
         registerMesh(ribbon, { cast: false, receive: true });

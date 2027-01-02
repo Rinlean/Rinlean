@@ -92,7 +92,7 @@ export async function buildMeadowScene(
   const terrain = buildTerrain(look, layout);
   scene.add(terrain);
 
-  const landmarks = await buildLandmarks(look, layout, { loadModels, baseUrl });
+  const landmarks = await buildLandmarks(look, layout, { loadModels, baseUrl, snapshotMode });
   scene.add(landmarks.group);
 
   const grimoires = buildGrimoires(look, layout);
@@ -131,7 +131,11 @@ export async function buildMeadowScene(
       };
     });
 
-    const fireflies = ambiance.fireflyAnchors.map((f) => {
+    const allFireflyAnchors = [
+      ...ambiance.fireflyAnchors,
+      ...(landmarks.crownFireflyAnchors ?? []),
+    ];
+    const fireflies = allFireflyAnchors.map((f) => {
       const proj = projectWorldToViewport(f.worldPos, camera, vpW, vpH);
       return {
         id: f.id,

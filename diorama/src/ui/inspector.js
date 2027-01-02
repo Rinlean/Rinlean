@@ -71,6 +71,41 @@ function formatCommits(count) {
   return `${n.toLocaleString()} ${n === 1 ? 'commit' : 'commits'}`;
 }
 
+function formatOakActivity(oak) {
+  const commits = Math.max(0, Number(oak?.commits) || 0);
+  const botCommits = Math.max(0, Number(oak?.botCommits) || 0);
+  if (botCommits > 0) {
+    return `${formatCommits(commits)} · ${botCommits.toLocaleString()} ${botCommits === 1 ? 'daily update' : 'daily updates'}`;
+  }
+  return formatCommits(commits);
+}
+
+function getOakCardData(oakEntry, username) {
+  const oak = oakEntry?.oak || {};
+  const repo = oak.repo || oakEntry?.repo || null;
+  const totalCommits = Math.max(0, Number(oak.totalCommits) || 0);
+  const tierName = oak.tierName || 'Meadow Oak';
+  const scale = Number.isFinite(oak.scale) ? oak.scale : 1.0;
+  const nextCommits = oak.nextTierCommits;
+  const nextName = oak.nextTierName;
+  const remaining = typeof nextCommits === 'number' ? Math.max(0, nextCommits - totalCommits) : 0;
+
+  const growthLine = nextName && remaining > 0
+    ? `Living profile oak (${scale.toFixed(2)}×) · ${remaining.toLocaleString()} more activity to ${nextName}`
+    : `Living profile oak (${scale.toFixed(2)}× cap) · Fully grown ${tierName}`;
+
+  const rawDesc = typeof repo?.description === 'string' ? repo.description.trim() : '';
+  return {
+    name: repo?.name || username,
+    tierName,
+    activityText: formatOakActivity(oak),
+    stars: Number.isFinite(Number(repo?.stars)) ? Number(repo.stars) : 0,
+    description: rawDesc ? `${rawDesc} · ${growthLine}` : growthLine,
+    url: safeHttpUrl(repo?.url) || `https://github.com/${encodeURIComponent(username)}/${encodeURIComponent(username)}`,
+    homepage: safeHttpUrl(repo?.homepage),
+  };
+}
+
 function createEl(tag, className, text) {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -95,9 +130,11 @@ export function createInspector({
   camera,
   controls,
   grimoires,
+  oakEntry = null,
   stats,
   onResetView,
   onFocusBook,
+  onFocusOak,
   rootEl,
 }) {
   const bookEntries = Array.isArray(grimoires?.bookEntries) ? grimoires.bookEntries : [];
@@ -106,19 +143,27 @@ export function createInspector({
 
   const raycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
-  const meshToBookIndex = new Map();
+  const meshToTarget = new Map();
   const allHitMeshes = [];
 
   for (let i = 0; i < bookEntries.length; i++) {
     const entry = bookEntries[i];
     for (const mesh of entry.hitMeshes ?? []) {
-      meshToBookIndex.set(mesh, i);
+      meshToTarget.set(mesh, { kind: 'book', index: i });
+      allHitMeshes.push(mesh);
+    }
+  }
+  if (oakEntry && Array.isArray(oakEntry.hitMeshes)) {
+    for (const mesh of oakEntry.hitMeshes) {
+      meshToTarget.set(mesh, { kind: 'oak' });
       allHitMeshes.push(mesh);
     }
   }
 
   let hoveredIndex = -1;
+  let hoveredOak = false;
   let selectedIndex = -1;
+  let selectedOak = false;
   let pointerDown = null;
   const activePointers = new Set();
 
@@ -134,7 +179,7 @@ export function createInspector({
   profileLink.target = '_blank';
   profileLink.rel = 'noopener noreferrer';
   titleRow.append(titleEl, profileLink);
-  const hintEl = createEl('p', 'hud-hint', 'Drag to orbit · Click a grimoire or browse the list');
+  const hintEl = createEl('p', 'hud-hint', 'Drag to orbit · Click a grimoire or the oak');
   headerEl.append(titleRow, hintEl);
 
   // 2. Top-right minimal toolbar & collapsible Grimoires / Stats drawers
@@ -184,12 +229,48 @@ export function createInspector({
   grimoiresHeader.append(grimoiresTitle, sortGroup);
 
   const grimoireListEl = createEl('ul', 'grimoire-list');
-  grimoiresPanel.append(grimoiresHeader, grimoireListEl);
+  let oakDrawerBtn = null;
+  if (oakEntry) {
+    const oakData = getOakCardData(oakEntry, username);
+    oakDrawerBtn = createEl('button', 'grimoire-row oak-drawer-row');
+    oakDrawerBtn.type = 'button';
+    const oakLeft = createEl('span', 'grimoire-row-left');
+    const oakDot = createEl('span', 'lang-dot');
+    oakDot.style.backgroundColor = '#688d7c';
+    oakDot.setAttribute('aria-hidden', 'true');
+    oakLeft.append(oakDot, createEl('span', 'grimoire-row-name', `${oakData.name} (Profile Oak)`));
+    const oakRight = createEl('span', 'grimoire-row-meta');
+    oakRight.appendChild(createEl('span', 'grimoire-row-commits', oakData.tierName));
+    oakDrawerBtn.append(oakLeft, oakRight);
+    oakDrawerBtn.addEventListener('pointerenter', () => setDrawerOakHover(true));
+    oakDrawerBtn.addEventListener('pointerleave', () => setDrawerOakHover(false));
+    oakDrawerBtn.addEventListener('focus', () => setDrawerOakHover(true));
+    oakDrawerBtn.addEventListener('blur', () => setDrawerOakHover(false));
+    oakDrawerBtn.addEventListener('click', () => selectOak());
+    grimoiresPanel.append(grimoiresHeader, grimoireListEl, oakDrawerBtn);
+  } else {
+    grimoiresPanel.append(grimoiresHeader, grimoireListEl);
+  }
 
   let sortMode = 'commits';
   const drawerRowButtons = new Map();
 
+  function setDrawerOakHover(active) {
+    const next = Boolean(active);
+    if (next && hoveredIndex !== -1) {
+      bookEntries[hoveredIndex]?.setHover?.(false);
+      hoveredIndex = -1;
+    }
+    if (hoveredOak === next) return;
+    hoveredOak = next;
+    oakEntry?.setHover?.(next);
+  }
+
   function setDrawerHover(idx) {
+    if (idx !== -1 && hoveredOak) {
+      oakEntry?.setHover?.(false);
+      hoveredOak = false;
+    }
     if (hoveredIndex === idx) return;
     if (hoveredIndex !== -1) {
       bookEntries[hoveredIndex]?.setHover?.(false);
@@ -264,7 +345,7 @@ export function createInspector({
 
   function syncDrawerSelection() {
     for (const [idx, btn] of drawerRowButtons.entries()) {
-      const active = idx === selectedIndex;
+      const active = !selectedOak && idx === selectedIndex;
       btn.classList.toggle('is-selected', active);
       if (active) {
         btn.setAttribute('aria-current', 'true');
@@ -273,6 +354,14 @@ export function createInspector({
         }
       } else {
         btn.removeAttribute('aria-current');
+      }
+    }
+    if (oakDrawerBtn) {
+      oakDrawerBtn.classList.toggle('is-selected', selectedOak);
+      if (selectedOak) {
+        oakDrawerBtn.setAttribute('aria-current', 'true');
+      } else {
+        oakDrawerBtn.removeAttribute('aria-current');
       }
     }
   }
@@ -343,6 +432,21 @@ export function createInspector({
     });
     srBookButtons.push(btn);
     srBookNav.appendChild(btn);
+  }
+  if (oakEntry) {
+    const oakData = getOakCardData(oakEntry, username);
+    const oakSrBtn = createEl(
+      'button',
+      'sr-book-btn',
+      `${oakData.name} Living Profile Oak, ${oakData.tierName}, ${oakData.activityText}`
+    );
+    oakSrBtn.type = 'button';
+    oakSrBtn.addEventListener('focus', () => selectOak());
+    oakSrBtn.addEventListener('click', () => {
+      selectOak();
+      githubLink.focus();
+    });
+    srBookNav.appendChild(oakSrBtn);
   }
 
   // 4. Repo inspection card (hidden until selected)
@@ -427,21 +531,57 @@ export function createInspector({
       bookEntries[hoveredIndex]?.setHover?.(false);
       hoveredIndex = -1;
     }
+    if (hoveredOak) {
+      oakEntry?.setHover?.(false);
+      hoveredOak = false;
+    }
     canvas.style.cursor = '';
     tooltipEl.hidden = true;
   }
 
   function raycastAtClientPoint(clientX, clientY) {
-    if (allHitMeshes.length === 0) return -1;
+    if (allHitMeshes.length === 0) return null;
     const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return -1;
+    if (rect.width <= 0 || rect.height <= 0) return null;
     pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointerNdc, camera);
     const hits = raycaster.intersectObjects(allHitMeshes, false);
-    if (hits.length === 0) return -1;
-    const idx = meshToBookIndex.get(hits[0].object);
-    return typeof idx === 'number' ? idx : -1;
+    if (hits.length === 0) return null;
+    return meshToTarget.get(hits[0].object) ?? null;
+  }
+
+  function renderOakCard() {
+    if (!oakEntry) {
+      cardEl.hidden = true;
+      return;
+    }
+    const data = getOakCardData(oakEntry, username);
+    repoTitleEl.textContent = data.name;
+
+    langBadge.hidden = false;
+    langDot.style.backgroundColor = '#688d7c';
+    langLabel.textContent = data.tierName;
+
+    commitsEl.textContent = data.activityText;
+    starsEl.textContent = data.stars > 0 ? `★ ${data.stars.toLocaleString()}` : '';
+    starsEl.hidden = data.stars <= 0;
+    descEl.textContent = data.description;
+    githubLink.href = data.url;
+
+    if (data.homepage) {
+      liveLink.href = data.homepage;
+      liveLink.hidden = false;
+    } else {
+      liveLink.removeAttribute('href');
+      liveLink.hidden = true;
+    }
+
+    counterEl.textContent = 'Profile Oak';
+    const disableNav = bookEntries.length === 0;
+    prevBtn.disabled = disableNav;
+    nextBtn.disabled = disableNav;
+    cardEl.hidden = false;
   }
 
   function renderCard(idx) {
@@ -462,6 +602,7 @@ export function createInspector({
     }
 
     commitsEl.textContent = formatCommits(data.commits);
+    starsEl.hidden = false;
     starsEl.textContent = `★ ${data.stars.toLocaleString()}`;
     descEl.textContent = data.description;
     githubLink.href = data.url;
@@ -481,11 +622,32 @@ export function createInspector({
     cardEl.hidden = false;
   }
 
+  function selectOak() {
+    if (!oakEntry) return;
+    if (selectedIndex !== -1) {
+      bookEntries[selectedIndex]?.setSelected?.(false);
+      selectedIndex = -1;
+    }
+    selectedOak = true;
+    oakEntry.setSelected?.(true);
+    renderOakCard();
+    syncDrawerSelection();
+    if (onFocusOak) {
+      onFocusOak(oakEntry);
+    } else {
+      onFocusBook?.(oakEntry);
+    }
+  }
+
   function selectIndex(idx) {
     if (bookEntries.length === 0) return;
     if (idx === null || idx === undefined || Number.isNaN(Number(idx))) {
       clearSelection();
       return;
+    }
+    if (selectedOak) {
+      oakEntry?.setSelected?.(false);
+      selectedOak = false;
     }
     const len = bookEntries.length;
     const normalized = ((Math.trunc(Number(idx)) % len) + len) % len;
@@ -504,6 +666,10 @@ export function createInspector({
       bookEntries[selectedIndex]?.setSelected?.(false);
       selectedIndex = -1;
     }
+    if (selectedOak) {
+      oakEntry?.setSelected?.(false);
+      selectedOak = false;
+    }
     cardEl.hidden = true;
     syncDrawerSelection();
     onFocusBook?.(null);
@@ -511,7 +677,7 @@ export function createInspector({
 
   function stepSelection(delta) {
     if (bookEntries.length === 0) return;
-    if (selectedIndex === -1) {
+    if (selectedIndex === -1 || selectedOak) {
       selectIndex(delta >= 0 ? 0 : bookEntries.length - 1);
     } else {
       selectIndex(selectedIndex + delta);
@@ -549,8 +715,13 @@ export function createInspector({
       return;
     }
 
-    const hitIdx = raycastAtClientPoint(e.clientX, e.clientY);
-    if (hitIdx !== -1) {
+    const hit = raycastAtClientPoint(e.clientX, e.clientY);
+    if (hit?.kind === 'book') {
+      const hitIdx = hit.index;
+      if (hoveredOak) {
+        oakEntry?.setHover?.(false);
+        hoveredOak = false;
+      }
       if (hoveredIndex !== hitIdx) {
         if (hoveredIndex !== -1) {
           bookEntries[hoveredIndex]?.setHover?.(false);
@@ -562,6 +733,18 @@ export function createInspector({
       const data = getRepoData(bookEntries[hitIdx], username);
       const label = data.commits > 0 ? `${data.name} · ${formatCommits(data.commits)}` : data.name;
       updateTooltip(e.clientX, e.clientY, label);
+    } else if (hit?.kind === 'oak' && oakEntry) {
+      if (hoveredIndex !== -1) {
+        bookEntries[hoveredIndex]?.setHover?.(false);
+        hoveredIndex = -1;
+      }
+      if (!hoveredOak) {
+        hoveredOak = true;
+        oakEntry.setHover?.(true);
+      }
+      canvas.style.cursor = 'pointer';
+      const data = getOakCardData(oakEntry, username);
+      updateTooltip(e.clientX, e.clientY, `${data.name} · ${data.tierName} (${data.activityText})`);
     } else {
       clearHover();
     }
@@ -581,9 +764,11 @@ export function createInspector({
     const dist = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     if (dist >= DRAG_THRESHOLD_PX) return;
 
-    const hitIdx = raycastAtClientPoint(e.clientX, e.clientY);
-    if (hitIdx !== -1) {
-      selectIndex(hitIdx);
+    const hit = raycastAtClientPoint(e.clientX, e.clientY);
+    if (hit?.kind === 'book') {
+      selectIndex(hit.index);
+    } else if (hit?.kind === 'oak') {
+      selectOak();
     } else {
       clearSelection();
     }
@@ -683,7 +868,7 @@ export function createInspector({
     }
 
     if (e.key === 'Escape') {
-      if (selectedIndex !== -1) {
+      if (selectedIndex !== -1 || selectedOak) {
         e.preventDefault();
         clearSelection();
       } else if (!grimoiresPanel.hidden) {
@@ -772,6 +957,7 @@ export function createInspector({
 
   return {
     selectIndex,
+    selectOak,
     clearSelection,
     dispose,
   };

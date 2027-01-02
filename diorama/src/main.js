@@ -119,6 +119,7 @@ async function init() {
       camera: cameraRig.camera,
       controls: cameraRig.controls,
       grimoires: meadow.grimoires,
+      oakEntry: meadow.landmarks.oakEntry,
       stats,
       onResetView: () => cameraRig.resetView(),
       onFocusBook: (entry) => {
@@ -126,9 +127,10 @@ async function init() {
           cameraRig.clearFocus();
           return;
         }
+        const focusY = entry.focusHeight ?? ((entry.baseY ?? entry.group.position.y) + (entry.bookHeight ?? 0.12) * 0.5);
         cameraRig.focusPoint({
           x: entry.baseX ?? entry.group.position.x,
-          y: (entry.baseY ?? entry.group.position.y) + (entry.bookHeight ?? 0.12) * 0.5,
+          y: focusY,
           z: entry.baseZ ?? entry.group.position.z,
         });
       },
@@ -195,6 +197,18 @@ async function init() {
     },
     resetView() {
       cameraRig.resetView();
+      look.render(meadow.scene, cameraRig.camera);
+    },
+    selectOak() {
+      if (inspector) {
+        inspector.selectOak();
+      } else {
+        meadow.landmarks.oakEntry?.setSelected?.(true);
+      }
+      if (frozenTime !== null) {
+        meadow.update(frozenTime, true);
+        cameraRig.update(0, true);
+      }
       look.render(meadow.scene, cameraRig.camera);
     },
     selectBook(index) {

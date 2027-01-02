@@ -14,18 +14,66 @@ export const TREE_SITE = Object.freeze([0.85, 0.86]);
 export const SAPLING_SITE = Object.freeze([0.15, 0.91]);
 export const SAPLING_COMMIT_THRESHOLD = 4500;
 
+export const OAK_GROWTH_TIERS = Object.freeze([
+  Object.freeze({ index: 0, name: 'Sapling', minCommits: 0, scale: 0.78, hasVine: false, hasBlossoms: false, hasCrownFireflies: false }),
+  Object.freeze({ index: 1, name: 'Young Oak', minCommits: 15, scale: 0.90, hasVine: false, hasBlossoms: false, hasCrownFireflies: false }),
+  Object.freeze({ index: 2, name: 'Full Meadow Oak', minCommits: 50, scale: 1.00, hasVine: false, hasBlossoms: false, hasCrownFireflies: false }),
+  Object.freeze({ index: 3, name: 'Lush Ancient Oak', minCommits: 150, scale: 1.07, hasVine: true, hasBlossoms: false, hasCrownFireflies: false }),
+  Object.freeze({ index: 4, name: 'Blossoming Elder Oak', minCommits: 400, scale: 1.12, hasVine: true, hasBlossoms: true, hasCrownFireflies: false }),
+  Object.freeze({ index: 5, name: 'Heart of the Meadow', minCommits: 900, scale: 1.15, hasVine: true, hasBlossoms: true, hasCrownFireflies: true }),
+]);
+
+export function isProfileRepo(repo, username = 'Rinlean') {
+  if (!repo || typeof repo !== 'object') return false;
+  const uname = String(username || '').trim().toLowerCase();
+  if (!uname) return false;
+  const fullName = String(repo.full_name || '').trim().toLowerCase();
+  const name = String(repo.name || '').trim().toLowerCase();
+  return fullName === `${uname}/${uname}` || name === uname;
+}
+
+export function computeOakGrowth(profileRepo) {
+  const commits = Math.max(0, Math.trunc(Number(profileRepo?.commits) || 0));
+  const botCommits = Math.max(0, Math.trunc(Number(profileRepo?.bot_commits) || 0));
+  const totalCommits = commits + botCommits;
+
+  let tier = OAK_GROWTH_TIERS[0];
+  for (let i = OAK_GROWTH_TIERS.length - 1; i >= 0; i--) {
+    if (totalCommits >= OAK_GROWTH_TIERS[i].minCommits) {
+      tier = OAK_GROWTH_TIERS[i];
+      break;
+    }
+  }
+  const nextTier = OAK_GROWTH_TIERS[tier.index + 1] ?? null;
+
+  return {
+    commits,
+    botCommits,
+    totalCommits,
+    tierIndex: tier.index,
+    tierName: tier.name,
+    scale: tier.scale,
+    hasVine: tier.hasVine,
+    hasBlossoms: tier.hasBlossoms,
+    hasCrownFireflies: tier.hasCrownFireflies,
+    nextTierName: nextTier ? nextTier.name : null,
+    nextTierCommits: nextTier ? nextTier.minCommits : null,
+    repo: profileRepo || null,
+  };
+}
+
 export const SHELF_SITE = Object.freeze({
   u: 0.54,
   v: 0.51,
   yaw: 0.56, // ~32 deg: faces hero camera (azimuth 38 deg) & stepping-stone trail entrance
   width: 1.90,
-  innerWidth: 1.50,
+  innerWidth: 1.46,
   depth: 0.46,
   height: 1.44, // 9 exact ruin.glb 0.16 courses: above lanterns/staff (0.88-0.93), below ruin (1.92) & oak (2.47)
   shelves: Object.freeze([
-    Object.freeze({ index: 0, y: 0.16, minX: -0.71, maxX: 0.71 }), // bottom full shelf (clearance 0.40)
-    Object.freeze({ index: 1, y: 0.60, minX: -0.71, maxX: 0.71 }), // middle eye-level full shelf (clearance 0.40)
-    Object.freeze({ index: 2, y: 1.04, minX: -0.71, maxX: 0.24 }), // top broken shelf (intact left/center)
+    Object.freeze({ index: 0, y: 0.16, minX: -0.675, maxX: 0.675 }), // bottom full shelf (clears pier corbels)
+    Object.freeze({ index: 1, y: 0.60, minX: -0.675, maxX: 0.675 }), // middle eye-level full shelf (clears pier corbels)
+    Object.freeze({ index: 2, y: 1.04, minX: -0.675, maxX: 0.24 }), // top broken shelf (intact left/center)
   ]),
 });
 
@@ -169,13 +217,16 @@ function computeBookSizeFactor(repo, maxCommits) {
 function computeBookDimensions(sizeT, thicknessScale = 1.0) {
   // Unified 1:1 physical book dimensions proportioned against Frieren's staff (0.93),
   // lampposts (0.88), ruined chapel (1.92), and ancient oak (2.47):
-  // - length: upright height on shelf / long spine width when lying flat (0.23..0.33)
-  // - depth: front-to-back page depth (0.20..0.265)
-  // - thickness: spine thickness on shelf / vertical height when lying flat (0.062..0.118)
+  // - length: upright height on shelf / long spine width when lying flat (0.22..0.33)
+  // - depth: front-to-back page depth (0.19..0.265)
+  // - thickness: superlinear curve so low-commit repos read as slim field notebooks
+  //   while high-commit repos stand out as thick hero grimoires (0.032..0.124).
+  const clamped = Math.max(0, Math.min(1, sizeT));
+  const thicknessT = Math.pow(clamped, 1.75);
   return {
-    length: 0.23 + 0.10 * sizeT,
-    depth: 0.20 + 0.065 * sizeT,
-    thickness: (0.062 + 0.056 * sizeT) * thicknessScale,
+    length: 0.22 + 0.11 * clamped,
+    depth: 0.19 + 0.075 * clamped,
+    thickness: (0.032 + 0.092 * thicknessT) * thicknessScale,
   };
 }
 
@@ -222,7 +273,7 @@ function buildGrimoireStacksAndBooks(repoCount, repoList) {
 
   // Place books onto the 3 shelves (middle eye-level shelf first, then bottom, then broken top shelf)
   const thicknessScale = totalBooks > 24 ? Math.max(0.76, 1 - (totalBooks - 24) * 0.013) : 1.0;
-  const gap = totalBooks > 22 ? 0.009 : 0.014;
+  const gap = totalBooks > 22 ? 0.012 : 0.016;
   const shelfOrder = [SHELF_SITE.shelves[1], SHELF_SITE.shelves[0], SHELF_SITE.shelves[2]];
 
   const shelfRows = new Map(SHELF_SITE.shelves.map((s) => [s.index, []]));
@@ -277,26 +328,42 @@ function buildGrimoireStacksAndBooks(repoCount, repoList) {
     const span = shelfDef.maxX - shelfDef.minX;
     const freeSpace = Math.max(0, span - totalRowW);
     const startOffset = shelfDef.index === 2
-      ? 0.03
-      : Math.min(0.11, Math.max(0.02, freeSpace * 0.14));
+      ? Math.min(0.03, freeSpace * 0.35)
+      : Math.min(0.11, freeSpace * 0.14);
     let cursorX = shelfDef.minX + startOffset;
 
     // When a shelf has breathing room, split into 2 casual lived-in clusters with a small gap
-    const splitAfter = row.length >= 4 && freeSpace > 0.24 ? Math.floor(row.length * 0.55) : -1;
-    const clusterGap = splitAfter >= 0 ? Math.min(0.15, freeSpace * 0.22) : 0;
+    const remainingAfterStart = Math.max(0, freeSpace - startOffset);
+    const splitAfter = row.length >= 4 && remainingAfterStart > 0.24 ? Math.floor(row.length * 0.55) : -1;
+    const clusterGap = splitAfter >= 0 ? Math.min(0.15, remainingAfterStart * 0.25) : 0;
 
     for (let i = 0; i < row.length; i++) {
       const { item, dims } = row[i];
-      const localX = cursorX + dims.thickness * 0.5;
-      // Lived-in front-to-back depth stagger + subtle yaw variety so spines aren't ruler-straight
-      const localZ = 0.03 + (((i * 23 + shelfDef.index * 13) % 7) - 3) * 0.009 + (dims.depth - 0.23) * 0.36;
-      const localY = shelfDef.y;
-      const bookYawJitter = (((i * 19 + shelfDef.index * 7) % 5) - 2) * 0.022;
+      // Lived-in front-to-back depth stagger clamped strictly between back wall (-0.10) and front lip (+0.205)
+      const minLocalZ = dims.depth * 0.5 - 0.084;
+      const maxLocalZ = 0.205 - dims.depth * 0.5;
+      const staggerZ = 0.036 + (((i * 23 + shelfDef.index * 13) % 7) - 3) * 0.007 + (dims.depth - 0.22) * 0.32;
+      const localZ = Math.max(minLocalZ, Math.min(maxLocalZ, staggerZ));
+      const bookYawJitter = (((i * 19 + shelfDef.index * 7) % 5) - 2) * 0.010;
 
-      // Casual leaning end-books on cluster ends or open shelf ends
-      const isClusterEnd = i === splitAfter && clusterGap > 0.07;
-      const isLooseEnd = i === row.length - 1 && (shelfDef.maxX - (cursorX + dims.thickness)) > 0.11 && row.length >= 2;
-      const leanZ = isLooseEnd ? -0.15 : (isClusterEnd ? -0.11 : 0);
+      // Casual leaning end-book leans gently LEFT (+Z rotation) against its vertical left neighbor
+      // so gravity holds it up naturally; base shifts right by h*sin(lean) so top-left rests beside
+      // the neighbor with zero clipping, and Y lifts by (w/2)*sin(lean) so the foot rests on the plank.
+      const isClusterEnd = i === splitAfter && clusterGap > 0.08 && i > 0;
+      const isLooseEnd = i === row.length - 1 && i > 0 && i !== splitAfter + 1;
+      const desiredLean = isLooseEnd ? 0.13 : (isClusterEnd ? 0.095 : 0);
+      const leanSin = Math.sin(desiredLean);
+      const leanCos = Math.cos(desiredLean);
+      const leanShift = dims.length * leanSin;
+      const rightClearance = isClusterEnd
+        ? clusterGap
+        : (isLooseEnd ? shelfDef.maxX - (cursorX + dims.thickness) : 0);
+      const canLean = desiredLean > 0 && rightClearance >= leanShift + 0.02;
+      const leanZ = canLean ? desiredLean : 0;
+      const localX = canLean
+        ? cursorX - gap + 0.004 + dims.thickness * 0.5 * leanCos + leanShift
+        : cursorX + dims.thickness * 0.5;
+      const localY = shelfDef.y + (canLean ? dims.thickness * 0.5 * leanSin : 0);
 
       const worldX = shelfCenter.x + localX * cosY + localZ * sinY;
       const worldZ = shelfCenter.z - localX * sinY + localZ * cosY;
@@ -569,7 +636,7 @@ function insideStackFootprint(u, v, stacks) {
   return false;
 }
 
-function isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, showSapling) {
+function isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, showSapling, oakScale = 1.0) {
   if (insideStackFootprint(u, v, stacks)) return true;
 
   const ruinW = uvToWorld(RUIN_SITE[0], RUIN_SITE[1], 0);
@@ -585,7 +652,7 @@ function isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, show
   }
 
   const treeW = uvToWorld(TREE_SITE[0], TREE_SITE[1], 0);
-  if (Math.hypot(worldPos.x - treeW.x, worldPos.z - treeW.z) < 0.34) {
+  if (Math.hypot(worldPos.x - treeW.x, worldPos.z - treeW.z) < 0.34 * oakScale) {
     return true;
   }
 
@@ -619,7 +686,7 @@ function isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, show
   return false;
 }
 
-function buildFlowers(commits, stacks, activeTrails, lanterns, shrubs, showSapling) {
+function buildFlowers(commits, stacks, activeTrails, lanterns, shrubs, showSapling, oakScale = 1.0) {
   const blooms = commits > 0 ? Math.min(commits, Math.round(14.5 * Math.pow(commits, 0.41))) : 0;
   if (blooms <= 0) return [];
 
@@ -636,7 +703,7 @@ function buildFlowers(commits, stacks, activeTrails, lanterns, shrubs, showSapli
       const v = cv + dv * sv;
       if (u <= 0.02 || u >= 0.98 || v <= 0.02 || v >= 0.98) continue;
       const worldPos = uvToWorld(u, v, 0);
-      if (!isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, showSapling)) {
+      if (!isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, showSapling, oakScale)) {
         candidates.push({
           score: Math.hypot(du, dv) + delay,
           u,
@@ -656,7 +723,7 @@ function buildFlowers(commits, stacks, activeTrails, lanterns, shrubs, showSapli
     const size = rng();
     const variantRand = rng();
     const worldPos = uvToWorld(u, v, 0);
-    if (!isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, showSapling)) {
+    if (!isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, showSapling, oakScale)) {
       candidates.push({
         score: 2.0 + rng() * 1.5,
         u,
@@ -715,7 +782,7 @@ function buildFlowers(commits, stacks, activeTrails, lanterns, shrubs, showSapli
   return placed;
 }
 
-function buildTufts(commits, stacks, activeTrails, lanterns, shrubs, showSapling) {
+function buildTufts(commits, stacks, activeTrails, lanterns, shrubs, showSapling, oakScale = 1.0) {
   const count = commits > 0 ? Math.min(160, 18 + Math.round(11 * Math.log1p(commits / 25))) : 14;
   const rng = createMulberry32(314);
   const placed = [];
@@ -726,7 +793,7 @@ function buildTufts(commits, stacks, activeTrails, lanterns, shrubs, showSapling
     const scale = 0.65 + 0.45 * rng();
     const yaw = rng() * Math.PI * 2;
     const worldPos = uvToWorld(u, v, 0);
-    if (isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, showSapling)) {
+    if (isOccupied(u, v, worldPos, stacks, activeTrails, lanterns, shrubs, showSapling, oakScale)) {
       continue;
     }
     let tooClose = false;
@@ -933,9 +1000,16 @@ export function computeMeadowLayout(stats) {
     pulls: Math.max(0, Number(stats?.totals?.pulls) || 0),
     stars: Math.max(0, Number(stats?.totals?.stars) || 0),
   };
+  const username = stats?.username || 'Rinlean';
   const repoList = Array.isArray(stats?.repos) ? stats.repos : [];
+  const profileRepo = repoList.find((r) => isProfileRepo(r, username)) ?? null;
+  const shelfRepos = profileRepo
+    ? repoList.filter((r) => !isProfileRepo(r, username))
+    : repoList;
+  const shelfRepoCount = profileRepo ? Math.max(0, totals.repos - 1) : totals.repos;
+  const oak = computeOakGrowth(profileRepo);
 
-  const { stacks, books, shelf } = buildGrimoireStacksAndBooks(totals.repos, repoList);
+  const { stacks, books, shelf } = buildGrimoireStacksAndBooks(shelfRepoCount, shelfRepos);
 
   const mainTrail = bezierPoints(TRAIL, 36);
   const branchTrail = bezierPoints(RUIN_TRAIL, 20);
@@ -969,13 +1043,14 @@ export function computeMeadowLayout(stats) {
   const showSapling = totals.commits >= SAPLING_COMMIT_THRESHOLD;
   const activeTrails = showBranch ? [mainTrail, branchTrail] : [mainTrail];
 
-  const flowers = buildFlowers(totals.commits, stacks, activeTrails, lanterns, shrubs, showSapling);
-  const tufts = buildTufts(totals.commits, stacks, activeTrails, lanterns, shrubs, showSapling);
+  const flowers = buildFlowers(totals.commits, stacks, activeTrails, lanterns, shrubs, showSapling, oak.scale);
+  const tufts = buildTufts(totals.commits, stacks, activeTrails, lanterns, shrubs, showSapling, oak.scale);
   const { butterflies, butterflyPool } = buildButterflies(totals.stars, stacks, flowers);
   const fireflies = buildFireflies(totals.stars);
 
   return {
     totals,
+    oak,
     shelf,
     stacks,
     books,

@@ -572,3 +572,122 @@ test('test_ruin_house_debris_stays_grounded_and_within_slab_bounds', async () =>
   look.dispose();
 });
 
+test('test_living_profile_oak_growth_tiers_staff_contact_and_click_target', async () => {
+  const tierCases = [
+    { commits: 5, botCommits: 0, expScale: 0.78, vine: false, blossoms: false, fireflies: false },
+    { commits: 41, botCommits: 0, expScale: 0.90, vine: false, blossoms: false, fireflies: false },
+    { commits: 43, botCommits: 63, expScale: 1.00, vine: false, blossoms: false, fireflies: false },
+    { commits: 43, botCommits: 120, expScale: 1.07, vine: true, blossoms: false, fireflies: false },
+    { commits: 100, botCommits: 350, expScale: 1.12, vine: true, blossoms: true, fireflies: false },
+    { commits: 300, botCommits: 700, expScale: 1.15, vine: true, blossoms: true, fireflies: true },
+  ];
+
+  for (const tc of tierCases) {
+    const look = createMockLook();
+    const stats = {
+      username: 'Rinlean',
+      totals: { repos: 6, commits: 400, pulls: 52, stars: 3 },
+      repos: [
+        {
+          name: 'Rinlean',
+          full_name: 'Rinlean/Rinlean',
+          url: 'https://github.com/Rinlean/Rinlean',
+          homepage: '',
+          description: '',
+          language: 'JavaScript',
+          stars: 0,
+          commits: tc.commits,
+          bot_commits: tc.botCommits,
+          fork: false,
+          pushed_at: '2026-12-31T00:00:00Z',
+        },
+        ...makeSampleRepos(5),
+      ],
+    };
+
+    const built = await buildMeadowScene(look, stats, { loadModels: false, snapshotMode: false });
+    built.scene.updateMatrixWorld(true);
+
+    // Profile repo is off the shelf; 5 other repos remain
+    assert.equal(built.grimoires.bookEntries.length, 5);
+    assert.equal(built.layout.oak.scale, tc.expScale);
+
+    const treeMain = built.scene.getObjectByName('tree-main');
+    assert.ok(treeMain, 'expected tree-main');
+    assert.ok(Math.abs(treeMain.scale.x - tc.expScale) < 1e-6);
+
+    assert.equal(Boolean(built.scene.getObjectByName('oak-climbing-vine')), tc.vine);
+    assert.equal(Boolean(built.scene.getObjectByName('oak-moon-blossoms')), tc.blossoms);
+    const crownFireflies = built.scene.getObjectByName('oak-crown-fireflies');
+    assert.equal(Boolean(crownFireflies), tc.fireflies);
+    if (crownFireflies) {
+      assert.equal(crownFireflies.visible, true);
+      assert.ok(built.landmarks.crownFireflyAnchors.length > 0);
+    }
+
+    // Frieren's staff stays grounded & flush against oak bark at every scale tier
+    const staff = built.scene.getObjectByName('frieren-staff');
+    const staffBox = new THREE.Box3().setFromObject(staff);
+    assert.ok(staffBox.min.y >= -0.005, `tier ${tc.expScale}: staff sank below ground`);
+    const baseRadius = Math.hypot(staff.position.x, staff.position.z);
+    const upperLocal = new THREE.Vector3(0, 1.45, 0).applyMatrix4(staff.matrix);
+    const upperRadius = Math.hypot(upperLocal.x, upperLocal.z);
+    assert.ok(
+      upperRadius < baseRadius && upperRadius <= 0.25,
+      `tier ${tc.expScale}: staff not flush with bark (baseR=${baseRadius.toFixed(3)}, upperR=${upperRadius.toFixed(3)})`
+    );
+
+    // Oak click/hover entry works cleanly
+    const oakEntry = built.landmarks.oakEntry;
+    assert.ok(oakEntry && oakEntry.hitMeshes.length > 0, 'expected clickable oakEntry');
+    oakEntry.setHover(true);
+    oakEntry.setSelected(true);
+    oakEntry.setSelected(false);
+    oakEntry.setHover(false);
+
+    built.update(0, false);
+    built.update(1.5, false);
+    built.update(1.5, true);
+    assert.equal(built.validateScene().finiteVertices, true);
+
+    built.dispose();
+    look.dispose();
+  }
+
+  // Snapshot mode hides live crown fireflies while exporting their projected anchors
+  const snapLook = createMockLook();
+  const snapBuilt = await buildMeadowScene(
+    snapLook,
+    {
+      username: 'Rinlean',
+      totals: { repos: 2, commits: 400, pulls: 52, stars: 3 },
+      repos: [
+        {
+          name: 'Rinlean',
+          full_name: 'Rinlean/Rinlean',
+          url: 'https://github.com/Rinlean/Rinlean',
+          homepage: '',
+          description: '',
+          language: 'JavaScript',
+          stars: 0,
+          commits: 400,
+          bot_commits: 550,
+          fork: false,
+          pushed_at: '2026-12-31T00:00:00Z',
+        },
+        ...makeSampleRepos(1),
+      ],
+    },
+    { loadModels: false, snapshotMode: true }
+  );
+  const snapCrown = snapBuilt.scene.getObjectByName('oak-crown-fireflies');
+  assert.ok(snapCrown && snapCrown.visible === false);
+  const anchors = snapBuilt.extractSnapshotAnchors(makeHeroCamera(760, 296), 760, 296);
+  assert.ok(
+    anchors.fireflies.some((f) => f.id.startsWith('oak-crown-firefly-')),
+    'expected oak crown fireflies exported in snapshot anchors'
+  );
+  snapBuilt.dispose();
+  snapLook.dispose();
+});
+

@@ -340,6 +340,13 @@ body.snapshot-mode #load-error {
   font-variant-numeric: tabular-nums;
 }
 
+.oak-drawer-row {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(74, 86, 109, 0.45);
+  border-radius: 0 0 8px 8px;
+}
+
 /* Collapsible stats drawer */
 .stats-panel {
   pointer-events: auto;

@@ -630,14 +630,206 @@ function getWorldCenter(object, fallbackPos) {
   return pos;
 }
 
+function makeOakLeafGeometry() {
+  const positions = [];
+  const normals = [];
+  const pushTri = (a, b, c) => {
+    const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
+    const acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2];
+    let nx = aby * acz - abz * acy;
+    let ny = abz * acx - abx * acz;
+    let nz = abx * acy - aby * acx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    normals.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+  };
+  const base = [0, 0, 0];
+  const mid = [0, 0.52, 0.14];
+  const left = [-0.44, 0.36, 0.04];
+  const right = [0.44, 0.36, 0.04];
+  const tip = [0, 1.0, -0.06];
+  pushTri(base, left, mid);
+  pushTri(left, tip, mid);
+  pushTri(base, mid, right);
+  pushTri(right, mid, tip);
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geom.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  return geom;
+}
+
+function buildOakGrowthAccents(look, oak, { snapshotMode = false } = {}) {
+  const oakScale = oak?.scale ?? 1.0;
+  const accentGroup = new THREE.Group();
+  accentGroup.name = 'oak-growth-accents';
+  const crownFireflyActors = [];
+  const crownFireflyAnchors = [];
+
+  // Tier 3+ (150+ commits): climbing ivy vine spiraling up the oak trunk (clear of Frieren's staff at front-left)
+  if (oak?.hasVine) {
+    const vineGroup = new THREE.Group();
+    vineGroup.name = 'oak-climbing-vine';
+
+    const stemMat = look.toon(0x2e4a4c, { outline: false });
+    const leafMats = [
+      look.toon(0x3a5d58, { outline: false, side: THREE.DoubleSide }),
+      look.toon(0x4f7668, { outline: false, side: THREE.DoubleSide }),
+      look.toon(0x658e7b, { outline: false, side: THREE.DoubleSide }),
+    ];
+    const leafGeom = makeOakLeafGeometry();
+    const upVec = new THREE.Vector3(0, 1, 0);
+
+    // Spirals from right-front root -> right -> back -> left -> upper crown collar, staying off staff contact
+    const vinePts = [];
+    const steps = 11;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const angle = 0.65 + t * 3.85; // radians around Y (starts +X/+Z, wraps back -Z to -X)
+      const y = (0.04 + t * 0.98) * oakScale;
+      const r = (0.28 - 0.085 * Math.sin(t * Math.PI * 0.85)) * oakScale;
+      vinePts.push(new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r));
+    }
+    const curve = new THREE.CatmullRomCurve3(vinePts);
+    const tubeGeom = new THREE.TubeGeometry(curve, 24, 0.015 * oakScale, 5, false);
+    const stem = new THREE.Mesh(tubeGeom, stemMat);
+    stem.name = 'oak-vine-stem';
+    vineGroup.add(stem);
+
+    const pos = new THREE.Vector3();
+    const outDir = new THREE.Vector3();
+    const leafCount = 16;
+    for (let i = 0; i < leafCount; i++) {
+      const t = 0.08 + (i / (leafCount - 1)) * 0.88;
+      curve.getPointAt(t, pos);
+      outDir.set(pos.x, 0.15, pos.z).normalize();
+      const leaf = new THREE.Mesh(leafGeom, leafMats[i % leafMats.length]);
+      leaf.name = `oak-vine-leaf-${i}`;
+      leaf.position.copy(pos).addScaledVector(outDir, 0.014 * oakScale);
+      const sideSign = i % 2 === 0 ? 1 : -1;
+      const dir = outDir.clone().add(new THREE.Vector3(sideSign * 0.35, 0.12 - 0.25 * (i % 3) * 0.3, -sideSign * 0.25)).normalize();
+      leaf.quaternion.setFromUnitVectors(upVec, dir);
+      const ls = (0.082 + (i % 3) * 0.014) * oakScale;
+      leaf.scale.set(ls, ls * 1.15, ls);
+      vineGroup.add(leaf);
+    }
+    accentGroup.add(vineGroup);
+  }
+
+  // Tier 4+ (400+ commits): pale moon-flower buds tucked into the lower canopy & vine
+  if (oak?.hasBlossoms) {
+    const blossomsGroup = new THREE.Group();
+    blossomsGroup.name = 'oak-moon-blossoms';
+    const petalMat = look.toon(0xb8d4ff, { outline: false });
+    const coreMat = look.flat(0xfff0b8);
+    const budGeom = new THREE.DodecahedronGeometry(1, 0);
+
+    const budSpecs = [
+      [0.42, 1.38, 0.48, 0.048],
+      [-0.46, 1.46, 0.44, 0.052],
+      [0.18, 1.72, 0.62, 0.046],
+      [-0.22, 1.24, 0.52, 0.044],
+      [0.64, 1.56, -0.18, 0.050],
+      [-0.62, 1.62, -0.22, 0.048],
+      [0.08, 1.98, 0.38, 0.046],
+      [-0.34, 1.88, -0.36, 0.044],
+      [0.48, 1.28, -0.44, 0.042],
+      [0.24, 0.84, 0.18, 0.036],
+    ];
+    budSpecs.forEach(([x, y, z, s], idx) => {
+      const bud = new THREE.Mesh(budGeom, petalMat);
+      bud.name = `oak-blossom-${idx}`;
+      bud.position.set(x * oakScale, y * oakScale, z * oakScale);
+      bud.scale.set(s * oakScale, s * 0.78 * oakScale, s * oakScale);
+      bud.rotation.set(0.2 * idx, idx * 0.7, 0.15 * idx);
+      blossomsGroup.add(bud);
+
+      const core = new THREE.Mesh(budGeom, coreMat);
+      core.name = `oak-blossom-core-${idx}`;
+      const outward = new THREE.Vector3(x, 0.25, z).normalize();
+      core.position.copy(bud.position).addScaledVector(outward, s * 0.55 * oakScale);
+      core.scale.setScalar(s * 0.38 * oakScale);
+      blossomsGroup.add(core);
+    });
+    accentGroup.add(blossomsGroup);
+  }
+
+  // Tier 5 (900+ commits): crown fireflies orbiting gently around the Heart of the Meadow canopy
+  if (oak?.hasCrownFireflies) {
+    const firefliesGroup = new THREE.Group();
+    firefliesGroup.name = 'oak-crown-fireflies';
+    firefliesGroup.visible = !snapshotMode;
+
+    const coreGeom = new THREE.SphereGeometry(0.022, 8, 8);
+    const haloGeom = new THREE.SphereGeometry(0.068, 10, 10);
+    const coreMat = look.flat(0xfff7d6);
+
+    const treeWorld = uvToWorld(TREE_SITE[0], TREE_SITE[1], 0);
+    const crownSpecs = [
+      [0.82, 1.56, 0.55, 0.90, 0.4],
+      [-0.78, 1.68, 0.52, 0.84, 1.2],
+      [0.35, 2.26, 0.62, 0.88, 2.1],
+      [-0.44, 2.18, -0.58, 0.80, 3.0],
+      [0.92, 1.88, -0.34, 0.86, 3.9],
+      [-0.86, 1.44, -0.42, 0.78, 4.8],
+      [0.12, 2.42, -0.22, 0.92, 5.5],
+    ];
+    crownSpecs.forEach(([lx, ly, lz, scale, phase], idx) => {
+      const localPos = new THREE.Vector3(lx * oakScale, ly * oakScale, lz * oakScale);
+      const actor = new THREE.Group();
+      actor.name = `oak-crown-firefly-${idx}`;
+      actor.position.copy(localPos);
+      actor.scale.setScalar(scale);
+
+      const core = new THREE.Mesh(coreGeom, coreMat);
+      actor.add(core);
+
+      const haloMat = look.flat(0xffe7a6, {
+        transparent: true,
+        opacity: 0.30,
+        depthWrite: false,
+      });
+      const halo = new THREE.Mesh(haloGeom, haloMat);
+      actor.add(halo);
+      firefliesGroup.add(actor);
+
+      crownFireflyActors.push({
+        group: actor,
+        halo,
+        haloMat,
+        basePos: localPos.clone(),
+        phase,
+      });
+      crownFireflyAnchors.push({
+        id: `oak-crown-firefly-${idx}`,
+        u: TREE_SITE[0],
+        v: TREE_SITE[1],
+        worldPos: new THREE.Vector3(
+          treeWorld.x + localPos.x,
+          localPos.y,
+          treeWorld.z + localPos.z
+        ),
+        scale,
+        opacity: 0.9,
+        phase,
+      });
+    });
+
+    accentGroup.add(firefliesGroup);
+  }
+
+  return { accentGroup, crownFireflyActors, crownFireflyAnchors };
+}
+
 /**
- * Assembles the hybrid landscape landmarks: ruin, ancient oak, optional sapling,
+ * Assembles the hybrid landscape landmarks: ruin, living profile oak, optional sapling,
  * commit-unlocked rim shrubs, and pull-request-unlocked glowing trail lanterns.
  */
 export async function buildLandmarks(
   look,
   layout,
-  { loadModels = true, baseUrl = './models/' } = {}
+  { loadModels = true, baseUrl = './models/', snapshotMode = false } = {}
 ) {
   const group = new THREE.Group();
   group.name = 'meadow-landmarks';
@@ -692,11 +884,28 @@ export async function buildLandmarks(
 
   group.add(ruinCompound);
 
-  // 2. Ancient Meadow Oak + Frieren's Staff leaning against the trunk at TREE_SITE
+  // 2. Living Profile Meadow Oak + Frieren's Staff leaning against the trunk at TREE_SITE
+  const oak = layout?.oak ?? {
+    commits: 0,
+    botCommits: 0,
+    totalCommits: 0,
+    tierIndex: 2,
+    tierName: 'Full Meadow Oak',
+    scale: 1.0,
+    hasVine: false,
+    hasBlossoms: false,
+    hasCrownFireflies: false,
+    nextTierName: 'Lush Ancient Oak',
+    nextTierCommits: 150,
+    repo: null,
+  };
+  const oakScale = Number.isFinite(oak.scale) ? oak.scale : 1.0;
+
   const treeWorld = uvToWorld(TREE_SITE[0], TREE_SITE[1], 0);
   const treeCompound = new THREE.Group();
   treeCompound.name = 'tree-compound';
   treeCompound.position.set(treeWorld.x, 0, treeWorld.z);
+  treeCompound.userData.oak = oak;
 
   let treeObj;
   if (templates.tree) {
@@ -705,20 +914,30 @@ export async function buildLandmarks(
       outline: true,
       stroke: 0.0032,
     });
-    treeObj.scale.setScalar(MODEL_UNIT_SCALE);
+    treeObj.scale.setScalar(MODEL_UNIT_SCALE * oakScale);
   } else {
     treeObj = buildFallbackTree(look);
+    treeObj.scale.setScalar(oakScale);
   }
   treeObj.name = 'tree-main';
   treeObj.rotation.y = -18 * DEG2RAD;
   treeCompound.add(treeObj);
 
-  // Frieren's Staff propped gently in front of the oak trunk, resting flush against the front bark
+  const {
+    accentGroup: oakAccents,
+    crownFireflyActors,
+    crownFireflyAnchors,
+  } = buildOakGrowthAccents(look, oak, { snapshotMode });
+  if (oakAccents.children.length > 0) {
+    treeCompound.add(oakAccents);
+  }
+
+  // Frieren's Staff propped gently in front of the oak trunk; both base & bark contact scale
+  // proportionally with oakScale so the shaft stays flush against the bark at every tier (0.78x..1.15x).
   const frierenStaff = buildFrierenStaff(look);
   frierenStaff.scale.setScalar(RELIC_SCALE);
-  const staffBase = new THREE.Vector3(-0.14, 0.0, 0.25);
-  // Rests gently inward and back onto the front bark face at y = 0.62 so shaft & crescent sit naturally in front of the trunk
-  const staffContact = new THREE.Vector3(0.015, 0.62, 0.105);
+  const staffBase = new THREE.Vector3(-0.14 * oakScale, 0.0, 0.25 * oakScale);
+  const staffContact = new THREE.Vector3(0.015 * oakScale, 0.62 * oakScale, 0.105 * oakScale);
   const staffAxis = staffContact.clone().sub(staffBase).normalize();
   const leanQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), staffAxis);
   const faceTwist = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.52);
@@ -728,6 +947,60 @@ export async function buildLandmarks(
   const staffBox = new THREE.Box3().setFromObject(frierenStaff);
   if (staffBox.min.y < 0) frierenStaff.position.y -= staffBox.min.y;
   treeCompound.add(frierenStaff);
+
+  // Collect clickable oak meshes & materials for inspector hover/selection feedback
+  const oakHitMeshes = [];
+  const oakMaterials = new Set();
+  treeObj.traverse((node) => {
+    if (!node.isMesh) return;
+    node.userData.oakId = 'living-profile-oak';
+    node.userData.oak = oak;
+    oakHitMeshes.push(node);
+    if (node.material && node.material.emissive) {
+      oakMaterials.add(node.material);
+    }
+  });
+  let oakHovered = false;
+  let oakSelected = false;
+  const applyOakHighlight = () => {
+    for (const mat of oakMaterials) {
+      if (oakSelected) {
+        mat.emissive.setHex(0x4b5c34);
+        mat.emissiveIntensity = 0.52;
+      } else if (oakHovered) {
+        mat.emissive.setHex(0x364428);
+        mat.emissiveIntensity = 0.34;
+      } else {
+        mat.emissive.setHex(0x000000);
+        mat.emissiveIntensity = 0;
+      }
+    }
+  };
+
+  const oakEntry = {
+    id: 'living-profile-oak',
+    kind: 'oak',
+    group: treeCompound,
+    hitMeshes: oakHitMeshes,
+    baseX: treeWorld.x,
+    baseY: 0,
+    baseZ: treeWorld.z,
+    focusHeight: 1.15 * oakScale,
+    oak,
+    repo: oak.repo,
+    setHover(active) {
+      const next = Boolean(active);
+      if (next === oakHovered) return;
+      oakHovered = next;
+      applyOakHighlight();
+    },
+    setSelected(active) {
+      const next = Boolean(active);
+      if (next === oakSelected) return;
+      oakSelected = next;
+      applyOakHighlight();
+    },
+  };
 
   group.add(treeCompound);
 
@@ -894,7 +1167,24 @@ export async function buildLandmarks(
         item.poolMesh.userData.innerMat.opacity = 0.24 + flicker * 0.05;
       }
     }
+
+    for (const f of crownFireflyActors) {
+      if (reducedMotion || t === 0) {
+        f.group.position.copy(f.basePos);
+        f.halo.scale.setScalar(1);
+        f.haloMat.opacity = 0.30;
+        continue;
+      }
+      const pulse = 0.55 + 0.45 * Math.sin(t * 2.2 + f.phase);
+      f.group.position.set(
+        f.basePos.x + Math.sin(t * 0.6 + f.phase) * 0.08,
+        f.basePos.y + Math.sin(t * 1.1 + f.phase * 1.3) * 0.05,
+        f.basePos.z + Math.cos(t * 0.55 + f.phase) * 0.08
+      );
+      f.halo.scale.setScalar(0.84 + pulse * 0.38);
+      f.haloMat.opacity = 0.16 + pulse * 0.26;
+    }
   }
 
-  return { group, lanternGlows, loadedModels, update };
+  return { group, lanternGlows, oakEntry, crownFireflyAnchors, loadedModels, update };
 }

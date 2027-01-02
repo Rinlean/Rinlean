@@ -8,6 +8,10 @@ import {
   SAPLING_SITE,
   GRIMOIRE_SITES,
   LANTERN_SITES,
+  SHELF_SITE,
+  OAK_GROWTH_TIERS,
+  isProfileRepo,
+  computeOakGrowth,
   uvToWorld,
   computeMeadowLayout,
 } from '../src/scene/layout.js';
@@ -138,7 +142,7 @@ test('test_computeMeadowLayout_extreme_stats_caps_stacks_and_avoids_book_overlap
   }
 });
 
-test('test_books_bind_to_actual_repo_metadata', () => {
+test('test_books_bind_to_actual_repo_metadata_and_widen_thickness_contrast', () => {
   const repos = [
     {
       name: 'Rinlean',
@@ -146,11 +150,12 @@ test('test_books_bind_to_actual_repo_metadata', () => {
       url: 'https://github.com/Rinlean/Rinlean',
       homepage: '',
       description: 'Profile meadow',
-      language: 'Python',
+      language: 'JavaScript',
       stars: 0,
-      commits: 24,
+      commits: 43,
+      bot_commits: 63,
       fork: false,
-      pushed_at: '2026-12-05T15:40:21Z',
+      pushed_at: '2026-12-31T06:48:05Z',
     },
     {
       name: 'SeedScope',
@@ -159,39 +164,150 @@ test('test_books_bind_to_actual_repo_metadata', () => {
       homepage: '',
       description: 'Minecraft seed structure finder',
       language: 'Rust',
-      stars: 1,
-      commits: 43,
+      stars: 2,
+      commits: 156,
       fork: false,
-      pushed_at: '2026-12-05T06:37:38Z',
+      pushed_at: '2026-12-28T12:42:03Z',
+    },
+    {
+      name: 'bongo-cat-gk18',
+      full_name: 'Rinlean/bongo-cat-gk18',
+      url: 'https://github.com/Rinlean/bongo-cat-gk18',
+      homepage: '',
+      description: 'Arcade controller overlay',
+      language: 'JavaScript',
+      stars: 0,
+      commits: 4,
+      fork: false,
+      pushed_at: '2026-10-06T05:47:36Z',
     },
   ];
 
-  // totals.repos exceeds repos.length (e.g., 5 total repos, 2 detailed in repos array)
-  // Upright shelf books: higher-commit SeedScope is taller and thicker than Rinlean
+  // totals.repos = 6 including Rinlean -> Rinlean drives the Living Profile Oak, leaving 5 shelf books
   const layout = computeMeadowLayout({
-    totals: { repos: 5, commits: 67, pulls: 10, stars: 1 },
+    username: 'Rinlean',
+    totals: { repos: 6, commits: 203, pulls: 10, stars: 2 },
     repos,
   });
 
   assert.equal(layout.books.length, 5);
   assert.equal(layout.stacks.length, 1);
   assert.ok(layout.shelf, 'expected ruined library shelf');
+  assert.equal(
+    layout.books.some((b) => isProfileRepo(b.repo, 'Rinlean')),
+    false,
+    'profile repo Rinlean/Rinlean must be excluded from shelf books'
+  );
+  assert.equal(layout.oak.repo?.full_name, 'Rinlean/Rinlean');
+  assert.equal(layout.oak.commits, 43);
+  assert.equal(layout.oak.botCommits, 63);
+  assert.equal(layout.oak.totalCommits, 106);
+  assert.equal(layout.oak.tierName, 'Full Meadow Oak');
+  assert.equal(layout.oak.scale, 1.0);
+
   const seedScope = layout.books.find((b) => b.repo?.name === 'SeedScope');
-  const rinlean = layout.books.find((b) => b.repo?.name === 'Rinlean');
+  const bongo = layout.books.find((b) => b.repo?.name === 'bongo-cat-gk18');
   const untitled = layout.books.filter((b) => b.repo === null);
-  assert.ok(seedScope && rinlean, 'expected both SeedScope and Rinlean to be bound');
+  assert.ok(seedScope && bongo, 'expected both SeedScope and bongo-cat-gk18 to be bound');
   assert.equal(seedScope.repo.url, 'https://github.com/Rinlean/SeedScope');
-  assert.equal(rinlean.repo.url, 'https://github.com/Rinlean/Rinlean');
   assert.equal(untitled.length, 3);
   assert.ok(
-    seedScope.bookHeight > rinlean.bookHeight,
-    `expected higher-commit SeedScope (${seedScope.bookHeight}) to be taller than Rinlean (${rinlean.bookHeight})`
+    seedScope.bookHeight > bongo.bookHeight,
+    `expected high-commit SeedScope (${seedScope.bookHeight}) to be taller than low-commit bongo (${bongo.bookHeight})`
   );
   assert.ok(
-    seedScope.bookWidth > rinlean.bookWidth,
-    `expected higher-commit SeedScope (${seedScope.bookWidth}) to be thicker than Rinlean (${rinlean.bookWidth})`
+    seedScope.bookWidth >= bongo.bookWidth * 2.2,
+    `expected high-commit SeedScope (${seedScope.bookWidth.toFixed(4)}) to be >=2.2x thicker than low-commit bongo (${bongo.bookWidth.toFixed(4)})`
+  );
+  assert.ok(
+    bongo.bookWidth >= 0.032 && bongo.bookWidth <= 0.055,
+    `expected slim low-commit book thickness in [0.032, 0.055], got ${bongo.bookWidth.toFixed(4)}`
   );
   assertAllFinite(layout, 'metadataLayout');
+});
+
+test('test_oak_growth_tiers_boundaries_combined_total_and_cap', () => {
+  assert.equal(OAK_GROWTH_TIERS.length, 6);
+
+  const cases = [
+    [0, 0, 0, 'Sapling', 0.78, false, false, false],
+    [14, 0, 0, 'Sapling', 0.78, false, false, false],
+    [15, 0, 1, 'Young Oak', 0.90, false, false, false],
+    [41, 0, 1, 'Young Oak', 0.90, false, false, false],
+    [35, 14, 1, 'Young Oak', 0.90, false, false, false],
+    [38, 12, 2, 'Full Meadow Oak', 1.00, false, false, false],
+    [100, 49, 2, 'Full Meadow Oak', 1.00, false, false, false],
+    [43, 107, 3, 'Lush Ancient Oak', 1.07, true, false, false],
+    [200, 199, 3, 'Lush Ancient Oak', 1.07, true, false, false],
+    [150, 250, 4, 'Blossoming Elder Oak', 1.12, true, true, false],
+    [300, 599, 4, 'Blossoming Elder Oak', 1.12, true, true, false],
+    [400, 500, 5, 'Heart of the Meadow', 1.15, true, true, true],
+    [5000, 2000, 5, 'Heart of the Meadow', 1.15, true, true, true],
+  ];
+
+  for (const [commits, botCommits, expIdx, expName, expScale, expVine, expBlossoms, expFireflies] of cases) {
+    const oak = computeOakGrowth({ name: 'Rinlean', full_name: 'Rinlean/Rinlean', commits, bot_commits: botCommits });
+    assert.equal(oak.commits, commits);
+    assert.equal(oak.botCommits, botCommits);
+    assert.equal(oak.totalCommits, commits + botCommits);
+    assert.equal(oak.tierIndex, expIdx, `commits=${commits}+${botCommits}`);
+    assert.equal(oak.tierName, expName, `commits=${commits}+${botCommits}`);
+    assert.equal(oak.scale, expScale, `commits=${commits}+${botCommits}`);
+    assert.equal(oak.hasVine, expVine);
+    assert.equal(oak.hasBlossoms, expBlossoms);
+    assert.equal(oak.hasCrownFireflies, expFireflies);
+  }
+});
+
+test('test_shelf_books_clear_back_wall_corbels_and_planks', () => {
+  const repos = Array.from({ length: 18 }, (_, i) => ({
+    name: `repo-${i}`,
+    full_name: `Rinlean/repo-${i}`,
+    url: `https://github.com/Rinlean/repo-${i}`,
+    homepage: '',
+    description: '',
+    language: 'Rust',
+    stars: i % 3,
+    commits: i === 0 ? 250 : Math.max(2, i * 4),
+    fork: false,
+    pushed_at: '2026-12-30T00:00:00Z',
+  }));
+  const layout = computeMeadowLayout({
+    username: 'Rinlean',
+    totals: { repos: 18, commits: 500, pulls: 52, stars: 3 },
+    repos,
+  });
+  const shelfCenter = uvToWorld(SHELF_SITE.u, SHELF_SITE.v, 0);
+  const cosY = Math.cos(SHELF_SITE.yaw);
+  const sinY = Math.sin(SHELF_SITE.yaw);
+
+  for (const book of layout.books) {
+    if (book.placement !== 'shelf') continue;
+    const dx = book.x - shelfCenter.x;
+    const dz = book.z - shelfCenter.z;
+    const localX = dx * cosY - dz * sinY;
+    const localZ = dx * sinY + dz * cosY;
+    const shelfDef = SHELF_SITE.shelves[book.shelfIndex];
+    assert.ok(
+      localX - book.bookWidth * 0.5 >= shelfDef.minX - 1e-6,
+      `book ${book.id} clipped left corbel/pier: leftX=${(localX - book.bookWidth * 0.5).toFixed(4)}`
+    );
+    assert.ok(
+      localX + book.bookWidth * 0.5 <= shelfDef.maxX + 1e-6,
+      `book ${book.id} clipped right corbel/pier: rightX=${(localX + book.bookWidth * 0.5).toFixed(4)}`
+    );
+    const backZ = localZ - book.bookDepth * 0.5 - 0.007;
+    assert.ok(
+      backZ >= -0.095,
+      `book ${book.id} clipped back stone wall/niche: backZ=${backZ.toFixed(4)}`
+    );
+    // Bottom edge stays on or above the plank even when leaning
+    const lowestCornerY = book.y - book.bookWidth * 0.5 * Math.sin(Math.abs(book.leanZ || 0));
+    assert.ok(
+      lowestCornerY >= shelfDef.y - 1e-6,
+      `book ${book.id} sank below shelf plank: lowestCornerY=${lowestCornerY.toFixed(4)} < ${shelfDef.y}`
+    );
+  }
 });
 
 test('test_layout_is_deterministic_across_calls', () => {
